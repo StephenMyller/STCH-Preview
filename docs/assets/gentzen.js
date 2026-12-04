@@ -1254,7 +1254,10 @@ document.addEventListener('DOMContentLoaded', () => {
         // conservatively rejected until a full binder-aware parser exists.
         const termCapture=term && term.includes(after) &&
           general?.binder!==after;
-        if (mapped === after || termCapture) {
+        const namedTokens = mapped!==variable ? builderTokens(mapped) : [];
+        const named = namedClassTermAt(namedTokens);
+        const namedCapture = named && named.length===namedTokens.length && named.parameter===after;
+        if (mapped === after || termCapture || namedCapture) {
           throw new Error(`Unsafe proof substitution: ${variable} would be captured by bound ${after}`);
         }
       }
@@ -1685,8 +1688,25 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     return tokens;
   }
+  // Russell subclass notation is an authored defined term, not an
+  // atomic variable. Recognize its single class parameter explicitly.
+  function namedClassTermAt(tokens, i = 0) {
+    if (tokens[i] !== 'R' || tokens[i+1] !== '_') return null;
+    const grouped = tokens[i+2] === '{';
+    const parameter = tokens[i+(grouped?3:2)];
+    if (!parameter || !BINDER_VAR.test(parameter) ||
+        (grouped && tokens[i+4] !== '}')) return null;
+    return {parameter, term:'R_{'+parameter+'}', length:grouped?5:3};
+  }
   function builderFormulaKey(formula) {
-    return builderStripGrouping(builderTokens(formula)).join('');
+    const tokens = builderStripGrouping(builderTokens(formula));
+    const normalized = [];
+    for(let i=0;i<tokens.length;) {
+      const named=namedClassTermAt(tokens,i);
+      if(named){normalized.push(named.term);i+=named.length;}
+      else normalized.push(tokens[i++]);
+    }
+    return normalized.join('');
   }
   function parseGeneralBuilder(tokens) {
     if (!builderEncloses(tokens, '\\{', '\\}')) return null;
@@ -1729,6 +1749,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function builderClassArgument(tokens) {
     const data = builderStripGrouping(tokens);
     if (data.length === 1 && BINDER_VAR.test(data[0])) return data[0];
+    const named = namedClassTermAt(data);
+    if(named && named.length===data.length) return named.term;
     const term = parseGeneralBuilder(data) || parseBoundedBuilder(data);
     return term ? term.term : null;
   }
@@ -1848,6 +1870,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const tokens = builderTokens(formula);
     const atoms = [];
     for (let i = 0; i < tokens.length;) {
+      const named = namedClassTermAt(tokens,i);
+      if(named){
+        atoms.push({text:named.term,builder:true});
+        i+=named.length;
+        continue;
+      }
       if (tokens[i] !== '\\{') {
         atoms.push({text: tokens[i], builder: false});
         i++;

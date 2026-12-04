@@ -3657,7 +3657,7 @@ ${equivSecond}
     \RightLabel{\(\exists\)-I}
     \UnaryInfC{\(${newWhole}\)}
     \RightLabel{\(\exists\)-E, @@PE_LOCAL_e1@@}
-    \BinaryInfC{\(${newWhole}\)}
+    \BinaryInfC{${hit.originalConclusion}}
 `;
     derivation = freshenLocalDischarges(source, derivation,
       ['e1', 'e2', 'e3', 'e4']);

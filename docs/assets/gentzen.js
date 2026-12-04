@@ -657,12 +657,18 @@ document.addEventListener('DOMContentLoaded', () => {
     .pe-toolbar-mainline .proof-explorer-title { margin-right: 0; }
     .pe-current-result { font-size: .98rem; font-weight: 600; line-height: 1.3;
       overflow-wrap: anywhere; }
-    .pe-toolbar-actions { justify-content: space-between; }
-    .pe-toolbar-action-group { display: inline-flex; gap: .35rem; align-items: center; }
+    .pe-toolbar-actions { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+      gap: .7rem; }
+    .pe-toolbar-action-group { display: inline-flex; gap: .35rem; align-items: center; flex-wrap: wrap; }
+    .pe-toolbar-expansion-group { justify-self: start; }
+    .pe-toolbar-navigation-group { justify-self: center; }
+    .pe-toolbar-dependency-group { justify-self: end; justify-content: flex-end; }
+    @media (max-width: 900px) {
+      .pe-toolbar-actions { display: flex; justify-content: space-between; }
+    }
     .pe-toolbar-status { min-height: 1.1em; font-size: .85rem; opacity: .75; }
     .pe-toolbar-status .proof-explorer-expansion-note,
     .pe-toolbar-status .proof-explorer-provenance { font-size: inherit; margin: 0; }
-    .pe-expanded-count { font-size: .78rem; opacity: .7; margin-left: .4rem; }
     .pe-workspace { display: flex; flex: 1 1 auto; min-height: 0; }
     .pe-workspace > .proof-explorer-viewport { flex: 1 1 auto; min-width: 0; }
     .pe-dependency-panel { box-sizing: border-box; width: 325px; min-width: 250px;
@@ -1348,7 +1354,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function normalizeRuleLabel(text) {
-    return canonicalMathSource(labelProjection(text || '').key);
+    const key=canonicalMathSource(labelProjection(text || '').key);
+    const cb=key.replace(/\\(?:mathrm|text)\{([^{}]*)\}/g,'$1')
+      .replace(/\{(\\in|=)\}/g,'$1').replace(/_\{([12])\}/g,'_$1');
+    return /^(?:B?CB)(?:\\in|=)-(?:I|E)(?:_[12])?$/.test(cb)?cb:key;
   }
 
   function labelNumbers(label) {
@@ -1847,7 +1856,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return `\\AxiomC{}\n\\RightLabel{\\(1\\)}\n\\UnaryInfC{\\(${equality}\\)}\n` +
       `\\AxiomC{}\n\\RightLabel{\\(2\\)}\n\\UnaryInfC{\\(${a}\\in ${subject}\\)}\n` +
       `\\RightLabel{\\(=\\)-E}\n\\BinaryInfC{\\(${application}\\)}\n` +
-      `\\RightLabel{\\(\\mathrm{BCB}{\\in}\\text{-E}_1\\)}\n\\UnaryInfC{\\(${a}\\in ${container}\\)}\n` +
+      `\\RightLabel{BCB$\\in$-E$_1$}\n\\UnaryInfC{\\(${a}\\in ${container}\\)}\n` +
       `\\RightLabel{\\(\\subseteq\\)-I, \\(2\\)}\n\\UnaryInfC{\\(${subject}\\subseteq ${container}\\)}\n` +
       `\\RightLabel{\\(\\to\\)-I, \\(1\\)}\n\\UnaryInfC{${hit.originalConclusion}}`;
   }
@@ -2725,7 +2734,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return `@@PE_PREMISE_0@@\n\\RightLabel{Set-I}\n\\UnaryInfC{\\(\\Set(${witness})\\)}\n` +
         `@@PE_PREMISE_0@@\n@@PE_PREMISE_1@@\n\\RightLabel{\\(\\land\\)-I}\n` +
         `\\BinaryInfC{${conjunction}}\n` +
-        `\\RightLabel{\\(\\mathrm{CB}{\\in}\\text{-I}\\)}\n` +
+        `\\RightLabel{CB$\\in$-I}\n` +
         `\\BinaryInfC{\\(${witness}\\in ${unfolded}\\)}\n` +
         `\\RightLabel{${hit.rule.definitionLabel}}\n\\dashedLine\n` +
         `\\UnaryInfC{${hit.originalConclusion}}`;
@@ -2733,7 +2742,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return `@@PE_PREMISE_0@@\n` +
       `\\RightLabel{${hit.rule.definitionLabel}}\n\\dashedLine\n` +
       `\\UnaryInfC{\\(${witness}\\in ${unfolded}\\)}\n` +
-      `\\RightLabel{\\(\\mathrm{CB}{\\in}\\text{-E}\\)}\n` +
+      `\\RightLabel{CB$\\in$-E}\n` +
       `\\UnaryInfC{${conjunction}}\n` +
       `\\RightLabel{\\(\\land\\)-E}\n\\UnaryInfC{${hit.originalConclusion}}`;
   }
@@ -3994,6 +4003,7 @@ ${equivSecond}
     const toolbar = document.querySelector('.proof-explorer-toolbar');
     if (!toolbar) return;
     const fit = toolbar.querySelector('button[aria-label="Fit proof to window"]');
+    const initializationStart=performance.now();
     let output = item.typesetRoot;
     let source = item.math;
     const initialSource = source; // Immutable: the mathematical dependency view is not expansion-dependent.
@@ -4028,8 +4038,7 @@ ${equivSecond}
     const contractAll = makeButton('Contract all rules', 'Contract all');
     const depsToggle = makeButton('Toggle theorem dependencies', 'Dependencies');
     depsToggle.setAttribute('aria-expanded', 'false');
-    const count = document.createElement('span');
-    count.className = 'pe-expanded-count';
+
 
     // Display the *authored result*, not the last proposition unfolded inside
     // its proof.  The source marker survives moving to the sidebar and swapping
@@ -4067,7 +4076,7 @@ ${equivSecond}
     const head = document.createElement('div'); head.className = 'pe-toolbar-head';
     const title = document.createElement('div'); title.className = 'pe-toolbar-title-block';
     const mainline = document.createElement('div'); mainline.className = 'pe-toolbar-mainline';
-    if (heading) mainline.append(heading, count);
+    if (heading) mainline.append(heading);
     title.append(mainline);
     const resultName = currentResultName();
     if (resultName) {
@@ -4085,8 +4094,12 @@ ${equivSecond}
     if (minus) navigationGroup.append(minus);
     if (plus) navigationGroup.append(plus);
     if (fit) navigationGroup.append(fit);
-    navigationGroup.append(depsToggle);
-    actions.append(expansionGroup, navigationGroup);
+    expansionGroup.classList.add('pe-toolbar-expansion-group');
+    navigationGroup.classList.add('pe-toolbar-navigation-group');
+    const dependencyGroup=document.createElement('div');
+    dependencyGroup.className='pe-toolbar-action-group pe-toolbar-dependency-group';
+    dependencyGroup.append(depsToggle);
+    actions.append(expansionGroup, navigationGroup, dependencyGroup);
     const statusRow = document.createElement('div'); statusRow.className = 'pe-toolbar-status';
     statusRow.append(hint, provenance);
     toolbar.replaceChildren(head, actions, statusRow);
@@ -4462,8 +4475,14 @@ ${equivSecond}
         details.append(list); sidebar.append(details);
       }
     }
-    renderDependencies();
+    // The foundation trace is needed immediately, but the complete hierarchy
+    // need not be materialized until the reader opens the dependency panel.
+    let dependencyPanelReady=false;
     depsToggle.addEventListener('click', () => {
+      if(!dependencyPanelReady){
+        renderDependencies();
+        dependencyPanelReady=true;
+      }
       sidebar.hidden = !sidebar.hidden;
       depsToggle.setAttribute('aria-expanded', String(!sidebar.hidden));
       // The proof should stay at its existing scale and may be panned as usual.
@@ -4737,7 +4756,10 @@ ${equivSecond}
     }
 
     async function render(savedView = null) {
+      const firstRender=!hasRendered;
+      const renderStart=performance.now();
       const prepared = markExpandableRules(source, rules, propositions);
+      const discoveryDone=performance.now();
       let replacement;
       try {
         replacement = await drawProof(prepared.tex);
@@ -4746,8 +4768,11 @@ ${equivSecond}
         console.warn('Proof Explorer: full-subtree layout unavailable; using MathJax', layoutError);
         replacement = await texEngine.tex2svgPromise(prepared.tex, {display: true});
       }
+      const drawDone=performance.now();
       const lineLayer = viewport?.querySelector('.pe-inference-lines');
-      const animate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+      // Opening the Explorer is not a transition between two proof states.
+      // Show its first interactive tree immediately; retain fades on expansion.
+      const animate = !firstRender && !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
         typeof output.animate === 'function' && typeof replacement.animate === 'function';
       let outgoing = [];
       if (animate) {
@@ -4791,7 +4816,15 @@ ${equivSecond}
       undo.disabled = history.length === 0;
       expandAll.disabled = prepared.hits.length === 0;
       contractAll.disabled = source === initialSource;
-      count.textContent = `${history.length} action${history.length === 1 ? '' : 's'}`;
+      stage.dataset.peHistoryDepth=String(history.length);
+      if(firstRender){
+        const ready=performance.now();
+        stage.dataset.peReadyMs=ready.toFixed(2);
+        stage.dataset.peInitializeMs=(ready-initializationStart).toFixed(2);
+        stage.dataset.peDiscoveryMs=(discoveryDone-renderStart).toFixed(2);
+        stage.dataset.peDrawMs=(drawDone-discoveryDone).toFixed(2);
+        stage.dataset.peLayoutMs=(ready-drawDone).toFixed(2);
+      }
       showProvenance();
       // Optional presentation modules may observe a successful redraw.
       // No commentary metadata participates in the mathematical expansion.
@@ -4838,7 +4871,7 @@ ${equivSecond}
           }
           stage.proofExplorerSetView?.(previousView);
           stage.proofExplorerSyncLines?.();
-          count.textContent=history.length+' action'+(history.length===1?'':'s');
+          stage.dataset.peHistoryDepth=String(history.length);
           showProvenance();
           stage.dispatchEvent(new CustomEvent('stch:proof-rendered',{bubbles:true}));
         }catch(rollbackError){
@@ -5000,7 +5033,7 @@ ${equivSecond}
     let data = {rules: {}, propositions: {}, dependencies: {}};
     let registryIssue = '';
     try {
-      const response = await fetch(url, {cache: 'no-store'});
+      const response = await fetch(url, {cache: 'no-cache'});
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const candidate = await response.json();
       if (candidate.version !== 7 || !candidate.rules || !candidate.propositions) {
@@ -5665,7 +5698,7 @@ ${equivSecond}
     else controls.append(previous, select, next, locate);
     inner.append(head, content, status, controls); panel.append(inner);
     overlay.append(panel);
-    (toolbar.querySelector('.pe-toolbar-actions .pe-toolbar-action-group:last-child') || toolbar).append(toggle);
+    (toolbar.querySelector('.pe-toolbar-dependency-group') || toolbar).append(toggle);
     // The actual dependency panel is the last action in the guide.
     // Present the authored concluding note rather than abruptly dismissing it.
     deps()?.addEventListener('click', () => {

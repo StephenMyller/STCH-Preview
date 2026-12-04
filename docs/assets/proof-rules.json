@@ -310,7 +310,7 @@
     },
     "rule:class-builder-identity-intro": {
       "id": "rule:class-builder-identity-intro",
-      "label": "\\(\\mathrm{CB}{=}\\text{-I}\\)",
+      "label": "CB$=$-I",
       "vars": [],
       "fresh": [],
       "premises": [
@@ -330,7 +330,7 @@
     },
     "rule:class-builder-identity-elim": {
       "id": "rule:class-builder-identity-elim",
-      "label": "\\(\\mathrm{CB}{=}\\text{-E}\\)",
+      "label": "CB$=$-E",
       "vars": [],
       "fresh": [],
       "premises": [
@@ -350,7 +350,7 @@
     },
     "rule:class-builder-membership-intro": {
       "id": "rule:class-builder-membership-intro",
-      "label": "\\(\\mathrm{CB}{\\in}\\text{-I}\\)",
+      "label": "CB$\\in$-I",
       "vars": [],
       "fresh": [],
       "premises": [
@@ -371,7 +371,7 @@
     },
     "rule:class-builder-membership-elim": {
       "id": "rule:class-builder-membership-elim",
-      "label": "\\(\\mathrm{CB}{\\in}\\text{-E}\\)",
+      "label": "CB$\\in$-E",
       "vars": [],
       "fresh": [],
       "premises": [
@@ -391,7 +391,7 @@
     },
     "rule:bounded-class-builder-membership-intro": {
       "id": "rule:bounded-class-builder-membership-intro",
-      "label": "\\(\\mathrm{BCB}{\\in}\\text{-I}\\)",
+      "label": "BCB$\\in$-I",
       "vars": [],
       "fresh": [],
       "premises": [
@@ -399,7 +399,7 @@
         "\\(\\varphi[\\zeta/\\xi]\\)"
       ],
       "conclusion": "\\(\\zeta\\in\\{\\xi\\in A\\mid\\varphi\\}\\)",
-      "template": "\n    \\AxiomC{\\(\\zeta\\in A\\)}\n    \\RightLabel{Set-I}\n    \\UnaryInfC{\\(\\Set(\\zeta)\\)}\n%\n    \\AxiomC{\\(\\zeta\\in A\\)}\n    \\AxiomC{\\(\\varphi[\\zeta/\\xi]\\)}\n    \\RightLabel{\\(\\land\\)-I}\n    \\BinaryInfC{\\(\\zeta\\in A\\land\\varphi[\\zeta/\\xi]\\)}\n%\n    \\RightLabel{\\(\\mathrm{CB}{\\in}\\text{-I}\\)}\n    \\BinaryInfC{\\(\\zeta\\in\\{\\xi\\mid(\\xi\\in A\\land\\varphi)\\}\\)}\n    \\RightLabel{D\\href{Class-Builder-Notation.html#def:bounded-class-builder-notation}{1.6.13}}\n    \\dashedLine\n    \\UnaryInfC{\\(\\zeta\\in\\{\\xi\\in A\\mid\\varphi\\}\\)}\n",
+      "template": "\n    \\AxiomC{\\(\\zeta\\in A\\)}\n    \\RightLabel{Set-I}\n    \\UnaryInfC{\\(\\Set(\\zeta)\\)}\n%\n    \\AxiomC{\\(\\zeta\\in A\\)}\n    \\AxiomC{\\(\\varphi[\\zeta/\\xi]\\)}\n    \\RightLabel{\\(\\land\\)-I}\n    \\BinaryInfC{\\(\\zeta\\in A\\land\\varphi[\\zeta/\\xi]\\)}\n%\n    \\RightLabel{CB$\\in$-I}\n    \\BinaryInfC{\\(\\zeta\\in\\{\\xi\\mid(\\xi\\in A\\land\\varphi)\\}\\)}\n    \\RightLabel{D\\href{Class-Builder-Notation.html#def:bounded-class-builder-notation}{1.6.13}}\n    \\dashedLine\n    \\UnaryInfC{\\(\\zeta\\in\\{\\xi\\in A\\mid\\varphi\\}\\)}\n",
       "kind": "builder",
       "mode": "bounded-i",
       "locals": [],
@@ -412,14 +412,14 @@
     },
     "rule:bounded-class-builder-membership-elim1": {
       "id": "rule:bounded-class-builder-membership-elim1",
-      "label": "\\(\\mathrm{BCB}{\\in}\\text{-E}_1\\)",
+      "label": "BCB$\\in$-E$_1$",
       "vars": [],
       "fresh": [],
       "premises": [
         "\\(\\zeta\\in\\{\\xi\\in A\\mid\\varphi\\}\\)"
       ],
       "conclusion": "\\(\\zeta\\in A\\)",
-      "template": "\n    \\AxiomC{\\(\\zeta\\in\\{\\xi\\in A\\mid\\varphi\\}\\)}\n    \\RightLabel{D\\href{Class-Builder-Notation.html#def:bounded-class-builder-notation}{1.6.13}}\n    \\dashedLine\n    \\UnaryInfC{\\(\\zeta\\in\\{\\xi\\mid(\\xi\\in A\\land\\varphi)\\}\\)}\n    \\RightLabel{\\(\\mathrm{CB}{\\in}\\text{-E}\\)}\n    \\UnaryInfC{\\(\\zeta\\in A\\land\\varphi[\\zeta/\\xi]\\)}\n    \\RightLabel{\\(\\land\\)-E}\n    \\UnaryInfC{\\(\\zeta\\in A\\)}\n",
+      "template": "\n    \\AxiomC{\\(\\zeta\\in\\{\\xi\\in A\\mid\\varphi\\}\\)}\n    \\RightLabel{D\\href{Class-Builder-Notation.html#def:bounded-class-builder-notation}{1.6.13}}\n    \\dashedLine\n    \\UnaryInfC{\\(\\zeta\\in\\{\\xi\\mid(\\xi\\in A\\land\\varphi)\\}\\)}\n    \\RightLabel{CB$\\in$-E}\n    \\UnaryInfC{\\(\\zeta\\in A\\land\\varphi[\\zeta/\\xi]\\)}\n    \\RightLabel{\\(\\land\\)-E}\n    \\UnaryInfC{\\(\\zeta\\in A\\)}\n",
       "kind": "builder",
       "mode": "bounded-e1",
       "locals": [],
@@ -432,14 +432,14 @@
     },
     "rule:bounded-class-builder-membership-elim2": {
       "id": "rule:bounded-class-builder-membership-elim2",
-      "label": "\\(\\mathrm{BCB}{\\in}\\text{-E}_2\\)",
+      "label": "BCB$\\in$-E$_2$",
       "vars": [],
       "fresh": [],
       "premises": [
         "\\(\\zeta\\in\\{\\xi\\in A\\mid\\varphi\\}\\)"
       ],
       "conclusion": "\\(\\varphi[\\zeta/\\xi]\\)",
-      "template": "\n    \\AxiomC{\\(\\zeta\\in\\{\\xi\\in A\\mid\\varphi\\}\\)}\n    \\RightLabel{D\\href{Class-Builder-Notation.html#def:bounded-class-builder-notation}{1.6.13}}\n    \\dashedLine\n    \\UnaryInfC{\\(\\zeta\\in\\{\\xi\\mid(\\xi\\in A\\land\\varphi)\\}\\)}\n    \\RightLabel{\\(\\mathrm{CB}{\\in}\\text{-E}\\)}\n    \\UnaryInfC{\\(\\zeta\\in A\\land\\varphi[\\zeta/\\xi]\\)}\n    \\RightLabel{\\(\\land\\)-E}\n    \\UnaryInfC{\\(\\varphi[\\zeta/\\xi]\\)}\n",
+      "template": "\n    \\AxiomC{\\(\\zeta\\in\\{\\xi\\in A\\mid\\varphi\\}\\)}\n    \\RightLabel{D\\href{Class-Builder-Notation.html#def:bounded-class-builder-notation}{1.6.13}}\n    \\dashedLine\n    \\UnaryInfC{\\(\\zeta\\in\\{\\xi\\mid(\\xi\\in A\\land\\varphi)\\}\\)}\n    \\RightLabel{CB$\\in$-E}\n    \\UnaryInfC{\\(\\zeta\\in A\\land\\varphi[\\zeta/\\xi]\\)}\n    \\RightLabel{\\(\\land\\)-E}\n    \\UnaryInfC{\\(\\varphi[\\zeta/\\xi]\\)}\n",
       "kind": "builder",
       "mode": "bounded-e2",
       "locals": [],
@@ -895,7 +895,7 @@
             ""
           ],
           "conclusion": "\\(B=\\{\\xi\\in A\\mid\\varphi\\}\\to B\\subseteq A\\)",
-          "template": "\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(B=\\{\\xi\\in A\\mid\\varphi\\}\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{\\(2\\)}\n    \\UnaryInfC{\\(a\\in B\\)}\n    \\RightLabel{\\(=\\)-E}\n    \\BinaryInfC{\\(a\\in\\{\\xi\\in A\\mid\\varphi\\}\\)}\n    \\RightLabel{\\(\\mathrm{BCB}{\\in}\\text{-E}_1\\)}\n    \\UnaryInfC{\\(a\\in A\\)}\n    \\RightLabel{\\(\\subseteq\\)-I, \\(2\\)}\n    \\UnaryInfC{\\(B\\subseteq A\\)}\n    \\RightLabel{\\(\\to\\)-I, \\(1\\)}\n    \\UnaryInfC{\\(B=\\{\\xi\\in A\\mid\\varphi\\}\\to B\\subseteq A\\)}\n",
+          "template": "\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(B=\\{\\xi\\in A\\mid\\varphi\\}\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{\\(2\\)}\n    \\UnaryInfC{\\(a\\in B\\)}\n    \\RightLabel{\\(=\\)-E}\n    \\BinaryInfC{\\(a\\in\\{\\xi\\in A\\mid\\varphi\\}\\)}\n    \\RightLabel{BCB$\\in$-E$_1$}\n    \\UnaryInfC{\\(a\\in A\\)}\n    \\RightLabel{\\(\\subseteq\\)-I, \\(2\\)}\n    \\UnaryInfC{\\(B\\subseteq A\\)}\n    \\RightLabel{\\(\\to\\)-I, \\(1\\)}\n    \\UnaryInfC{\\(B=\\{\\xi\\in A\\mid\\varphi\\}\\to B\\subseteq A\\)}\n",
           "locals": [],
           "kind": "theorem"
         }
@@ -915,7 +915,7 @@
             ""
           ],
           "conclusion": "\\(\\forall x(\\Set(x)\\to x\\in V)\\)",
-          "template": "\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(\\Set(a)\\)}\n    \\AxiomC{}\n    \\RightLabel{\\(=\\)-I}\n    \\UnaryInfC{\\(a=a\\)}\n    \\RightLabel{CB\\(\\in\\)-I}\n    \\BinaryInfC{\\(a\\in\\{x\\mid x=x\\}\\)}\n    \\RightLabel{D\\href{The-First-Classes.html#def:universe}{1.7.1}}\n    \\dashedLine\n    \\UnaryInfC{\\(a\\in V\\)}\n    \\RightLabel{\\(\\to\\)-I, \\(1\\)}\n    \\UnaryInfC{\\(\\Set(a)\\to a\\in V\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall x(\\Set(x)\\to x\\in V)\\)}\n",
+          "template": "\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(\\Set(a)\\)}\n    \\AxiomC{}\n    \\RightLabel{\\(=\\)-I}\n    \\UnaryInfC{\\(a=a\\)}\n    \\RightLabel{CB$\\in$-I}\n    \\BinaryInfC{\\(a\\in\\{x\\mid x=x\\}\\)}\n    \\RightLabel{D\\href{The-First-Classes.html#def:universe}{1.7.1}}\n    \\dashedLine\n    \\UnaryInfC{\\(a\\in V\\)}\n    \\RightLabel{\\(\\to\\)-I, \\(1\\)}\n    \\UnaryInfC{\\(\\Set(a)\\to a\\in V\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall x(\\Set(x)\\to x\\in V)\\)}\n",
           "locals": [],
           "kind": "theorem"
         }
@@ -955,7 +955,7 @@
             ""
           ],
           "conclusion": "\\(\\forall x(x\\notin\\varnothing)\\)",
-          "template": "\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(a\\in\\varnothing\\)}\n    \\RightLabel{D\\href{The-First-Classes.html#def:empty-class}{1.7.7}}\n    \\dashedLine\n    \\UnaryInfC{\\(a\\in\\{x\\mid x\\neq x\\}\\)}\n    \\RightLabel{CB\\(\\in\\)-E}\n    \\UnaryInfC{\\(a\\neq a\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{\\(=\\)-I}\n    \\UnaryInfC{\\(a=a\\)}\n    \\RightLabel{\\(\\neg\\)-E}\n    \\BinaryInfC{\\(\\bot\\)}\n    \\RightLabel{\\(\\neg\\)-I, \\(1\\)}\n    \\UnaryInfC{\\(a\\notin\\varnothing\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall x(x\\notin\\varnothing)\\)}\n",
+          "template": "\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(a\\in\\varnothing\\)}\n    \\RightLabel{D\\href{The-First-Classes.html#def:empty-class}{1.7.7}}\n    \\dashedLine\n    \\UnaryInfC{\\(a\\in\\{x\\mid x\\neq x\\}\\)}\n    \\RightLabel{CB$\\in$-E}\n    \\UnaryInfC{\\(a\\neq a\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{\\(=\\)-I}\n    \\UnaryInfC{\\(a=a\\)}\n    \\RightLabel{\\(\\neg\\)-E}\n    \\BinaryInfC{\\(\\bot\\)}\n    \\RightLabel{\\(\\neg\\)-I, \\(1\\)}\n    \\UnaryInfC{\\(a\\notin\\varnothing\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall x(x\\notin\\varnothing)\\)}\n",
           "locals": [],
           "kind": "theorem"
         }
@@ -996,7 +996,7 @@
             ""
           ],
           "conclusion": "\\(R\\notin R\\)",
-          "template": "\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(R\\in R\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(R\\in R\\)}\n    \\RightLabel{D\\href{The-First-Classes.html#def:russell-class}{1.7.11}}\n    \\dashedLine\n    \\UnaryInfC{\\(R\\in\\{x\\mid x\\notin x\\}\\)}\n    \\RightLabel{\\(\\mathrm{CB}{\\in}\\text{-E}\\)}\n    \\UnaryInfC{\\(R\\notin R\\)}\n%\n    \\RightLabel{\\(\\neg\\)-E}\n    \\BinaryInfC{\\(\\bot\\)}\n    \\RightLabel{\\(\\neg\\)-I, \\(1\\)}\n    \\UnaryInfC{\\(R\\notin R\\)}\n",
+          "template": "\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(R\\in R\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(R\\in R\\)}\n    \\RightLabel{D\\href{The-First-Classes.html#def:russell-class}{1.7.11}}\n    \\dashedLine\n    \\UnaryInfC{\\(R\\in\\{x\\mid x\\notin x\\}\\)}\n    \\RightLabel{CB$\\in$-E}\n    \\UnaryInfC{\\(R\\notin R\\)}\n%\n    \\RightLabel{\\(\\neg\\)-E}\n    \\BinaryInfC{\\(\\bot\\)}\n    \\RightLabel{\\(\\neg\\)-I, \\(1\\)}\n    \\UnaryInfC{\\(R\\notin R\\)}\n",
           "locals": [],
           "kind": "theorem"
         }
@@ -1016,7 +1016,7 @@
             ""
           ],
           "conclusion": "\\(\\PC(R)\\)",
-          "template": "\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(\\Set(R)\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{P\\href{The-First-Classes.html#prop:russell-not-self-membered}{1.7.12}}\n    \\UnaryInfC{\\(R\\notin R\\)}\n    \\RightLabel{CB\\(\\in\\)-I}\n    \\BinaryInfC{\\(R\\in\\{x\\mid x\\notin x\\}\\)}\n    \\RightLabel{D\\href{The-First-Classes.html#def:russell-class}{1.7.11}}\n    \\dashedLine\n    \\UnaryInfC{\\(R\\in R\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{P\\href{The-First-Classes.html#prop:russell-not-self-membered}{1.7.12}}\n    \\UnaryInfC{\\(R\\notin R\\)}\n    \\RightLabel{\\(\\neg\\)-E}\n    \\BinaryInfC{\\(\\bot\\)}\n    \\RightLabel{\\(\\neg\\)-I, \\(1\\)}\n    \\UnaryInfC{\\(\\neg\\Set(R)\\)}\n    \\RightLabel{D\\href{Sets-Proper-Classes.html#def:proper-class}{1.2.2}}\n    \\dashedLine\n    \\UnaryInfC{\\(\\PC(R)\\)}\n",
+          "template": "\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(\\Set(R)\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{P\\href{The-First-Classes.html#prop:russell-not-self-membered}{1.7.12}}\n    \\UnaryInfC{\\(R\\notin R\\)}\n    \\RightLabel{CB$\\in$-I}\n    \\BinaryInfC{\\(R\\in\\{x\\mid x\\notin x\\}\\)}\n    \\RightLabel{D\\href{The-First-Classes.html#def:russell-class}{1.7.11}}\n    \\dashedLine\n    \\UnaryInfC{\\(R\\in R\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{P\\href{The-First-Classes.html#prop:russell-not-self-membered}{1.7.12}}\n    \\UnaryInfC{\\(R\\notin R\\)}\n    \\RightLabel{\\(\\neg\\)-E}\n    \\BinaryInfC{\\(\\bot\\)}\n    \\RightLabel{\\(\\neg\\)-I, \\(1\\)}\n    \\UnaryInfC{\\(\\neg\\Set(R)\\)}\n    \\RightLabel{D\\href{Sets-Proper-Classes.html#def:proper-class}{1.2.2}}\n    \\dashedLine\n    \\UnaryInfC{\\(\\PC(R)\\)}\n",
           "locals": [],
           "kind": "theorem"
         }
@@ -1036,7 +1036,7 @@
             ""
           ],
           "conclusion": "\\(\\forall A(R_A\\notin R_A)\\)",
-          "template": "\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(R_A\\in R_A\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(R_A\\in R_A\\)}\n    \\RightLabel{D\\href{The-First-Classes.html#def:russell-subclass}{1.7.14}}\n    \\dashedLine\n    \\UnaryInfC{\\(R_A\\in\\{x\\in A\\mid x\\notin x\\}\\)}\n    \\RightLabel{BCB\\(\\in\\)-E}\n    \\UnaryInfC{\\(R_A\\in A\\land R_A\\notin R_A\\)}\n    \\RightLabel{\\(\\land\\)-E}\n    \\UnaryInfC{\\(R_A\\notin R_A\\)}\n%\n    \\RightLabel{\\(\\neg\\)-E}\n    \\BinaryInfC{\\(\\bot\\)}\n    \\RightLabel{\\(\\neg\\)-I, \\(1\\)}\n    \\UnaryInfC{\\(R_A\\notin R_A\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall A(R_A\\notin R_A)\\)}\n",
+          "template": "\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(R_A\\in R_A\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(R_A\\in R_A\\)}\n    \\RightLabel{D\\href{The-First-Classes.html#def:russell-subclass}{1.7.14}}\n    \\dashedLine\n    \\UnaryInfC{\\(R_A\\in\\{x\\in A\\mid x\\notin x\\}\\)}\n    \\RightLabel{BCB$\\in$-E$_2$}\n    \\UnaryInfC{\\(R_A\\notin R_A\\)}\n%\n    \\RightLabel{\\(\\neg\\)-E}\n    \\BinaryInfC{\\(\\bot\\)}\n    \\RightLabel{\\(\\neg\\)-I, \\(1\\)}\n    \\UnaryInfC{\\(R_A\\notin R_A\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall A(R_A\\notin R_A)\\)}\n",
           "locals": [],
           "kind": "theorem"
         }
@@ -1056,7 +1056,7 @@
             ""
           ],
           "conclusion": "\\(\\forall A(R_A\\notin A)\\)",
-          "template": "\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(R_A\\in A\\)}\n    \\RightLabel{Set-I}\n    \\UnaryInfC{\\(\\Set(R_A)\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(R_A\\in A\\)}\n    \\AxiomC{}\n    \\RightLabel{P\\href{The-First-Classes.html#prop:russell-subclasses-not-self-membered}{1.7.15}}\n    \\UnaryInfC{\\(\\forall A(R_A\\notin R_A)\\)}\n    \\RightLabel{\\(\\forall\\)-E}\n    \\UnaryInfC{\\(R_A\\notin R_A\\)}\n    \\RightLabel{\\(\\land\\)-I}\n    \\BinaryInfC{\\(R_A\\in A\\land R_A\\notin R_A\\)}\n    \\RightLabel{BCB\\(\\in\\)-I}\n    \\BinaryInfC{\\(R_A\\in\\{x\\in A\\mid x\\notin x\\}\\)}\n    \\RightLabel{D\\href{The-First-Classes.html#def:russell-subclass}{1.7.14}}\n    \\dashedLine\n    \\UnaryInfC{\\(R_A\\in R_A\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{P\\href{The-First-Classes.html#prop:russell-subclasses-not-self-membered}{1.7.15}}\n    \\UnaryInfC{\\(\\forall A(R_A\\notin R_A)\\)}\n    \\RightLabel{\\(\\forall\\)-E}\n    \\UnaryInfC{\\(R_A\\notin R_A\\)}\n    \\RightLabel{\\(\\neg\\)-E}\n    \\BinaryInfC{\\(\\bot\\)}\n    \\RightLabel{\\(\\neg\\)-I, \\(1\\)}\n    \\UnaryInfC{\\(R_A\\notin A\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall A(R_A\\notin A)\\)}\n",
+          "template": "\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(R_A\\in A\\)}\n    \\AxiomC{}\n    \\RightLabel{P\\href{The-First-Classes.html#prop:russell-subclasses-not-self-membered}{1.7.15}}\n    \\UnaryInfC{\\(\\forall A(R_A\\notin R_A)\\)}\n    \\RightLabel{\\(\\forall\\)-E}\n    \\UnaryInfC{\\(R_A\\notin R_A\\)}\n    \\RightLabel{BCB$\\in$-I}\n    \\BinaryInfC{\\(R_A\\in\\{x\\in A\\mid x\\notin x\\}\\)}\n    \\RightLabel{D\\href{The-First-Classes.html#def:russell-subclass}{1.7.14}}\n    \\dashedLine\n    \\UnaryInfC{\\(R_A\\in R_A\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{P\\href{The-First-Classes.html#prop:russell-subclasses-not-self-membered}{1.7.15}}\n    \\UnaryInfC{\\(\\forall A(R_A\\notin R_A)\\)}\n    \\RightLabel{\\(\\forall\\)-E}\n    \\UnaryInfC{\\(R_A\\notin R_A\\)}\n    \\RightLabel{\\(\\neg\\)-E}\n    \\BinaryInfC{\\(\\bot\\)}\n    \\RightLabel{\\(\\neg\\)-I, \\(1\\)}\n    \\UnaryInfC{\\(R_A\\notin A\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall A(R_A\\notin A)\\)}\n",
           "locals": [],
           "kind": "theorem"
         }
@@ -1782,10 +1782,10 @@
         "number": "1.7.15",
         "url": "The-First-Classes.html#prop:russell-subclasses-not-self-membered",
         "reference": "P1.7.15",
-        "requires": [],
-        "issues": [
-          "Unindexed inference rule: BCB\\in-E"
-        ]
+        "requires": [
+          "rule:bounded-class-builder-membership-elim2"
+        ],
+        "issues": []
       },
       "prop:diagonal-exclusion": {
         "id": "prop:diagonal-exclusion",
@@ -1796,8 +1796,7 @@
         "reference": "P1.7.16",
         "requires": [
           "prop:russell-subclasses-not-self-membered",
-          "rule:bounded-class-builder-membership-intro",
-          "rule:set-I"
+          "rule:bounded-class-builder-membership-intro"
         ],
         "issues": []
       },
@@ -2258,25 +2257,25 @@
       "\\exists_S-E": [
         "rule:restricted-exists-e"
       ],
-      "CB{=}-I": [
+      "CB=-I": [
         "rule:class-builder-identity-intro"
       ],
-      "CB{=}-E": [
+      "CB=-E": [
         "rule:class-builder-identity-elim"
       ],
-      "CB{\\in}-I": [
+      "CB\\in-I": [
         "rule:class-builder-membership-intro"
       ],
-      "CB{\\in}-E": [
+      "CB\\in-E": [
         "rule:class-builder-membership-elim"
       ],
-      "BCB{\\in}-I": [
+      "BCB\\in-I": [
         "rule:bounded-class-builder-membership-intro"
       ],
-      "BCB{\\in}-E_1": [
+      "BCB\\in-E_1": [
         "rule:bounded-class-builder-membership-elim1"
       ],
-      "BCB{\\in}-E_2": [
+      "BCB\\in-E_2": [
         "rule:bounded-class-builder-membership-elim2"
       ],
       "V-I": [
@@ -2302,27 +2301,6 @@
       ],
       "\\land-Con": [
         "rule:and-con"
-      ],
-      "CB=-I": [
-        "rule:class-builder-identity-intro"
-      ],
-      "CB=-E": [
-        "rule:class-builder-identity-elim"
-      ],
-      "CB\\in-I": [
-        "rule:class-builder-membership-intro"
-      ],
-      "CB\\in-E": [
-        "rule:class-builder-membership-elim"
-      ],
-      "BCB\\in-I": [
-        "rule:bounded-class-builder-membership-intro"
-      ],
-      "BCB\\in-E_1": [
-        "rule:bounded-class-builder-membership-elim1"
-      ],
-      "BCB\\in-E_2": [
-        "rule:bounded-class-builder-membership-elim2"
       ],
       "NC": [
         "rule:nc"

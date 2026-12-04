@@ -487,7 +487,10 @@
         "a",
         "b"
       ],
-      "fresh": [],
+      "fresh": [
+        "x",
+        "y"
+      ],
       "premises": [
         "\\(a\\subseteq b\\)",
         "\\(\\Set(b)\\)"
@@ -534,7 +537,9 @@
         "y",
         "z"
       ],
-      "fresh": [],
+      "fresh": [
+        "x"
+      ],
       "premises": [
         "\\(\\operatorname{Trans}(A)\\)",
         "\\(z\\in y\\)",
@@ -580,7 +585,10 @@
         "x",
         "y"
       ],
-      "fresh": [],
+      "fresh": [
+        "u",
+        "v"
+      ],
       "premises": [
         "\\(\\operatorname{Down}(A)\\)",
         "\\(x\\subseteq y\\)",

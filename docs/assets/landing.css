@@ -1,0 +1,173 @@
+/* Home only. Uses the existing book theme and navigation styles. */
+html.book-landing div.book-landing-layout {
+  display: grid;
+  --toc-column-width: clamp(18rem, 20vw, 22rem);
+  grid-template-columns: var(--toc-column-width) minmax(0, 1fr);
+  grid-template-rows: auto;
+  align-items: start;
+  min-height: 100vh;
+  height: auto;
+  max-height: none;
+  background: linear-gradient(to right,
+    var(--book-nav) 0, var(--book-nav) var(--toc-column-width),
+    var(--book-bg) var(--toc-column-width));
+}
+
+html.book-landing .book-landing-layout > div.sidetoccontainer {
+  grid-column: 1;
+  grid-row: 1;
+  position: sticky;
+  top: 0;
+  float: none;
+  width: 100%;
+  height: 100vh;
+  max-height: 100vh;
+  overflow-y: auto;
+  align-self: start;
+  margin: 0;
+  border-radius: 0;
+  border-bottom: 0;
+  border-right: 1px solid var(--book-border);
+  box-sizing: border-box;
+}
+
+html.book-landing .book-landing-layout > main.bodycontainer {
+  grid-column: 2;
+  grid-row: 1;
+  float: none;
+  justify-self: center;
+  width: 100%;
+  min-width: 0;
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: clamp(3rem, 6vw, 6rem) clamp(1.5rem, 4vw, 4rem) 3rem;
+  box-sizing: border-box;
+}
+
+/* The context panel is neither displayed nor allocated a column on Home. */
+html.book-landing .book-landing-layout > .gentzen-panel {
+  display: none;
+}
+
+html.book-landing main.bodycontainer .titlepage {
+  text-align: center;
+  margin: 0 auto;
+  padding: 0;
+}
+html.book-landing main.bodycontainer .titlepage h1 {
+  font-size: clamp(2rem, 3.1vw, 3.3rem);
+  line-height: 1.18;
+  font-weight: 500;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+html.book-landing .titlepage .author,
+html.book-landing .titlepage .titledate {
+  display: none;
+}
+html.book-landing main.bodycontainer section.textbody {
+  margin-inline: 0;
+}
+html.book-landing main.bodycontainer .book-landing-intro {
+  max-width: 60rem;
+  margin: 0 auto;
+}
+html.book-landing .book-landing-subtitle,
+html.book-landing .book-landing-byline {
+  text-align: center;
+  margin: 1.1rem 0 0;
+}
+html.book-landing main.bodycontainer section.textbody .book-landing-subtitle p,
+html.book-landing main.bodycontainer section.textbody .book-landing-byline p {
+  text-align: center !important;
+  font-size: inherit;
+  margin: 0;
+  hyphens: none;
+}
+html.book-landing .book-landing-subtitle { font-style: italic; opacity: 0.8; }
+html.book-landing .book-landing-byline { font-size: 1.18rem; }
+html.book-landing .book-landing-prose {
+  margin-top: clamp(2.5rem, 4.5vw, 4rem);
+  font-size: 1.18rem;
+}
+html.book-landing main.bodycontainer section.textbody .book-landing-prose p {
+  line-height: 1.75;
+  margin: 0 0 1.15em;
+  text-align: left !important;
+  font-size: inherit;
+  hyphens: none;
+}
+html.book-landing .book-landing-example {
+  text-align: center;
+  margin: 2.3rem auto;
+}
+html.book-landing main.bodycontainer section.textbody .book-landing-example p {
+  text-align: center !important;
+  margin: 0;
+}
+html.book-landing main.bodycontainer .book-landing-example a,
+html.book-landing main.bodycontainer .book-landing-meta a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+html.book-landing .book-landing-meta {
+  border-top: 1px solid var(--book-border);
+  margin: 3rem auto 0;
+  padding: 1rem 0 0;
+  font-size: 0.85rem;
+  opacity: 0.82;
+}
+html.book-landing .book-landing-meta p { text-align: left; margin: 0; }
+html.book-landing .book-landing-layout .book-pagination {
+  max-width: 60rem;
+  margin: 1rem auto 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* The existing Contents heading houses the normal theme button. */
+html.book-landing .book-landing-mobile-toggle { display: none; }
+@media (max-width: 800px) {
+  html.book-landing div.book-landing-layout {
+    display: block;
+    min-height: 100vh;
+    background: var(--book-bg);
+  }
+  html.book-landing .book-landing-layout > div.sidetoccontainer {
+    position: static;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    border-right: 0;
+    border-bottom: 1px solid var(--book-border);
+  }
+  html.book-landing .book-landing-layout .sidetoccontents {
+    max-height: 45vh;
+    overflow-y: auto;
+  }
+  html.book-landing .book-landing-layout.book-landing-mobile-closed .sidetoccontents {
+    display: none;
+  }
+  html.book-landing .book-landing-mobile-toggle {
+    display: inline-block;
+    margin-inline-start: auto;
+    background: transparent;
+    border: 0;
+    padding: 0.25rem 0.6rem;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  html.book-landing .book-landing-mobile-toggle:focus-visible {
+    outline: 2px solid var(--book-link);
+    outline-offset: 2px;
+  }
+  html.book-landing .book-landing-layout > main.bodycontainer {
+    padding: 2.5rem 1.3rem 2rem;
+    max-width: 50rem;
+  }
+  html.book-landing .book-landing-prose { font-size: 1.06rem; }
+  html.book-landing .book-landing-byline { font-size: 1.06rem; }
+  html.book-landing main.bodycontainer .titlepage h1 { font-size: clamp(1.75rem, 6vw, 2.5rem); }
+}

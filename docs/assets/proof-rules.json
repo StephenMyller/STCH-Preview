@@ -1,0 +1,2232 @@
+{
+  "version": 7,
+  "rules": {
+    "rule:uniqueness-intro:atmost-intro": {
+      "id": "rule:uniqueness-intro:atmost-intro",
+      "label": "\\(\\Unique\\)-I, \\(n,m\\)",
+      "vars": [],
+      "fresh": [],
+      "premises": [
+        "\\(a=b\\)"
+      ],
+      "conclusion": "\\(\\Unique x\\,\\varphi(x)\\)",
+      "template": "\n    \\AxiomC{}\n    \\RightLabel{\\(n\\)}\n    \\UnaryInfC{\\(\\varphi(a)\\)}\n    \\AxiomC{}\n    \\RightLabel{\\(m\\)}\n    \\UnaryInfC{\\(\\varphi(b)\\)}\n    \\noLine\n    \\BinaryInfC{\\(\\vdots\\)}\n    \\noLine\n    \\UnaryInfC{\\(a=b\\)}\n    \\RightLabel{\\(\\to\\)-I, \\(m\\)}\n    \\UnaryInfC{\\(\\varphi(b)\\to a=b\\)}\n    \\RightLabel{\\(\\to\\)-I, \\(n\\)}\n    \\UnaryInfC{\\(\\varphi(a)\\to(\\varphi(b)\\to a=b)\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall z\\,(\\varphi(a)\\to(\\varphi(z)\\to a=z))\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall y\\forall z\\,(\\varphi(y)\\to(\\varphi(z)\\to y=z))\\)}\n    \\RightLabel{D\\href{Gentzen-ND.html#def:uniqueness}{B.1}}\n    \\dashedLine\n    \\UnaryInfC{\\(\\Unique x\\,\\varphi(x)\\)}\n",
+      "kind": "unique",
+      "mode": "atmost-intro",
+      "variant": "atmost-intro",
+      "locals": [],
+      "definitionLabel": "D\\href{Gentzen-ND.html#def:uniqueness}{B.1}"
+    },
+    "rule:unique-existence-intro": {
+      "id": "rule:unique-existence-intro",
+      "label": "\\(\\exists!\\)-I",
+      "vars": [],
+      "fresh": [],
+      "premises": [
+        "\\(\\exists x\\,\\varphi(x)\\)",
+        "\\(\\Unique x\\,\\varphi(x)\\)"
+      ],
+      "conclusion": "\\(\\exists!x\\,\\varphi(x)\\)",
+      "template": "\n    @@PE_PREMISE_0@@\n    @@PE_PREMISE_1@@\n    \\RightLabel{\\(\\land\\)-I}\n    \\BinaryInfC{\\((\\exists x\\,\\varphi(x))\\land\\Unique x\\,\\varphi(x)\\)}\n    \\RightLabel{D\\href{Gentzen-ND.html#def:unique-existence}{B.2}}\n    \\dashedLine\n    \\UnaryInfC{\\(\\exists!x\\,\\varphi(x)\\)}\n",
+      "kind": "unique",
+      "mode": "intro",
+      "variant": "intro",
+      "locals": [],
+      "definitionLabel": "D\\href{Gentzen-ND.html#def:unique-existence}{B.2}"
+    },
+    "rule:unique-existence-elim:existence": {
+      "id": "rule:unique-existence-elim:existence",
+      "label": "\\(\\exists!\\)-E",
+      "vars": [],
+      "fresh": [],
+      "premises": [
+        "\\(\\exists!x\\,\\varphi(x)\\)"
+      ],
+      "conclusion": "\\(\\exists x\\,\\varphi(x)\\)",
+      "template": "\n    @@PE_PREMISE_0@@\n    \\RightLabel{D\\href{Gentzen-ND.html#def:unique-existence}{B.2}}\n    \\dashedLine\n    \\UnaryInfC{\\((\\exists x\\,\\varphi(x))\\land\\Unique x\\,\\varphi(x)\\)}\n    \\RightLabel{\\(\\land\\)-E}\n    \\UnaryInfC{\\(\\exists x\\,\\varphi(x)\\)}\n",
+      "kind": "unique",
+      "mode": "elim",
+      "variant": "existence",
+      "locals": [],
+      "definitionLabel": "D\\href{Gentzen-ND.html#def:unique-existence}{B.2}"
+    },
+    "rule:unique-existence-elim:atmostone": {
+      "id": "rule:unique-existence-elim:atmostone",
+      "label": "\\(\\exists!\\)-E",
+      "vars": [],
+      "fresh": [],
+      "premises": [
+        "\\(\\exists!x\\,\\varphi(x)\\)"
+      ],
+      "conclusion": "\\(\\Unique x\\,\\varphi(x)\\)",
+      "template": "\n    @@PE_PREMISE_0@@\n    \\RightLabel{D\\href{Gentzen-ND.html#def:unique-existence}{B.2}}\n    \\dashedLine\n    \\UnaryInfC{\\((\\exists x\\,\\varphi(x))\\land\\Unique x\\,\\varphi(x)\\)}\n    \\RightLabel{\\(\\land\\)-E}\n    \\UnaryInfC{\\(\\Unique x\\,\\varphi(x)\\)}\n",
+      "kind": "unique",
+      "mode": "elim",
+      "variant": "atmostone",
+      "locals": [],
+      "definitionLabel": "D\\href{Gentzen-ND.html#def:unique-existence}{B.2}"
+    },
+    "rule:iff-sym": {
+      "id": "rule:iff-sym",
+      "label": "\\(\\leftrightarrow\\)-Sym",
+      "vars": [
+        "P",
+        "Q"
+      ],
+      "fresh": [],
+      "premises": [
+        "\\( P\\leftrightarrow Q\\)"
+      ],
+      "conclusion": "\\( Q\\leftrightarrow P\\)",
+      "template": "\n    \\AxiomC{}\n    \\RightLabel{@@PE_LOCAL_1@@}\n    \\UnaryInfC{\\( P\\leftrightarrow Q\\)}\n    \\AxiomC{}\n    \\RightLabel{@@PE_LOCAL_2@@}\n    \\UnaryInfC{\\( Q\\)}\n    \\RightLabel{\\(\\leftrightarrow\\)-E}\n    \\BinaryInfC{\\( P\\)}\n    \\RightLabel{\\(\\to\\)-I, @@PE_LOCAL_2@@}\n    \\UnaryInfC{\\( Q\\to P\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{@@PE_LOCAL_1@@}\n    \\UnaryInfC{\\( P\\leftrightarrow Q\\)}\n    \\AxiomC{}\n    \\RightLabel{@@PE_LOCAL_3@@}\n    \\UnaryInfC{\\( P\\)}\n    \\RightLabel{\\(\\leftrightarrow\\)-E}\n    \\BinaryInfC{\\( Q\\)}\n    \\RightLabel{\\(\\to\\)-I, @@PE_LOCAL_3@@}\n    \\UnaryInfC{\\( P\\to Q\\)}\n%\n    \\RightLabel{\\(\\leftrightarrow\\)-I}\n    \\BinaryInfC{\\( Q\\leftrightarrow P\\)}\n    \\RightLabel{\\(\\to\\)-I, @@PE_LOCAL_1@@}\n    \\UnaryInfC{\\(( P\\leftrightarrow Q)\\to( Q\\leftrightarrow P)\\)}\n%\n    @@PE_PREMISE_0@@\n    \\RightLabel{\\(\\to\\)-E}\n    \\BinaryInfC{\\( Q\\leftrightarrow P\\)}\n",
+      "kind": "ordinary",
+      "locals": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    "rule:nc": {
+      "id": "rule:nc",
+      "label": "$\\neg$-Con",
+      "vars": [
+        "P",
+        "Q"
+      ],
+      "fresh": [],
+      "premises": [
+        "\\( P\\leftrightarrow Q\\)"
+      ],
+      "conclusion": "\\(\\neg P\\leftrightarrow\\neg Q\\)",
+      "template": "\n    \\AxiomC{}\n    \\RightLabel{@@PE_LOCAL_1@@}\n    \\UnaryInfC{\\( P\\leftrightarrow Q\\)}\n    \\AxiomC{}\n    \\RightLabel{@@PE_LOCAL_2@@}\n    \\UnaryInfC{\\( Q\\)}\n    \\RightLabel{\\(\\leftrightarrow\\)-E}\n    \\BinaryInfC{\\( P\\)}\n    \\AxiomC{}\n    \\RightLabel{@@PE_LOCAL_3@@}\n    \\UnaryInfC{\\(\\neg P\\)}\n    \\RightLabel{\\(\\neg\\)-E}\n    \\BinaryInfC{\\(\\bot\\)}\n    \\RightLabel{\\(\\neg\\)-I, @@PE_LOCAL_2@@}\n    \\UnaryInfC{\\(\\neg Q\\)}\n    \\RightLabel{\\(\\to\\)-I, @@PE_LOCAL_3@@}\n    \\UnaryInfC{\\(\\neg P\\to\\neg Q\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{@@PE_LOCAL_1@@}\n    \\UnaryInfC{\\( P\\leftrightarrow Q\\)}\n    \\AxiomC{}\n    \\RightLabel{@@PE_LOCAL_4@@}\n    \\UnaryInfC{\\( P\\)}\n    \\RightLabel{\\(\\leftrightarrow\\)-E}\n    \\BinaryInfC{\\( Q\\)}\n    \\AxiomC{}\n    \\RightLabel{@@PE_LOCAL_5@@}\n    \\UnaryInfC{\\(\\neg Q\\)}\n    \\RightLabel{\\(\\neg\\)-E}\n    \\BinaryInfC{\\(\\bot\\)}\n    \\RightLabel{\\(\\neg\\)-I, @@PE_LOCAL_4@@}\n    \\UnaryInfC{\\(\\neg P\\)}\n    \\RightLabel{\\(\\to\\)-I, @@PE_LOCAL_5@@}\n    \\UnaryInfC{\\(\\neg Q\\to\\neg P\\)}\n%\n    \\RightLabel{\\(\\leftrightarrow\\)-I}\n    \\BinaryInfC{\\(\\neg P\\leftrightarrow\\neg Q\\)}\n    \\RightLabel{\\(\\to\\)-I, @@PE_LOCAL_1@@}\n    \\UnaryInfC{\n        \\(( P\\leftrightarrow Q)\n        \\to\n        (\\neg P\\leftrightarrow\\neg Q)\\)\n    }\n%\n    @@PE_PREMISE_0@@\n    \\RightLabel{\\(\\to\\)-E}\n    \\BinaryInfC{\\(\\neg P\\leftrightarrow\\neg Q\\)}\n",
+      "kind": "ordinary",
+      "locals": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ]
+    },
+    "rule:set-I": {
+      "id": "rule:set-I",
+      "label": "Set-I",
+      "vars": [
+        "a",
+        "A"
+      ],
+      "fresh": [
+        "B"
+      ],
+      "premises": [
+        "\\(a\\in A\\)"
+      ],
+      "conclusion": "\\(\\Set(a)\\)",
+      "template": "\n        @@PE_PREMISE_0@@\n        \\RightLabel{\\(\\exists\\)-I}\n        \\UnaryInfC{\\(\\exists B(a\\in B)\\)}\n        \\RightLabel{D\\href{Sets-Proper-Classes.html#def:set}{1.2.1}}\n        \\dashedLine\n        \\UnaryInfC{\\(\\Set(a)\\)}\n    ",
+      "kind": "ordinary",
+      "locals": []
+    },
+    "rule:subset-i": {
+      "id": "rule:subset-i",
+      "label": "\\(\\subseteq\\)-I, \\(n\\)",
+      "vars": [
+        "A",
+        "B",
+        "a"
+      ],
+      "fresh": [
+        "x"
+      ],
+      "premises": [
+        "\\(a\\in B\\)"
+      ],
+      "conclusion": "\\(A\\subseteq B\\)",
+      "template": "\n    @@PE_PREMISE_0@@\n    \\RightLabel{\\(\\to\\)-I, \\(@@PE_DISCHARGE@@\\)}\n    \\UnaryInfC{\\(a\\in A\\to a\\in B\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall x(x\\in A\\to x\\in B)\\)}\n    \\RightLabel{D\\href{Subclasses.html#def:subclass}{1.3.1}}\n    \\dashedLine\n    \\UnaryInfC{\\(A\\subseteq B\\)}\n",
+      "kind": "subproof",
+      "locals": [],
+      "assumption": "\\(a\\in A\\)",
+      "discharge": "n",
+      "eigen": "a"
+    },
+    "rule:subset-e": {
+      "id": "rule:subset-e",
+      "label": "\\(\\subseteq\\)-E",
+      "vars": [
+        "A",
+        "B",
+        "a"
+      ],
+      "fresh": [
+        "x"
+      ],
+      "premises": [
+        "\\(A\\subseteq B\\)",
+        "\\(a\\in A\\)"
+      ],
+      "conclusion": "\\(a\\in B\\)",
+      "template": "\n    @@PE_PREMISE_0@@\n    \\exploreranchor{subset-e-definition}\n    \\RightLabel{D\\href{Subclasses.html#def:subclass}{1.3.1}}\n    \\dashedLine\n    \\UnaryInfC{\\(\\forall x(x\\in A\\to x\\in B)\\)}\n    \\RightLabel{\\(\\forall\\)-E}\n    \\UnaryInfC{\\(a\\in A\\to a\\in B\\)}\n%\n    @@PE_PREMISE_1@@\n%\n    \\RightLabel{\\(\\to\\)-E}\n    \\BinaryInfC{\\(a\\in B\\)}\n",
+      "kind": "ordinary",
+      "locals": []
+    },
+    "rule:mutual-inclusion": {
+      "id": "rule:mutual-inclusion",
+      "label": "\\(\\mathrm{MI}\\)",
+      "vars": [
+        "A",
+        "B"
+      ],
+      "fresh": [
+        "a",
+        "x"
+      ],
+      "premises": [
+        "\\(A\\subseteq B\\)",
+        "\\(B\\subseteq A\\)"
+      ],
+      "conclusion": "\\(A=B\\)",
+      "template": "\n    @@PE_PREMISE_0@@\n    %\n    \\AxiomC{}\n    \\RightLabel{@@PE_LOCAL_1@@}\n    \\UnaryInfC{\\(a\\in A\\)}\n    %\n    \\exploreranchor{mi-subclass-left}\n    \\RightLabel{\\(\\subseteq\\)-E}\n    \\BinaryInfC{\\(a\\in B\\)}\n    \\RightLabel{\\(\\to\\)-I, @@PE_LOCAL_1@@}\n    \\UnaryInfC{\\(a\\in A\\to a\\in B\\)}\n    %\n    @@PE_PREMISE_1@@\n    %\n    \\AxiomC{}\n    \\RightLabel{@@PE_LOCAL_2@@}\n    \\UnaryInfC{\\(a\\in B\\)}\n    %\n    \\exploreranchor{mi-subclass-right}\n    \\RightLabel{\\(\\subseteq\\)-E}\n    \\BinaryInfC{\\(a\\in A\\)}\n    \\RightLabel{\\(\\to\\)-I, @@PE_LOCAL_2@@}\n    \\UnaryInfC{\\(a\\in B\\to a\\in A\\)}\n    %\n    \\RightLabel{\\(\\leftrightarrow\\)-I}\n    \\BinaryInfC{\\(a\\in A\\leftrightarrow a\\in B\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall x(x\\in A\\leftrightarrow x\\in B)\\)}\n    \\exploreranchor{mi-extensionality}\n    \\RightLabel{\\(\\mathrm{Ext}\\)}\n    \\UnaryInfC{\\(A=B\\)}\n",
+      "kind": "ordinary",
+      "locals": [
+        "1",
+        "2"
+      ]
+    },
+    "rule:non-inclusion-intro": {
+      "id": "rule:non-inclusion-intro",
+      "label": "\\(\\nsubseteq\\)-I",
+      "vars": [
+        "A",
+        "B",
+        "a"
+      ],
+      "fresh": [],
+      "premises": [
+        "\\(a\\in A\\)",
+        "\\(a\\notin B\\)"
+      ],
+      "conclusion": "\\(A\\nsubseteq B\\)",
+      "template": "\n    \\AxiomC{}\n    \\RightLabel{@@PE_LOCAL_3@@}\n    \\UnaryInfC{\\(A\\subseteq B\\)}\n%\n    @@PE_PREMISE_0@@\n%\n    \\RightLabel{\\(\\subseteq\\)-E}\n    \\BinaryInfC{\\(a\\in B\\)}\n%\n    @@PE_PREMISE_1@@\n%\n    \\RightLabel{\\(\\neg\\)-E}\n    \\BinaryInfC{\\(\\bot\\)}\n    \\RightLabel{\\(\\neg\\)-I, @@PE_LOCAL_3@@}\n    \\UnaryInfC{\\(A\\nsubseteq B\\)}\n",
+      "kind": "ordinary",
+      "locals": [
+        "3"
+      ]
+    },
+    "rule:membership-difference": {
+      "id": "rule:membership-difference",
+      "label": "MD",
+      "vars": [
+        "A",
+        "B",
+        "a"
+      ],
+      "fresh": [],
+      "premises": [
+        "\\(a\\in A\\)",
+        "\\(a\\notin B\\)"
+      ],
+      "conclusion": "\\(A\\neq B\\)",
+      "template": "\n    \\AxiomC{}\n    \\RightLabel{@@PE_LOCAL_3@@}\n    \\UnaryInfC{\\(A=B\\)}\n%\n    @@PE_PREMISE_0@@\n%\n    \\RightLabel{\\(=\\)-E}\n    \\BinaryInfC{\\(a\\in B\\)}\n%\n    @@PE_PREMISE_1@@\n%\n    \\RightLabel{\\(\\neg\\)-E}\n    \\BinaryInfC{\\(\\bot\\)}\n    \\RightLabel{\\(\\neg\\)-I, @@PE_LOCAL_3@@}\n    \\UnaryInfC{\\(A\\neq B\\)}\n",
+      "kind": "ordinary",
+      "locals": [
+        "3"
+      ]
+    },
+    "rule:restricted-forall-i": {
+      "id": "rule:restricted-forall-i",
+      "label": "\\(\\forall_S\\)-I, \\(n\\)",
+      "vars": [],
+      "fresh": [],
+      "premises": [
+        "\\(\\varphi[\\zeta/\\xi]\\)"
+      ],
+      "conclusion": "\\(\\forall_S\\xi\\,\\varphi\\)",
+      "template": "\n    \\AxiomC{}\n    \\RightLabel{\\(n\\)}\n    \\UnaryInfC{\\(\\Set(\\zeta)\\)}\n    \\noLine\n    \\UnaryInfC{\\(\\vdots\\)}\n    \\noLine\n    \\UnaryInfC{\\(\\varphi[\\zeta/\\xi]\\)}\n    \\RightLabel{\\(\\to\\)-I, \\(n\\)}\n    \\UnaryInfC{\\(\\Set(\\zeta)\\to\\varphi[\\zeta/\\xi]\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall\\xi(\\Set(\\xi)\\to\\varphi)\\)}\n    \\RightLabel{D\\href{Axiom-Extensionality.html#def:restricted-universal-quantification}{1.4.6}}\n    \\dashedLine\n    \\UnaryInfC{\\(\\forall_S\\xi\\,\\varphi\\)}\n",
+      "kind": "restricted",
+      "locals": [],
+      "mode": "forall-i"
+    },
+    "rule:restricted-forall-e": {
+      "id": "rule:restricted-forall-e",
+      "label": "\\(\\forall_S\\)-E",
+      "vars": [],
+      "fresh": [],
+      "premises": [
+        "\\(\\forall_S\\xi\\,\\varphi\\)",
+        "\\(\\Set(\\zeta)\\)"
+      ],
+      "conclusion": "\\(\\varphi[\\zeta/\\xi]\\)",
+      "template": "\n    \\AxiomC{\\(\\forall_S\\xi\\,\\varphi\\)}\n    \\RightLabel{D\\href{Axiom-Extensionality.html#def:restricted-universal-quantification}{1.4.6}}\n    \\dashedLine\n    \\UnaryInfC{\\(\\forall\\xi(\\Set(\\xi)\\to\\varphi)\\)}\n    \\RightLabel{\\(\\forall\\)-E}\n    \\UnaryInfC{\\(\\Set(\\zeta)\\to\\varphi[\\zeta/\\xi]\\)}\n%\n    \\AxiomC{\\(\\Set(\\zeta)\\)}\n%\n    \\RightLabel{\\(\\to\\)-E}\n    \\BinaryInfC{\\(\\varphi[\\zeta/\\xi]\\)}\n",
+      "kind": "restricted",
+      "locals": [],
+      "mode": "forall-e"
+    },
+    "rule:restricted-exists-i": {
+      "id": "rule:restricted-exists-i",
+      "label": "\\(\\exists_S\\)-I",
+      "vars": [],
+      "fresh": [],
+      "premises": [
+        "\\(\\Set(\\zeta)\\)",
+        "\\(\\varphi[\\zeta/\\xi]\\)"
+      ],
+      "conclusion": "\\(\\exists_S\\xi\\,\\varphi\\)",
+      "template": "\n    \\AxiomC{\\(\\Set(\\zeta)\\)}\n    \\AxiomC{\\(\\varphi[\\zeta/\\xi]\\)}\n    \\RightLabel{\\(\\land\\)-I}\n    \\BinaryInfC{\\(\\Set(\\zeta)\\land\\varphi[\\zeta/\\xi]\\)}\n    \\RightLabel{\\(\\exists\\)-I}\n    \\UnaryInfC{\\(\\exists\\xi(\\Set(\\xi)\\land\\varphi)\\)}\n    \\RightLabel{D\\href{Axiom-Extensionality.html#def:restricted-existential-quantification}{1.4.7}}\n    \\dashedLine\n    \\UnaryInfC{\\(\\exists_S\\xi\\,\\varphi\\)}\n",
+      "kind": "restricted",
+      "locals": [],
+      "mode": "exists-i"
+    },
+    "rule:restricted-exists-e": {
+      "id": "rule:restricted-exists-e",
+      "label": "\\(\\exists_S\\)-E, \\(n,m\\)",
+      "vars": [],
+      "fresh": [],
+      "premises": [
+        "\\(\\exists_S\\xi\\,\\varphi\\)",
+        "\\(\\psi\\)"
+      ],
+      "conclusion": "\\(\\psi\\)",
+      "template": "\n    \\AxiomC{\\(\\exists_S\\xi\\,\\varphi\\)}\n    \\RightLabel{D\\href{Axiom-Extensionality.html#def:restricted-existential-quantification}{1.4.7}}\n    \\dashedLine\n    \\UnaryInfC{\\(\\exists\\xi(\\Set(\\xi)\\land\\varphi)\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{\\(k\\)}\n    \\UnaryInfC{\\(\\Set(\\zeta)\\land\\varphi[\\zeta/\\xi]\\)}\n    \\RightLabel{\\(\\land\\)-E}\n    \\UnaryInfC{\\(\\Set(\\zeta)\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{\\(k\\)}\n    \\UnaryInfC{\\(\\Set(\\zeta)\\land\\varphi[\\zeta/\\xi]\\)}\n    \\RightLabel{\\(\\land\\)-E}\n    \\UnaryInfC{\\(\\varphi[\\zeta/\\xi]\\)}\n%\n    \\noLine\n    \\BinaryInfC{\\(\\vdots\\)}\n    \\noLine\n    \\UnaryInfC{\\(\\psi\\)}\n%\n    \\RightLabel{\\(\\exists\\)-E, \\(k\\)}\n    \\BinaryInfC{\\(\\psi\\)}\n",
+      "kind": "restricted",
+      "locals": [],
+      "mode": "exists-e"
+    },
+    "rule:class-builder-identity-intro": {
+      "id": "rule:class-builder-identity-intro",
+      "label": "\\(\\mathrm{CB}{=}\\text{-I}\\)",
+      "vars": [],
+      "fresh": [],
+      "premises": [
+        "\\(\\forall_S\\zeta\n        (\\zeta\\in A\\leftrightarrow\\varphi[\\zeta/\\xi])\\)"
+      ],
+      "conclusion": "\\(A=\\{\\xi\\mid\\varphi\\}\\)",
+      "template": "\n    \\AxiomC{}\n    \\RightLabel{D\\href{Class-Builder-Notation.html#def:class-builder-identification-principle}{1.6.5}}\n    \\UnaryInfC{\\(\\forall_S\\zeta(\\zeta\\in A\\leftrightarrow\\varphi[\\zeta/\\xi])\\to A=\\{\\xi\\mid\\varphi\\}\\)}\n    \\AxiomC{\\(\\forall_S\\zeta(\\zeta\\in A\\leftrightarrow\\varphi[\\zeta/\\xi])\\)}\n    \\RightLabel{\\(\\to\\)-E}\n    \\BinaryInfC{\\(A=\\{\\xi\\mid\\varphi\\}\\)}\n",
+      "kind": "builder",
+      "mode": "identity-i",
+      "locals": [],
+      "definitionLabel": null,
+      "lawLabel": "D\\href{Class-Builder-Notation.html#def:class-builder-identification-principle}{1.6.5}",
+      "principleLabel": "D\\href{Class-Builder-Notation.html#def:class-builder-identification-principle}{1.6.5}",
+      "realizationDefinitionLabel": "D\\href{Class-Builder-Notation.html#def:realization-of-class-term}{1.6.3}",
+      "conditionDefinitionLabel": "D\\href{Class-Builder-Notation.html#def:canonical-membership-condition}{1.6.2}",
+      "directIdentityPrinciple": true
+    },
+    "rule:class-builder-identity-elim": {
+      "id": "rule:class-builder-identity-elim",
+      "label": "\\(\\mathrm{CB}{=}\\text{-E}\\)",
+      "vars": [],
+      "fresh": [],
+      "premises": [
+        "\\(A=\\{\\xi\\mid\\varphi\\}\\)"
+      ],
+      "conclusion": "\\(\\forall_S\\zeta\n        (\\zeta\\in A\\leftrightarrow\\varphi[\\zeta/\\xi])\\)",
+      "template": "\n    \\AxiomC{}\n    \\RightLabel{D\\href{Class-Builder-Notation.html#def:class-builder-specification-principle}{1.6.4}}\n    \\UnaryInfC{\\(A=\\{\\xi\\mid\\varphi\\}\\to\\forall_S\\zeta(\\zeta\\in A\\leftrightarrow\\varphi[\\zeta/\\xi])\\)}\n    \\AxiomC{\\(A=\\{\\xi\\mid\\varphi\\}\\)}\n    \\RightLabel{\\(\\to\\)-E}\n    \\BinaryInfC{\\(\\forall_S\\zeta(\\zeta\\in A\\leftrightarrow\\varphi[\\zeta/\\xi])\\)}\n",
+      "kind": "builder",
+      "mode": "identity-e",
+      "locals": [],
+      "definitionLabel": null,
+      "lawLabel": "D\\href{Class-Builder-Notation.html#def:class-builder-specification-principle}{1.6.4}",
+      "principleLabel": "D\\href{Class-Builder-Notation.html#def:class-builder-specification-principle}{1.6.4}",
+      "realizationDefinitionLabel": "D\\href{Class-Builder-Notation.html#def:realization-of-class-term}{1.6.3}",
+      "conditionDefinitionLabel": "D\\href{Class-Builder-Notation.html#def:canonical-membership-condition}{1.6.2}",
+      "directIdentityPrinciple": true
+    },
+    "rule:class-builder-membership-intro": {
+      "id": "rule:class-builder-membership-intro",
+      "label": "\\(\\mathrm{CB}{\\in}\\text{-I}\\)",
+      "vars": [],
+      "fresh": [],
+      "premises": [
+        "\\(\\Set(\\zeta)\\)",
+        "\\(\\varphi[\\zeta/\\xi]\\)"
+      ],
+      "conclusion": "\\(\\zeta\\in\\{\\xi\\mid\\varphi\\}\\)",
+      "template": "\n    \\AxiomC{\\(\\Set(\\zeta)\\)}\n    \\AxiomC{\\(\\varphi[\\zeta/\\xi]\\)}\n    \\RightLabel{\\(\\land\\)-I}\n    \\BinaryInfC{\\(\\Set(\\zeta)\\land\\varphi[\\zeta/\\xi]\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{P\\href{Class-Builder-Notation.html#prop:class-builder-membership-law}{1.6.10}}\n    \\UnaryInfC{\\(\\zeta\\in\\{\\xi\\mid\\varphi\\}\\leftrightarrow(\\Set(\\zeta)\\land\\varphi[\\zeta/\\xi])\\)}\n    \\RightLabel{\\(\\leftrightarrow\\)-E}\n    \\BinaryInfC{\\(\\zeta\\in\\{\\xi\\mid\\varphi\\}\\)}\n",
+      "kind": "builder",
+      "mode": "membership-i",
+      "locals": [],
+      "definitionLabel": null,
+      "lawLabel": "P\\href{Class-Builder-Notation.html#prop:class-builder-membership-law}{1.6.10}",
+      "principleLabel": null,
+      "realizationDefinitionLabel": "D\\href{Class-Builder-Notation.html#def:realization-of-class-term}{1.6.3}",
+      "conditionDefinitionLabel": "D\\href{Class-Builder-Notation.html#def:canonical-membership-condition}{1.6.2}",
+      "directIdentityPrinciple": false
+    },
+    "rule:class-builder-membership-elim": {
+      "id": "rule:class-builder-membership-elim",
+      "label": "\\(\\mathrm{CB}{\\in}\\text{-E}\\)",
+      "vars": [],
+      "fresh": [],
+      "premises": [
+        "\\(\\zeta\\in\\{\\xi\\mid\\varphi\\}\\)"
+      ],
+      "conclusion": "\\(\\varphi[\\zeta/\\xi]\\)",
+      "template": "\n    \\AxiomC{}\n    \\RightLabel{P\\href{Class-Builder-Notation.html#prop:class-builder-membership-law}{1.6.10}}\n    \\UnaryInfC{\\(\\zeta\\in\\{\\xi\\mid\\varphi\\}\\leftrightarrow(\\Set(\\zeta)\\land\\varphi[\\zeta/\\xi])\\)}\n    \\AxiomC{\\(\\zeta\\in\\{\\xi\\mid\\varphi\\}\\)}\n    \\RightLabel{\\(\\leftrightarrow\\)-E}\n    \\BinaryInfC{\\(\\Set(\\zeta)\\land\\varphi[\\zeta/\\xi]\\)}\n    \\RightLabel{\\(\\land\\)-E}\n    \\UnaryInfC{\\(\\varphi[\\zeta/\\xi]\\)}\n",
+      "kind": "builder",
+      "mode": "membership-e",
+      "locals": [],
+      "definitionLabel": null,
+      "lawLabel": "P\\href{Class-Builder-Notation.html#prop:class-builder-membership-law}{1.6.10}",
+      "principleLabel": null,
+      "realizationDefinitionLabel": "D\\href{Class-Builder-Notation.html#def:realization-of-class-term}{1.6.3}",
+      "conditionDefinitionLabel": "D\\href{Class-Builder-Notation.html#def:canonical-membership-condition}{1.6.2}",
+      "directIdentityPrinciple": false
+    },
+    "rule:bounded-class-builder-membership-intro": {
+      "id": "rule:bounded-class-builder-membership-intro",
+      "label": "\\(\\mathrm{BCB}{\\in}\\text{-I}\\)",
+      "vars": [],
+      "fresh": [],
+      "premises": [
+        "\\(\\zeta\\in A\\)",
+        "\\(\\varphi[\\zeta/\\xi]\\)"
+      ],
+      "conclusion": "\\(\\zeta\\in\\{\\xi\\in A\\mid\\varphi\\}\\)",
+      "template": "\n    \\AxiomC{\\(\\zeta\\in A\\)}\n    \\RightLabel{Set-I}\n    \\UnaryInfC{\\(\\Set(\\zeta)\\)}\n%\n    \\AxiomC{\\(\\zeta\\in A\\)}\n    \\AxiomC{\\(\\varphi[\\zeta/\\xi]\\)}\n    \\RightLabel{\\(\\land\\)-I}\n    \\BinaryInfC{\\(\\zeta\\in A\\land\\varphi[\\zeta/\\xi]\\)}\n%\n    \\RightLabel{\\(\\mathrm{CB}{\\in}\\text{-I}\\)}\n    \\BinaryInfC{\\(\\zeta\\in\\{\\xi\\mid(\\xi\\in A\\land\\varphi)\\}\\)}\n    \\RightLabel{D\\href{Class-Builder-Notation.html#def:bounded-class-builder-notation}{1.6.13}}\n    \\dashedLine\n    \\UnaryInfC{\\(\\zeta\\in\\{\\xi\\in A\\mid\\varphi\\}\\)}\n",
+      "kind": "builder",
+      "mode": "bounded-i",
+      "locals": [],
+      "definitionLabel": "D\\href{Class-Builder-Notation.html#def:bounded-class-builder-notation}{1.6.13}",
+      "lawLabel": null,
+      "principleLabel": null,
+      "realizationDefinitionLabel": "D\\href{Class-Builder-Notation.html#def:realization-of-class-term}{1.6.3}",
+      "conditionDefinitionLabel": "D\\href{Class-Builder-Notation.html#def:canonical-membership-condition}{1.6.2}",
+      "directIdentityPrinciple": false
+    },
+    "rule:bounded-class-builder-membership-elim1": {
+      "id": "rule:bounded-class-builder-membership-elim1",
+      "label": "\\(\\mathrm{BCB}{\\in}\\text{-E}_1\\)",
+      "vars": [],
+      "fresh": [],
+      "premises": [
+        "\\(\\zeta\\in\\{\\xi\\in A\\mid\\varphi\\}\\)"
+      ],
+      "conclusion": "\\(\\zeta\\in A\\)",
+      "template": "\n    \\AxiomC{\\(\\zeta\\in\\{\\xi\\in A\\mid\\varphi\\}\\)}\n    \\RightLabel{D\\href{Class-Builder-Notation.html#def:bounded-class-builder-notation}{1.6.13}}\n    \\dashedLine\n    \\UnaryInfC{\\(\\zeta\\in\\{\\xi\\mid(\\xi\\in A\\land\\varphi)\\}\\)}\n    \\RightLabel{\\(\\mathrm{CB}{\\in}\\text{-E}\\)}\n    \\UnaryInfC{\\(\\zeta\\in A\\land\\varphi[\\zeta/\\xi]\\)}\n    \\RightLabel{\\(\\land\\)-E}\n    \\UnaryInfC{\\(\\zeta\\in A\\)}\n",
+      "kind": "builder",
+      "mode": "bounded-e1",
+      "locals": [],
+      "definitionLabel": "D\\href{Class-Builder-Notation.html#def:bounded-class-builder-notation}{1.6.13}",
+      "lawLabel": null,
+      "principleLabel": null,
+      "realizationDefinitionLabel": "D\\href{Class-Builder-Notation.html#def:realization-of-class-term}{1.6.3}",
+      "conditionDefinitionLabel": "D\\href{Class-Builder-Notation.html#def:canonical-membership-condition}{1.6.2}",
+      "directIdentityPrinciple": false
+    },
+    "rule:bounded-class-builder-membership-elim2": {
+      "id": "rule:bounded-class-builder-membership-elim2",
+      "label": "\\(\\mathrm{BCB}{\\in}\\text{-E}_2\\)",
+      "vars": [],
+      "fresh": [],
+      "premises": [
+        "\\(\\zeta\\in\\{\\xi\\in A\\mid\\varphi\\}\\)"
+      ],
+      "conclusion": "\\(\\varphi[\\zeta/\\xi]\\)",
+      "template": "\n    \\AxiomC{\\(\\zeta\\in\\{\\xi\\in A\\mid\\varphi\\}\\)}\n    \\RightLabel{D\\href{Class-Builder-Notation.html#def:bounded-class-builder-notation}{1.6.13}}\n    \\dashedLine\n    \\UnaryInfC{\\(\\zeta\\in\\{\\xi\\mid(\\xi\\in A\\land\\varphi)\\}\\)}\n    \\RightLabel{\\(\\mathrm{CB}{\\in}\\text{-E}\\)}\n    \\UnaryInfC{\\(\\zeta\\in A\\land\\varphi[\\zeta/\\xi]\\)}\n    \\RightLabel{\\(\\land\\)-E}\n    \\UnaryInfC{\\(\\varphi[\\zeta/\\xi]\\)}\n",
+      "kind": "builder",
+      "mode": "bounded-e2",
+      "locals": [],
+      "definitionLabel": "D\\href{Class-Builder-Notation.html#def:bounded-class-builder-notation}{1.6.13}",
+      "lawLabel": null,
+      "principleLabel": null,
+      "realizationDefinitionLabel": "D\\href{Class-Builder-Notation.html#def:realization-of-class-term}{1.6.3}",
+      "conditionDefinitionLabel": "D\\href{Class-Builder-Notation.html#def:canonical-membership-condition}{1.6.2}",
+      "directIdentityPrinciple": false
+    },
+    "rule:universe-membership-intro": {
+      "id": "rule:universe-membership-intro",
+      "label": "\\(V\\)-I",
+      "vars": [
+        "a"
+      ],
+      "fresh": [],
+      "premises": [
+        "\\(\\Set(a)\\)"
+      ],
+      "conclusion": "\\(a\\in V\\)",
+      "template": "\n    \\AxiomC{}\n    \\RightLabel{P\\href{The-First-Classes.html#prop:every-set-in-V}{1.7.2}}\n    \\UnaryInfC{\\(\\forall x(\\Set(x)\\to x\\in V)\\)}\n    \\RightLabel{\\(\\forall\\)-E}\n    \\UnaryInfC{\\(\\Set(a)\\to a\\in V\\)}\n%\n    @@PE_PREMISE_0@@\n    \\RightLabel{\\(\\to\\)-E}\n    \\BinaryInfC{\\(a\\in V\\)}\n",
+      "kind": "ordinary",
+      "locals": []
+    },
+    "rule:empty-class-elim": {
+      "id": "rule:empty-class-elim",
+      "label": "\\(\\varnothing\\)-E",
+      "vars": [
+        "a"
+      ],
+      "fresh": [],
+      "premises": [
+        "\\(a\\in\\varnothing\\)"
+      ],
+      "conclusion": "\\(\\bot\\)",
+      "template": "\n    \\AxiomC{}\n    \\RightLabel{P\\href{The-First-Classes.html#prop:nothing-belongs-to-empty-class}{1.7.8}}\n    \\UnaryInfC{\\(\\forall x(x\\notin\\varnothing)\\)}\n    \\RightLabel{\\(\\forall\\)-E}\n    \\UnaryInfC{\\(a\\notin\\varnothing\\)}\n%\n    @@PE_PREMISE_0@@\n    \\RightLabel{\\(\\neg\\)-E}\n    \\BinaryInfC{\\(\\bot\\)}\n",
+      "kind": "ordinary",
+      "locals": []
+    },
+    "rule:containment": {
+      "id": "rule:containment",
+      "label": "Cont",
+      "vars": [
+        "a",
+        "b"
+      ],
+      "fresh": [],
+      "premises": [
+        "\\(a\\subseteq b\\)",
+        "\\(\\Set(b)\\)"
+      ],
+      "conclusion": "\\(\\Set(a)\\)",
+      "template": "\n    \\AxiomC{}\n    \\RightLabel{\\(A_3\\)}\n    \\UnaryInfC{\\(\\forall x\\forall y((x\\subseteq y\\land\\Set(y))\\to\\Set(x))\\)}\n    \\RightLabel{\\(\\forall\\)-E}\n    \\UnaryInfC{\\(\\forall y((a\\subseteq y\\land\\Set(y))\\to\\Set(a))\\)}\n    \\RightLabel{\\(\\forall\\)-E}\n    \\UnaryInfC{\\((a\\subseteq b\\land\\Set(b))\\to\\Set(a)\\)}\n%\n    @@PE_PREMISE_0@@\n    @@PE_PREMISE_1@@\n    \\RightLabel{\\(\\land\\)-I}\n    \\BinaryInfC{\\(a\\subseteq b\\land\\Set(b)\\)}\n    \\RightLabel{\\(\\to\\)-E}\n    \\BinaryInfC{\\(\\Set(a)\\)}\n",
+      "kind": "ordinary",
+      "locals": []
+    },
+    "rule:transitivity-elim": {
+      "id": "rule:transitivity-elim",
+      "label": "Trans-E",
+      "vars": [
+        "A",
+        "y",
+        "z"
+      ],
+      "fresh": [],
+      "premises": [
+        "\\(\\operatorname{Trans}(A)\\)",
+        "\\(z\\in y\\)",
+        "\\(y\\in A\\)"
+      ],
+      "conclusion": "\\(z\\in A\\)",
+      "template": "\n    @@PE_PREMISE_0@@\n    \\RightLabel{D\\href{Axiom-Containment.html#def:transitive-class}{1.8.2}}\n    \\dashedLine\n    \\UnaryInfC{\\(\\forall x(x\\in A\\to x\\subseteq A)\\)}\n    \\RightLabel{\\(\\forall\\)-E}\n    \\UnaryInfC{\\(y\\in A\\to y\\subseteq A\\)}\n%\n    @@PE_PREMISE_2@@\n    \\RightLabel{\\(\\to\\)-E}\n    \\BinaryInfC{\\(y\\subseteq A\\)}\n%\n    @@PE_PREMISE_1@@\n    \\RightLabel{\\(\\subseteq\\)-E}\n    \\BinaryInfC{\\(z\\in A\\)}\n",
+      "kind": "ordinary",
+      "locals": []
+    },
+    "rule:downward-closure-elim": {
+      "id": "rule:downward-closure-elim",
+      "label": "Down-E",
+      "vars": [
+        "A",
+        "x",
+        "y"
+      ],
+      "fresh": [],
+      "premises": [
+        "\\(\\operatorname{Down}(A)\\)",
+        "\\(x\\subseteq y\\)",
+        "\\(y\\in A\\)"
+      ],
+      "conclusion": "\\(x\\in A\\)",
+      "template": "\n    @@PE_PREMISE_0@@\n    \\RightLabel{D\\href{Axiom-Containment.html#def:downward-closed-class}{1.8.5}}\n    \\dashedLine\n    \\UnaryInfC{\\(\\forall u\\forall v((u\\subseteq v\\land v\\in A)\\to u\\in A)\\)}\n    \\RightLabel{\\(\\forall\\)-E}\n    \\UnaryInfC{\\(\\forall v((x\\subseteq v\\land v\\in A)\\to x\\in A)\\)}\n    \\RightLabel{\\(\\forall\\)-E}\n    \\UnaryInfC{\\((x\\subseteq y\\land y\\in A)\\to x\\in A\\)}\n%\n    @@PE_PREMISE_1@@\n    @@PE_PREMISE_2@@\n    \\RightLabel{\\(\\land\\)-I}\n    \\BinaryInfC{\\(x\\subseteq y\\land y\\in A\\)}\n    \\RightLabel{\\(\\to\\)-E}\n    \\BinaryInfC{\\(x\\in A\\)}\n",
+      "kind": "ordinary",
+      "locals": []
+    },
+    "rule:and-con": {
+      "id": "rule:and-con",
+      "label": "\\(\\land\\)-Con",
+      "vars": [
+        "P",
+        "Q",
+        "S"
+      ],
+      "fresh": [],
+      "premises": [
+        "\\(P\\leftrightarrow Q\\)"
+      ],
+      "conclusion": "\\((S\\land P)\\leftrightarrow(S\\land Q)\\)",
+      "template": "\\AxiomC{}\n    \\RightLabel{@@PE_LOCAL_2@@}\n    \\UnaryInfC{\\( S\\land P\\)}\n    \\RightLabel{\\(\\land\\)-E}\n    \\UnaryInfC{\\( S\\)}\n    \\AxiomC{}\n    \\RightLabel{@@PE_LOCAL_1@@}\n    \\UnaryInfC{\\( P\\leftrightarrow Q\\)}\n    \\AxiomC{}\n    \\RightLabel{@@PE_LOCAL_2@@}\n    \\UnaryInfC{\\( S\\land P\\)}\n    \\RightLabel{\\(\\land\\)-E}\n    \\UnaryInfC{\\( P\\)}\n    \\RightLabel{\\(\\leftrightarrow\\)-E}\n    \\BinaryInfC{\\( Q\\)}\n    \\RightLabel{\\(\\land\\)-I}\n    \\BinaryInfC{\\( S\\land Q\\)}\n    \\RightLabel{\\(\\to\\)-I, @@PE_LOCAL_2@@}\n    \\UnaryInfC{\\(( S\\land P)\\to( S\\land Q)\\)}\n    \\AxiomC{}\n    \\RightLabel{@@PE_LOCAL_3@@}\n    \\UnaryInfC{\\( S\\land Q\\)}\n    \\RightLabel{\\(\\land\\)-E}\n    \\UnaryInfC{\\( S\\)}\n    \\AxiomC{}\n    \\RightLabel{@@PE_LOCAL_1@@}\n    \\UnaryInfC{\\( P\\leftrightarrow Q\\)}\n    \\AxiomC{}\n    \\RightLabel{@@PE_LOCAL_3@@}\n    \\UnaryInfC{\\( S\\land Q\\)}\n    \\RightLabel{\\(\\land\\)-E}\n    \\UnaryInfC{\\( Q\\)}\n    \\RightLabel{\\(\\leftrightarrow\\)-E}\n    \\BinaryInfC{\\( P\\)}\n    \\RightLabel{\\(\\land\\)-I}\n    \\BinaryInfC{\\( S\\land P\\)}\n    \\RightLabel{\\(\\to\\)-I, @@PE_LOCAL_3@@}\n    \\UnaryInfC{\\(( S\\land Q)\\to( S\\land P)\\)}\n    \\RightLabel{\\(\\leftrightarrow\\)-I}\n    \\BinaryInfC{\\(( S\\land P)\\leftrightarrow( S\\land Q)\\)}\n    \\RightLabel{\\(\\to\\)-I, @@PE_LOCAL_1@@}\n    \\UnaryInfC{\n        \\(( P\\leftrightarrow Q)\n        \\to\n        (( S\\land P)\\leftrightarrow( S\\land Q))\\)\n    }\n@@PE_PREMISE_0@@\n\\RightLabel{\\(\\to\\)-E}\n\\BinaryInfC{\\((S\\land P)\\leftrightarrow(S\\land Q)\\)}",
+      "templateRight": "\\AxiomC{}\n\\RightLabel{@@PE_LOCAL_1@@}\n\\UnaryInfC{\\( P\\leftrightarrow Q\\)}\n\\AxiomC{}\n\\RightLabel{@@PE_LOCAL_2@@}\n\\UnaryInfC{\\( P\\land S\\)}\n\\RightLabel{\\(\\land\\)-E}\n\\UnaryInfC{\\( P\\)}\n\\RightLabel{\\(\\leftrightarrow\\)-E}\n\\BinaryInfC{\\( Q\\)}\n\\AxiomC{}\n\\RightLabel{@@PE_LOCAL_2@@}\n\\UnaryInfC{\\( P\\land S\\)}\n\\RightLabel{\\(\\land\\)-E}\n\\UnaryInfC{\\( S\\)}\n\\RightLabel{\\(\\land\\)-I}\n\\BinaryInfC{\\( Q\\land S\\)}\n\\RightLabel{\\(\\to\\)-I, @@PE_LOCAL_2@@}\n\\UnaryInfC{\\(( P\\land S)\\to( Q\\land S)\\)}\n\\AxiomC{}\n\\RightLabel{@@PE_LOCAL_1@@}\n\\UnaryInfC{\\( P\\leftrightarrow Q\\)}\n\\AxiomC{}\n\\RightLabel{@@PE_LOCAL_3@@}\n\\UnaryInfC{\\( Q\\land S\\)}\n\\RightLabel{\\(\\land\\)-E}\n\\UnaryInfC{\\( Q\\)}\n\\RightLabel{\\(\\leftrightarrow\\)-E}\n\\BinaryInfC{\\( P\\)}\n\\AxiomC{}\n\\RightLabel{@@PE_LOCAL_3@@}\n\\UnaryInfC{\\( Q\\land S\\)}\n\\RightLabel{\\(\\land\\)-E}\n\\UnaryInfC{\\( S\\)}\n\\RightLabel{\\(\\land\\)-I}\n\\BinaryInfC{\\( P\\land S\\)}\n\\RightLabel{\\(\\to\\)-I, @@PE_LOCAL_3@@}\n\\UnaryInfC{\\(( Q\\land S)\\to( P\\land S)\\)}\n\\RightLabel{\\(\\leftrightarrow\\)-I}\n\\BinaryInfC{\\(( P\\land S)\\leftrightarrow( Q\\land S)\\)}\n\\RightLabel{\\(\\to\\)-I, @@PE_LOCAL_1@@}\n\\UnaryInfC{\n        \\(( P\\leftrightarrow Q)\n        \\to\n        (( P\\land S)\\leftrightarrow( Q\\land S))\\)\n    }\n@@PE_PREMISE_0@@\n\\RightLabel{\\(\\to\\)-E}\n\\BinaryInfC{\\((P\\land S)\\leftrightarrow(Q\\land S)\\)}",
+      "kind": "and-con",
+      "locals": [
+        "1",
+        "2",
+        "3"
+      ]
+    }
+  },
+  "propositions": {
+    "prop:subclasshood-transitive": {
+      "id": "prop:subclasshood-transitive",
+      "vars": [
+        "A",
+        "B",
+        "C"
+      ],
+      "fresh": [
+        "a"
+      ],
+      "number": "1.3.7",
+      "url": "Subclasses.html#prop:subclasshood-transitive",
+      "variants": [
+        {
+          "premises": [
+            ""
+          ],
+          "conclusion": "\n        \\(\\forall x\\forall y\\forall z\n        \\bigl(\n            (x\\subseteq y\\land y\\subseteq z)\n            \\to x\\subseteq z\n        \\bigr)\\)\n    ",
+          "template": "\n    % First conjunct of the assumption\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(A\\subseteq B\\land B\\subseteq C\\)}\n    \\RightLabel{\\(\\land\\)-E}\n    \\UnaryInfC{\\(A\\subseteq B\\)}\n%\n    % Arbitrary member of A\n    \\AxiomC{}\n    \\RightLabel{\\(2\\)}\n    \\UnaryInfC{\\(a\\in A\\)}\n%\n    % Membership in B\n    \\RightLabel{\\(\\subseteq\\)-E}\n    \\BinaryInfC{\\(a\\in B\\)}\n%\n    % Second conjunct of the same assumption\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(A\\subseteq B\\land B\\subseteq C\\)}\n    \\RightLabel{\\(\\land\\)-E}\n    \\UnaryInfC{\\(B\\subseteq C\\)}\n%\n    % Membership in C\n    \\RightLabel{\\(\\subseteq\\)-E}\n    \\BinaryInfC{\\(a\\in C\\)}\n%\n    % Discharge assumption 2\n    \\RightLabel{\\(\\subseteq\\)-I, \\(2\\)}\n    \\UnaryInfC{\\(A\\subseteq C\\)}\n%\n    % Discharge both occurrences of assumption 1\n    \\RightLabel{\\(\\to\\)-I, \\(1\\)}\n    \\UnaryInfC{\n        \\((A\\subseteq B\\land B\\subseteq C)\n        \\to A\\subseteq C\\)\n    }\n%\n    \\RightLabel{\\(\\forall\\)-I*}\n    \\UnaryInfC{\n        \\(\\forall x\\forall y\\forall z\n        \\bigl(\n            (x\\subseteq y\\land y\\subseteq z)\n            \\to x\\subseteq z\n        \\bigr)\\)\n    }\n",
+          "locals": [],
+          "kind": "theorem"
+        }
+      ]
+    },
+    "prop:identity-implies-mutual-subclasshood": {
+      "id": "prop:identity-implies-mutual-subclasshood",
+      "vars": [
+        "A",
+        "B"
+      ],
+      "fresh": [
+        "a"
+      ],
+      "number": "1.3.9",
+      "url": "Subclasses.html#prop:identity-implies-mutual-subclasshood",
+      "variants": [
+        {
+          "premises": [
+            ""
+          ],
+          "conclusion": "\n        \\(\\forall x\\forall y\n        \\bigl(\n            x=y\\to\n            (x\\subseteq y\\land y\\subseteq x)\n        \\bigr)\\)\n    ",
+          "template": "\n    % First direction: A subseteq B\n    \\AxiomC{}\n    \\RightLabel{\\(3\\)}\n    \\UnaryInfC{\\(A=B\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(a\\in A\\)}\n%\n    \\RightLabel{\\(=\\)-E}\n    \\BinaryInfC{\\(a\\in B\\)}\n    \\RightLabel{\\(\\subseteq\\)-I, \\(1\\)}\n    \\UnaryInfC{\\(A\\subseteq B\\)}\n%\n    % Second direction: B subseteq A\n    \\AxiomC{}\n    \\RightLabel{\\(3\\)}\n    \\UnaryInfC{\\(A=B\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{\\(2\\)}\n    \\UnaryInfC{\\(a\\in B\\)}\n%\n    \\RightLabel{\\(=\\)-E}\n    \\BinaryInfC{\\(a\\in A\\)}\n    \\RightLabel{\\(\\subseteq\\)-I, \\(2\\)}\n    \\UnaryInfC{\\(B\\subseteq A\\)}\n%\n    % Conjunction introduction\n    \\RightLabel{\\(\\land\\)-I}\n    \\BinaryInfC{\\(A\\subseteq B\\land B\\subseteq A\\)}\n%\n    % Discharge both occurrences of assumption 3\n    \\RightLabel{\\(\\to\\)-I, \\(3\\)}\n    \\UnaryInfC{\n        \\(A=B\\to(A\\subseteq B\\land B\\subseteq A)\\)\n    }\n%\n    \\RightLabel{\\(\\forall\\)-I*}\n    \\UnaryInfC{\n        \\(\\forall x\\forall y\n        \\bigl(\n            x=y\\to\n            (x\\subseteq y\\land y\\subseteq x)\n        \\bigr)\\)\n    }\n",
+          "locals": [],
+          "kind": "theorem"
+        },
+        {
+          "premises": [
+            "\\(A=B\\)"
+          ],
+          "conclusion": "\\(A\\subseteq B\\land B\\subseteq A\\)",
+          "template": "\n    @@PE_PREMISE_0@@\n%\n    \\AxiomC{}\n    \\RightLabel{\\(@@PE_LOCAL_1@@\\)}\n    \\UnaryInfC{\\(a\\in A\\)}\n%\n    \\RightLabel{\\(=\\)-E}\n    \\BinaryInfC{\\(a\\in B\\)}\n    \\RightLabel{\\(\\subseteq\\)-I, \\(@@PE_LOCAL_1@@\\)}\n    \\UnaryInfC{\\(A\\subseteq B\\)}\n%\n    @@PE_PREMISE_0@@\n%\n    \\AxiomC{}\n    \\RightLabel{\\(@@PE_LOCAL_2@@\\)}\n    \\UnaryInfC{\\(a\\in B\\)}\n%\n    \\RightLabel{\\(=\\)-E}\n    \\BinaryInfC{\\(a\\in A\\)}\n    \\RightLabel{\\(\\subseteq\\)-I, \\(@@PE_LOCAL_2@@\\)}\n    \\UnaryInfC{\\(B\\subseteq A\\)}\n%\n    \\RightLabel{\\(\\land\\)-I}\n    \\BinaryInfC{\\(A\\subseteq B\\land B\\subseteq A\\)}\n",
+          "locals": [
+            "1",
+            "2"
+          ],
+          "kind": "direct"
+        }
+      ]
+    },
+    "prop:subclasshood-antisymmetric": {
+      "id": "prop:subclasshood-antisymmetric",
+      "vars": [
+        "A",
+        "B"
+      ],
+      "fresh": [
+        "a"
+      ],
+      "number": "1.4.1",
+      "url": "Axiom-Extensionality.html#prop:subclasshood-antisymmetric",
+      "variants": [
+        {
+          "premises": [
+            ""
+          ],
+          "conclusion": "\\(\\forall x\\forall y((x\\subseteq y\\land y\\subseteq x)\\to x=y)\\)",
+          "template": "\n    % First direction: A subseteq B\n    \\AxiomC{}\n    \\RightLabel{3}\n    \\UnaryInfC{\\(A\\subseteq B\\land B\\subseteq A\\)}\n    \\RightLabel{\\(\\land\\)-E}\n    \\UnaryInfC{\\(A\\subseteq B\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{1}\n    \\UnaryInfC{\\(a\\in A\\)}\n%\n    \\RightLabel{\\(\\subseteq\\)-E}\n    \\BinaryInfC{\\(a\\in B\\)}\n    \\RightLabel{\\(\\to\\)-I, 1}\n    \\UnaryInfC{\\(a\\in A\\to a\\in B\\)}\n%\n    % Second direction: B subseteq A\n    \\AxiomC{}\n    \\RightLabel{3}\n    \\UnaryInfC{\\(A\\subseteq B\\land B\\subseteq A\\)}\n    \\RightLabel{\\(\\land\\)-E}\n    \\UnaryInfC{\\(B\\subseteq A\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{2}\n    \\UnaryInfC{\\(a\\in B\\)}\n%\n    \\RightLabel{\\(\\subseteq\\)-E}\n    \\BinaryInfC{\\(a\\in A\\)}\n    \\RightLabel{\\(\\to\\)-I, 2}\n    \\UnaryInfC{\\(a\\in B\\to a\\in A\\)}\n%\n    % Establish agreement on all members\n    \\RightLabel{\\(\\leftrightarrow\\)-I}\n    \\BinaryInfC{\\(a\\in A\\leftrightarrow a\\in B\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall x(x\\in A\\leftrightarrow x\\in B)\\)}\n    \\RightLabel{\\(\\mathrm{Ext}\\)}\n    \\UnaryInfC{\\(A=B\\)}\n%\n    % Discharge both occurrences of the mutual-inclusion assumption\n    \\RightLabel{\\(\\to\\)-I, 3}\n    \\UnaryInfC{\\((A\\subseteq B\\land B\\subseteq A)\\to A=B\\)}\n    \\RightLabel{\\(\\forall\\)-I*}\n    \\UnaryInfC{\\(\\forall x\\forall y((x\\subseteq y\\land y\\subseteq x)\\to x=y)\\)}\n",
+          "locals": [],
+          "kind": "theorem"
+        },
+        {
+          "premises": [
+            "\\(A\\subseteq B\\land B\\subseteq A\\)"
+          ],
+          "conclusion": "\\(A=B\\)",
+          "template": "\n    @@PE_PREMISE_0@@\n\\RightLabel{\\(\\land\\)-E}\n\\UnaryInfC{\\(A\\subseteq B\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{@@PE_LOCAL_1@@}\n    \\UnaryInfC{\\(a\\in A\\)}\n%\n    \\RightLabel{\\(\\subseteq\\)-E}\n    \\BinaryInfC{\\(a\\in B\\)}\n    \\RightLabel{\\(\\to\\)-I, @@PE_LOCAL_1@@}\n    \\UnaryInfC{\\(a\\in A\\to a\\in B\\)}\n%\n    @@PE_PREMISE_0@@\n\\RightLabel{\\(\\land\\)-E}\n\\UnaryInfC{\\(B\\subseteq A\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{@@PE_LOCAL_2@@}\n    \\UnaryInfC{\\(a\\in B\\)}\n%\n    \\RightLabel{\\(\\subseteq\\)-E}\n    \\BinaryInfC{\\(a\\in A\\)}\n    \\RightLabel{\\(\\to\\)-I, @@PE_LOCAL_2@@}\n    \\UnaryInfC{\\(a\\in B\\to a\\in A\\)}\n%\n    \\RightLabel{\\(\\leftrightarrow\\)-I}\n    \\BinaryInfC{\\(a\\in A\\leftrightarrow a\\in B\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall x(x\\in A\\leftrightarrow x\\in B)\\)}\n    \\RightLabel{\\(\\mathrm{Ext}\\)}\n    \\UnaryInfC{\\(A=B\\)}\n",
+          "locals": [
+            "1",
+            "2"
+          ],
+          "kind": "direct"
+        },
+        {
+          "premises": [
+            "\\(A\\subseteq B\\)",
+            "\\(B\\subseteq A\\)"
+          ],
+          "conclusion": "\\(A=B\\)",
+          "template": "\n    @@PE_PREMISE_0@@\n%\n    \\AxiomC{}\n    \\RightLabel{@@PE_LOCAL_1@@}\n    \\UnaryInfC{\\(a\\in A\\)}\n%\n    \\RightLabel{\\(\\subseteq\\)-E}\n    \\BinaryInfC{\\(a\\in B\\)}\n    \\RightLabel{\\(\\to\\)-I, @@PE_LOCAL_1@@}\n    \\UnaryInfC{\\(a\\in A\\to a\\in B\\)}\n%\n    @@PE_PREMISE_1@@\n%\n    \\AxiomC{}\n    \\RightLabel{@@PE_LOCAL_2@@}\n    \\UnaryInfC{\\(a\\in B\\)}\n%\n    \\RightLabel{\\(\\subseteq\\)-E}\n    \\BinaryInfC{\\(a\\in A\\)}\n    \\RightLabel{\\(\\to\\)-I, @@PE_LOCAL_2@@}\n    \\UnaryInfC{\\(a\\in B\\to a\\in A\\)}\n%\n    \\RightLabel{\\(\\leftrightarrow\\)-I}\n    \\BinaryInfC{\\(a\\in A\\leftrightarrow a\\in B\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall x(x\\in A\\leftrightarrow x\\in B)\\)}\n    \\RightLabel{\\(\\mathrm{Ext}\\)}\n    \\UnaryInfC{\\(A=B\\)}\n",
+          "locals": [
+            "1",
+            "2"
+          ],
+          "kind": "direct"
+        }
+      ]
+    },
+    "prop:extensional-equality": {
+      "id": "prop:extensional-equality",
+      "vars": [
+        "A",
+        "B"
+      ],
+      "fresh": [],
+      "number": "1.4.2",
+      "url": "Axiom-Extensionality.html#prop:extensional-equality",
+      "variants": [
+        {
+          "premises": [
+            ""
+          ],
+          "conclusion": "\\(\\forall x\\forall y(x=y\\leftrightarrow(x\\subseteq y\\land y\\subseteq x))\\)",
+          "template": "\n    % Identity implies mutual subclasshood\n    \\AxiomC{}\n    \\RightLabel{1}\n    \\UnaryInfC{\\(A=B\\)}\n    \\RightLabel{P\\href{Subclasses.html#prop:identity-implies-mutual-subclasshood}{1.3.9}}\n    \\UnaryInfC{\\(A\\subseteq B\\land B\\subseteq A\\)}\n    \\RightLabel{\\(\\to\\)-I, 1}\n    \\UnaryInfC{\\(A=B\\to(A\\subseteq B\\land B\\subseteq A)\\)}\n%\n    % Mutual subclasshood implies identity\n    \\AxiomC{}\n    \\RightLabel{2}\n    \\UnaryInfC{\\(A\\subseteq B\\land B\\subseteq A\\)}\n    \\RightLabel{P\\href{Axiom-Extensionality.html#prop:subclasshood-antisymmetric}{1.4.1}}\n    \\UnaryInfC{\\(A=B\\)}\n    \\RightLabel{\\(\\to\\)-I, 2}\n    \\UnaryInfC{\\((A\\subseteq B\\land B\\subseteq A)\\to A=B\\)}\n%\n    \\RightLabel{\\(\\leftrightarrow\\)-I}\n    \\BinaryInfC{\\(A=B\\leftrightarrow(A\\subseteq B\\land B\\subseteq A)\\)}\n    \\RightLabel{\\(\\forall\\)-I*}\n    \\UnaryInfC{\\(\\forall x\\forall y(x=y\\leftrightarrow(x\\subseteq y\\land y\\subseteq x))\\)}\n",
+          "locals": [],
+          "kind": "theorem"
+        },
+        {
+          "premises": [
+            "\\(A=B\\)"
+          ],
+          "conclusion": "\\(A\\subseteq B\\land B\\subseteq A\\)",
+          "template": "@@PE_PREMISE_0@@\n    \\RightLabel{P\\href{Subclasses.html#prop:identity-implies-mutual-subclasshood}{1.3.9}}\n    \\UnaryInfC{\\(A\\subseteq B\\land B\\subseteq A\\)}",
+          "locals": [],
+          "kind": "direction"
+        },
+        {
+          "premises": [
+            "\\(A\\subseteq B\\land B\\subseteq A\\)"
+          ],
+          "conclusion": "\\(A=B\\)",
+          "template": "@@PE_PREMISE_0@@\n    \\RightLabel{P\\href{Axiom-Extensionality.html#prop:subclasshood-antisymmetric}{1.4.1}}\n    \\UnaryInfC{\\(A=B\\)}",
+          "locals": [],
+          "kind": "direction"
+        }
+      ]
+    },
+    "prop:uniqueness-class-specification": {
+      "id": "prop:uniqueness-class-specification",
+      "vars": [
+        "A"
+      ],
+      "fresh": [
+        "C",
+        "D",
+        "a"
+      ],
+      "number": "1.4.12",
+      "url": "Axiom-Extensionality.html#prop:uniqueness-class-specification",
+      "variants": [
+        {
+          "premises": [
+            ""
+          ],
+          "conclusion": "\n        \\(\\Unique A\\,\\forall_S x\n        (x\\in A\\leftrightarrow\\varphi(x))\\)\n    ",
+          "template": "\n    \\AxiomC{}\n    \\RightLabel{3}\n    \\UnaryInfC{\n        \\(\\forall_S x(x\\in C\\leftrightarrow\\varphi(x))\\)\n    }\n%\n    \\AxiomC{}\n    \\RightLabel{1}\n    \\UnaryInfC{\\(a\\in C\\)}\n    \\RightLabel{Set-I}\n    \\UnaryInfC{\\(\\Set(a)\\)}\n    \\RightLabel{\\(\\forall_S\\)-E}\n    \\BinaryInfC{\\(a\\in C\\leftrightarrow\\varphi(a)\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{1}\n    \\UnaryInfC{\\(a\\in C\\)}\n%\n    \\RightLabel{\\(\\leftrightarrow\\)-E}\n    \\BinaryInfC{\\(\\varphi(a)\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{4}\n    \\UnaryInfC{\n        \\(\\forall_S x(x\\in D\\leftrightarrow\\varphi(x))\\)\n    }\n%\n    \\AxiomC{}\n    \\RightLabel{1}\n    \\UnaryInfC{\\(a\\in C\\)}\n    \\RightLabel{Set-I}\n    \\UnaryInfC{\\(\\Set(a)\\)}\n    \\RightLabel{\\(\\forall_S\\)-E}\n    \\BinaryInfC{\\(a\\in D\\leftrightarrow\\varphi(a)\\)}\n%\n    \\RightLabel{\\(\\leftrightarrow\\)-E}\n    \\BinaryInfC{\\(a\\in D\\)}\n    \\RightLabel{\\(\\to\\)-I, 1}\n    \\UnaryInfC{\\(a\\in C\\to a\\in D\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{4}\n    \\UnaryInfC{\n        \\(\\forall_S x(x\\in D\\leftrightarrow\\varphi(x))\\)\n    }\n%\n    \\AxiomC{}\n    \\RightLabel{2}\n    \\UnaryInfC{\\(a\\in D\\)}\n    \\RightLabel{Set-I}\n    \\UnaryInfC{\\(\\Set(a)\\)}\n    \\RightLabel{\\(\\forall_S\\)-E}\n    \\BinaryInfC{\\(a\\in D\\leftrightarrow\\varphi(a)\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{2}\n    \\UnaryInfC{\\(a\\in D\\)}\n%\n    \\RightLabel{\\(\\leftrightarrow\\)-E}\n    \\BinaryInfC{\\(\\varphi(a)\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{3}\n    \\UnaryInfC{\n        \\(\\forall_S x(x\\in C\\leftrightarrow\\varphi(x))\\)\n    }\n%\n    \\AxiomC{}\n    \\RightLabel{2}\n    \\UnaryInfC{\\(a\\in D\\)}\n    \\RightLabel{Set-I}\n    \\UnaryInfC{\\(\\Set(a)\\)}\n    \\RightLabel{\\(\\forall_S\\)-E}\n    \\BinaryInfC{\\(a\\in C\\leftrightarrow\\varphi(a)\\)}\n%\n    \\RightLabel{\\(\\leftrightarrow\\)-E}\n    \\BinaryInfC{\\(a\\in C\\)}\n    \\RightLabel{\\(\\to\\)-I, 2}\n    \\UnaryInfC{\\(a\\in D\\to a\\in C\\)}\n%\n    \\RightLabel{\\(\\leftrightarrow\\)-I}\n    \\BinaryInfC{\\(a\\in C\\leftrightarrow a\\in D\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\n        \\(\\forall x(x\\in C\\leftrightarrow x\\in D)\\)\n    }\n    \\RightLabel{\\(\\mathrm{Ext}\\)}\n    \\UnaryInfC{\\(C=D\\)}\n    \\RightLabel{\\(\\Unique\\)-I, 3,4}\n    \\UnaryInfC{\n        \\(\\Unique A\\,\\forall_S x\n        (x\\in A\\leftrightarrow\\varphi(x))\\)\n    }\n",
+          "locals": [],
+          "kind": "theorem"
+        }
+      ]
+    },
+    "prop:existence-uniqueness-class-formation": {
+      "id": "prop:existence-uniqueness-class-formation",
+      "vars": [
+        "A"
+      ],
+      "fresh": [],
+      "number": "1.5.2",
+      "url": "Axiom-Class-Formation.html#prop:existence-uniqueness-class-formation",
+      "variants": [
+        {
+          "premises": [
+            ""
+          ],
+          "conclusion": "\n        \\(\\exists! A\\,\\forall_S x\n        (x\\in A\\leftrightarrow\\varphi(x))\\)\n    ",
+          "template": "\n    \\AxiomC{}\n    \\RightLabel{CF}\n    \\UnaryInfC{\n        \\(\\exists A\\,\\forall_S x\n        (x\\in A\\leftrightarrow\\varphi(x))\\)\n    }\n%\n    \\AxiomC{}\n    \\RightLabel{P\\href{Axiom-Extensionality.html#prop:uniqueness-class-specification}{1.4.12}}\n    \\UnaryInfC{\n        \\(\\Unique A\\,\\forall_S x\n        (x\\in A\\leftrightarrow\\varphi(x))\\)\n    }\n%\n    \\RightLabel{\\(\\exists!\\)-I}\n    \\BinaryInfC{\n        \\(\\exists! A\\,\\forall_S x\n        (x\\in A\\leftrightarrow\\varphi(x))\\)\n    }\n",
+          "locals": [],
+          "kind": "theorem"
+        }
+      ]
+    },
+    "prop:class-builder-restricted-membership-specification": {
+      "id": "prop:class-builder-restricted-membership-specification",
+      "vars": [
+        "u"
+      ],
+      "fresh": [],
+      "number": "1.6.9",
+      "url": "Class-Builder-Notation.html#prop:class-builder-restricted-membership-specification",
+      "variants": [
+        {
+          "premises": [
+            ""
+          ],
+          "conclusion": "\\(\\forall_S u(u\\in\\{\\xi\\mid\\varphi\\}\\leftrightarrow\\varphi[u/\\xi])\\)",
+          "template": "\n    \\AxiomC{}\n    \\RightLabel{\\(=\\)-I}\n    \\UnaryInfC{\\(\\{\\xi\\mid\\varphi\\}=\\{\\xi\\mid\\varphi\\}\\)}\n    \\AxiomC{}\n    \\RightLabel{D\\href{Class-Builder-Notation.html#def:class-builder-specification-principle}{1.6.4}}\n    \\UnaryInfC{\\(\\{\\xi\\mid\\varphi\\}=\\{\\xi\\mid\\varphi\\}\\to\\forall_S u(u\\in\\{\\xi\\mid\\varphi\\}\\leftrightarrow\\varphi[u/\\xi])\\)}\n    \\RightLabel{\\(\\to\\)-E}\n    \\BinaryInfC{\\(\\forall_S u(u\\in\\{\\xi\\mid\\varphi\\}\\leftrightarrow\\varphi[u/\\xi])\\)}\n",
+          "locals": [],
+          "kind": "theorem"
+        }
+      ]
+    },
+    "prop:class-builder-membership-law": {
+      "id": "prop:class-builder-membership-law",
+      "vars": [
+        "a"
+      ],
+      "fresh": [
+        "u"
+      ],
+      "number": "1.6.10",
+      "url": "Class-Builder-Notation.html#prop:class-builder-membership-law",
+      "variants": [
+        {
+          "premises": [
+            ""
+          ],
+          "conclusion": "\\(a\\in\\{\\xi\\mid\\varphi\\}\\leftrightarrow(\\Set(a)\\land\\varphi[a/\\xi])\\)",
+          "template": "\n    \\AxiomC{}\n    \\RightLabel{P\\href{Class-Builder-Notation.html#prop:class-builder-restricted-membership-specification}{1.6.9}}\n    \\UnaryInfC{\\(\\forall_S u(u\\in\\{\\xi\\mid\\varphi\\}\\leftrightarrow\\varphi[u/\\xi])\\)}\n    \\AxiomC{}\n    \\RightLabel{M\\href{Class-Formation-Syntax.html#meta:restricted-unrestricted-class-formulation}{D.2}}\n    \\UnaryInfC{\\(\\forall_S u(u\\in\\{\\xi\\mid\\varphi\\}\\leftrightarrow\\varphi[u/\\xi])\\leftrightarrow\\forall u(u\\in\\{\\xi\\mid\\varphi\\}\\leftrightarrow(\\Set(u)\\land\\varphi[u/\\xi]))\\)}\n    \\RightLabel{\\(\\leftrightarrow\\)-E}\n    \\BinaryInfC{\\(\\forall u(u\\in\\{\\xi\\mid\\varphi\\}\\leftrightarrow(\\Set(u)\\land\\varphi[u/\\xi]))\\)}\n    \\RightLabel{\\(\\forall\\)-E}\n    \\UnaryInfC{\\(a\\in\\{\\xi\\mid\\varphi\\}\\leftrightarrow(\\Set(a)\\land\\varphi[a/\\xi])\\)}\n",
+          "locals": [],
+          "kind": "theorem"
+        }
+      ]
+    },
+    "prop:bounded-class-builder-subclass": {
+      "id": "prop:bounded-class-builder-subclass",
+      "vars": [
+        "A",
+        "B"
+      ],
+      "fresh": [
+        "a"
+      ],
+      "number": "1.6.17",
+      "url": "Class-Builder-Notation.html#prop:bounded-class-builder-subclass",
+      "variants": [
+        {
+          "premises": [
+            ""
+          ],
+          "conclusion": "\\(B=\\{\\xi\\in A\\mid\\varphi\\}\\to B\\subseteq A\\)",
+          "template": "\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(B=\\{\\xi\\in A\\mid\\varphi\\}\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{\\(2\\)}\n    \\UnaryInfC{\\(a\\in B\\)}\n    \\RightLabel{\\(=\\)-E}\n    \\BinaryInfC{\\(a\\in\\{\\xi\\in A\\mid\\varphi\\}\\)}\n    \\RightLabel{\\(\\mathrm{BCB}{\\in}\\text{-E}_1\\)}\n    \\UnaryInfC{\\(a\\in A\\)}\n    \\RightLabel{\\(\\subseteq\\)-I, \\(2\\)}\n    \\UnaryInfC{\\(B\\subseteq A\\)}\n    \\RightLabel{\\(\\to\\)-I, \\(1\\)}\n    \\UnaryInfC{\\(B=\\{\\xi\\in A\\mid\\varphi\\}\\to B\\subseteq A\\)}\n",
+          "locals": [],
+          "kind": "theorem"
+        }
+      ]
+    },
+    "prop:every-set-in-V": {
+      "id": "prop:every-set-in-V",
+      "vars": [
+        "a"
+      ],
+      "fresh": [],
+      "number": "1.7.2",
+      "url": "The-First-Classes.html#prop:every-set-in-V",
+      "variants": [
+        {
+          "premises": [
+            ""
+          ],
+          "conclusion": "\\(\\forall x(\\Set(x)\\to x\\in V)\\)",
+          "template": "\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(\\Set(a)\\)}\n    \\AxiomC{}\n    \\RightLabel{\\(=\\)-I}\n    \\UnaryInfC{\\(a=a\\)}\n    \\RightLabel{CB\\(\\in\\)-I}\n    \\BinaryInfC{\\(a\\in\\{x\\mid x=x\\}\\)}\n    \\RightLabel{D\\href{The-First-Classes.html#def:universe}{1.7.1}}\n    \\dashedLine\n    \\UnaryInfC{\\(a\\in V\\)}\n    \\RightLabel{\\(\\to\\)-I, \\(1\\)}\n    \\UnaryInfC{\\(\\Set(a)\\to a\\in V\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall x(\\Set(x)\\to x\\in V)\\)}\n",
+          "locals": [],
+          "kind": "theorem"
+        }
+      ]
+    },
+    "prop:membership-in-V": {
+      "id": "prop:membership-in-V",
+      "vars": [
+        "a"
+      ],
+      "fresh": [],
+      "number": "1.7.3",
+      "url": "The-First-Classes.html#prop:membership-in-V",
+      "variants": [
+        {
+          "premises": [
+            ""
+          ],
+          "conclusion": "\\(\\forall x(x\\in V\\leftrightarrow\\Set(x))\\)",
+          "template": "\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(a\\in V\\)}\n    \\RightLabel{Set-I}\n    \\UnaryInfC{\\(\\Set(a)\\)}\n    \\RightLabel{\\(\\to\\)-I, \\(1\\)}\n    \\UnaryInfC{\\(a\\in V\\to\\Set(a)\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{P\\href{The-First-Classes.html#prop:every-set-in-V}{1.7.2}}\n    \\UnaryInfC{\\(\\forall x(\\Set(x)\\to x\\in V)\\)}\n    \\RightLabel{\\(\\forall\\)-E}\n    \\UnaryInfC{\\(\\Set(a)\\to a\\in V\\)}\n    \\RightLabel{\\(\\leftrightarrow\\)-I}\n    \\BinaryInfC{\\(a\\in V\\leftrightarrow\\Set(a)\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall x(x\\in V\\leftrightarrow\\Set(x))\\)}\n",
+          "locals": [],
+          "kind": "theorem"
+        }
+      ]
+    },
+    "prop:nothing-belongs-to-empty-class": {
+      "id": "prop:nothing-belongs-to-empty-class",
+      "vars": [
+        "a"
+      ],
+      "fresh": [],
+      "number": "1.7.8",
+      "url": "The-First-Classes.html#prop:nothing-belongs-to-empty-class",
+      "variants": [
+        {
+          "premises": [
+            ""
+          ],
+          "conclusion": "\\(\\forall x(x\\notin\\varnothing)\\)",
+          "template": "\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(a\\in\\varnothing\\)}\n    \\RightLabel{D\\href{The-First-Classes.html#def:empty-class}{1.7.7}}\n    \\dashedLine\n    \\UnaryInfC{\\(a\\in\\{x\\mid x\\neq x\\}\\)}\n    \\RightLabel{CB\\(\\in\\)-E}\n    \\UnaryInfC{\\(a\\neq a\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{\\(=\\)-I}\n    \\UnaryInfC{\\(a=a\\)}\n    \\RightLabel{\\(\\neg\\)-E}\n    \\BinaryInfC{\\(\\bot\\)}\n    \\RightLabel{\\(\\neg\\)-I, \\(1\\)}\n    \\UnaryInfC{\\(a\\notin\\varnothing\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall x(x\\notin\\varnothing)\\)}\n",
+          "locals": [],
+          "kind": "theorem"
+        }
+      ]
+    },
+    "prop:empty-class-subclass-of-every-class": {
+      "id": "prop:empty-class-subclass-of-every-class",
+      "vars": [
+        "A",
+        "a"
+      ],
+      "fresh": [],
+      "number": "1.7.10",
+      "url": "The-First-Classes.html#prop:empty-class-subclass-of-every-class",
+      "variants": [
+        {
+          "premises": [
+            ""
+          ],
+          "conclusion": "\\(\\forall A(\\varnothing\\subseteq A)\\)",
+          "template": "\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(a\\in\\varnothing\\)}\n    \\RightLabel{\\(\\varnothing\\)-E}\n    \\UnaryInfC{\\(\\bot\\)}\n    \\RightLabel{\\(\\bot\\)-E}\n    \\UnaryInfC{\\(a\\in A\\)}\n    \\RightLabel{\\(\\subseteq\\)-I, \\(1\\)}\n    \\UnaryInfC{\\(\\varnothing\\subseteq A\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall A(\\varnothing\\subseteq A)\\)}\n",
+          "locals": [],
+          "kind": "theorem"
+        }
+      ]
+    },
+    "prop:russell-not-self-membered": {
+      "id": "prop:russell-not-self-membered",
+      "vars": [
+        "a"
+      ],
+      "fresh": [],
+      "number": "1.7.12",
+      "url": "The-First-Classes.html#prop:russell-not-self-membered",
+      "variants": [
+        {
+          "premises": [
+            ""
+          ],
+          "conclusion": "\\(R\\notin R\\)",
+          "template": "\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(R\\in R\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(R\\in R\\)}\n    \\RightLabel{D\\href{The-First-Classes.html#def:russell-class}{1.7.11}}\n    \\dashedLine\n    \\UnaryInfC{\\(R\\in\\{x\\mid x\\notin x\\}\\)}\n    \\RightLabel{\\(\\mathrm{CB}{\\in}\\text{-E}\\)}\n    \\UnaryInfC{\\(R\\notin R\\)}\n%\n    \\RightLabel{\\(\\neg\\)-E}\n    \\BinaryInfC{\\(\\bot\\)}\n    \\RightLabel{\\(\\neg\\)-I, \\(1\\)}\n    \\UnaryInfC{\\(R\\notin R\\)}\n",
+          "locals": [],
+          "kind": "theorem"
+        }
+      ]
+    },
+    "prop:russell-class-proper": {
+      "id": "prop:russell-class-proper",
+      "vars": [
+        "a"
+      ],
+      "fresh": [],
+      "number": "1.7.13",
+      "url": "The-First-Classes.html#prop:russell-class-proper",
+      "variants": [
+        {
+          "premises": [
+            ""
+          ],
+          "conclusion": "\\(\\PC(R)\\)",
+          "template": "\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(\\Set(R)\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{P\\href{The-First-Classes.html#prop:russell-not-self-membered}{1.7.12}}\n    \\UnaryInfC{\\(R\\notin R\\)}\n    \\RightLabel{CB\\(\\in\\)-I}\n    \\BinaryInfC{\\(R\\in\\{x\\mid x\\notin x\\}\\)}\n    \\RightLabel{D\\href{The-First-Classes.html#def:russell-class}{1.7.11}}\n    \\dashedLine\n    \\UnaryInfC{\\(R\\in R\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{P\\href{The-First-Classes.html#prop:russell-not-self-membered}{1.7.12}}\n    \\UnaryInfC{\\(R\\notin R\\)}\n    \\RightLabel{\\(\\neg\\)-E}\n    \\BinaryInfC{\\(\\bot\\)}\n    \\RightLabel{\\(\\neg\\)-I, \\(1\\)}\n    \\UnaryInfC{\\(\\neg\\Set(R)\\)}\n    \\RightLabel{D\\href{Sets-Proper-Classes.html#def:proper-class}{1.2.2}}\n    \\dashedLine\n    \\UnaryInfC{\\(\\PC(R)\\)}\n",
+          "locals": [],
+          "kind": "theorem"
+        }
+      ]
+    },
+    "prop:russell-subclasses-not-self-membered": {
+      "id": "prop:russell-subclasses-not-self-membered",
+      "vars": [
+        "A"
+      ],
+      "fresh": [],
+      "number": "1.7.15",
+      "url": "The-First-Classes.html#prop:russell-subclasses-not-self-membered",
+      "variants": [
+        {
+          "premises": [
+            ""
+          ],
+          "conclusion": "\\(\\forall A(R_A\\notin R_A)\\)",
+          "template": "\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(R_A\\in R_A\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(R_A\\in R_A\\)}\n    \\RightLabel{D\\href{The-First-Classes.html#def:russell-subclass}{1.7.14}}\n    \\dashedLine\n    \\UnaryInfC{\\(R_A\\in\\{x\\in A\\mid x\\notin x\\}\\)}\n    \\RightLabel{BCB\\(\\in\\)-E}\n    \\UnaryInfC{\\(R_A\\in A\\land R_A\\notin R_A\\)}\n    \\RightLabel{\\(\\land\\)-E}\n    \\UnaryInfC{\\(R_A\\notin R_A\\)}\n%\n    \\RightLabel{\\(\\neg\\)-E}\n    \\BinaryInfC{\\(\\bot\\)}\n    \\RightLabel{\\(\\neg\\)-I, \\(1\\)}\n    \\UnaryInfC{\\(R_A\\notin R_A\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall A(R_A\\notin R_A)\\)}\n",
+          "locals": [],
+          "kind": "theorem"
+        }
+      ]
+    },
+    "prop:diagonal-exclusion": {
+      "id": "prop:diagonal-exclusion",
+      "vars": [
+        "A"
+      ],
+      "fresh": [],
+      "number": "1.7.16",
+      "url": "The-First-Classes.html#prop:diagonal-exclusion",
+      "variants": [
+        {
+          "premises": [
+            ""
+          ],
+          "conclusion": "\\(\\forall A(R_A\\notin A)\\)",
+          "template": "\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(R_A\\in A\\)}\n    \\RightLabel{Set-I}\n    \\UnaryInfC{\\(\\Set(R_A)\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(R_A\\in A\\)}\n    \\AxiomC{}\n    \\RightLabel{P\\href{The-First-Classes.html#prop:russell-subclasses-not-self-membered}{1.7.15}}\n    \\UnaryInfC{\\(\\forall A(R_A\\notin R_A)\\)}\n    \\RightLabel{\\(\\forall\\)-E}\n    \\UnaryInfC{\\(R_A\\notin R_A\\)}\n    \\RightLabel{\\(\\land\\)-I}\n    \\BinaryInfC{\\(R_A\\in A\\land R_A\\notin R_A\\)}\n    \\RightLabel{BCB\\(\\in\\)-I}\n    \\BinaryInfC{\\(R_A\\in\\{x\\in A\\mid x\\notin x\\}\\)}\n    \\RightLabel{D\\href{The-First-Classes.html#def:russell-subclass}{1.7.14}}\n    \\dashedLine\n    \\UnaryInfC{\\(R_A\\in R_A\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{P\\href{The-First-Classes.html#prop:russell-subclasses-not-self-membered}{1.7.15}}\n    \\UnaryInfC{\\(\\forall A(R_A\\notin R_A)\\)}\n    \\RightLabel{\\(\\forall\\)-E}\n    \\UnaryInfC{\\(R_A\\notin R_A\\)}\n    \\RightLabel{\\(\\neg\\)-E}\n    \\BinaryInfC{\\(\\bot\\)}\n    \\RightLabel{\\(\\neg\\)-I, \\(1\\)}\n    \\UnaryInfC{\\(R_A\\notin A\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall A(R_A\\notin A)\\)}\n",
+          "locals": [],
+          "kind": "theorem"
+        }
+      ]
+    },
+    "prop:missing-subclass": {
+      "id": "prop:missing-subclass",
+      "vars": [
+        "Z"
+      ],
+      "fresh": [],
+      "number": "1.7.17",
+      "url": "The-First-Classes.html#prop:missing-subclass",
+      "variants": [
+        {
+          "premises": [
+            ""
+          ],
+          "conclusion": "\\(\\forall A\\exists B(B\\subseteq A\\land B\\notin A)\\)",
+          "template": "\n    \\AxiomC{}\n    \\RightLabel{P\\href{Class-Builder-Notation.html#prop:bounded-class-builder-subclass}{1.6.17}}\n    \\UnaryInfC{\\(\n        R_A=\\{x\\in A\\mid x\\notin x\\}\n        \\to R_A\\subseteq A\n    \\)}\n    \\AxiomC{}\n    \\RightLabel{\\(=\\)-I}\n    \\UnaryInfC{\\(R_A=R_A\\)}\n    \\RightLabel{D\\href{The-First-Classes.html#def:russell-subclass}{1.7.14}}\n    \\dashedLine\n    \\UnaryInfC{\\(R_A=\\{x\\in A\\mid x\\notin x\\}\\)}\n    \\RightLabel{\\(\\to\\)-E}\n    \\BinaryInfC{\\(R_A\\subseteq A\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{P\\href{The-First-Classes.html#prop:diagonal-exclusion}{1.7.16}}\n    \\UnaryInfC{\\(\\forall A(R_A\\notin A)\\)}\n    \\RightLabel{\\(\\forall\\)-E}\n    \\UnaryInfC{\\(R_A\\notin A\\)}\n    \\RightLabel{\\(\\land\\)-I}\n    \\BinaryInfC{\\(R_A\\subseteq A\\land R_A\\notin A\\)}\n    \\RightLabel{\\(\\exists\\)-I}\n    \\UnaryInfC{\\(\\exists B(B\\subseteq A\\land B\\notin A)\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall A\\exists B(B\\subseteq A\\land B\\notin A)\\)}\n",
+          "locals": [],
+          "kind": "theorem"
+        }
+      ]
+    },
+    "prop:V-transitive": {
+      "id": "prop:V-transitive",
+      "vars": [
+        "y"
+      ],
+      "fresh": [],
+      "number": "1.8.8",
+      "url": "Axiom-Containment.html#prop:V-transitive",
+      "variants": [
+        {
+          "premises": [
+            ""
+          ],
+          "conclusion": "\\(\\operatorname{Trans}(V)\\)",
+          "template": "\n    \\AxiomC{}\n    \\RightLabel{P\\href{The-First-Classes.html#prop:every-class-subclass-of-V}{1.7.6}}\n    \\UnaryInfC{\\(\\forall B(B\\subseteq V)\\)}\n    \\RightLabel{\\(\\forall\\)-E}\n    \\UnaryInfC{\\(y\\subseteq V\\)}\n    \\RightLabel{\\(\\to\\)-I}\n    \\UnaryInfC{\\(y\\in V\\to y\\subseteq V\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall y(y\\in V\\to y\\subseteq V)\\)}\n    \\RightLabel{D\\href{Axiom-Containment.html#def:transitive-class}{1.8.2}}\n    \\dashedLine\n    \\UnaryInfC{\\(\\operatorname{Trans}(V)\\)}\n",
+          "locals": [],
+          "kind": "theorem"
+        }
+      ]
+    },
+    "prop:V-downward-closed": {
+      "id": "prop:V-downward-closed",
+      "vars": [
+        "a",
+        "b"
+      ],
+      "fresh": [],
+      "number": "1.8.9",
+      "url": "Axiom-Containment.html#prop:V-downward-closed",
+      "variants": [
+        {
+          "premises": [
+            ""
+          ],
+          "conclusion": "\\(\\operatorname{Down}(V)\\)",
+          "template": "\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(a\\subseteq b\\land b\\in V\\)}\n    \\RightLabel{\\(\\land\\)-E}\n    \\UnaryInfC{\\(a\\subseteq b\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(a\\subseteq b\\land b\\in V\\)}\n    \\RightLabel{\\(\\land\\)-E}\n    \\UnaryInfC{\\(b\\in V\\)}\n    \\RightLabel{Set-I}\n    \\UnaryInfC{\\(\\Set(b)\\)}\n    \\RightLabel{Cont}\n    \\BinaryInfC{\\(\\Set(a)\\)}\n    \\RightLabel{\\(V\\)-I}\n    \\UnaryInfC{\\(a\\in V\\)}\n    \\RightLabel{\\(\\to\\)-I, \\(1\\)}\n    \\UnaryInfC{\\((a\\subseteq b\\land b\\in V)\\to a\\in V\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall b((a\\subseteq b\\land b\\in V)\\to a\\in V)\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall a\\forall b((a\\subseteq b\\land b\\in V)\\to a\\in V)\\)}\n    \\RightLabel{D\\href{Axiom-Containment.html#def:downward-closed-class}{1.8.5}}\n    \\dashedLine\n    \\UnaryInfC{\\(\\operatorname{Down}(V)\\)}\n",
+          "locals": [],
+          "kind": "theorem"
+        }
+      ]
+    },
+    "prop:characterization-of-containment": {
+      "id": "prop:characterization-of-containment",
+      "vars": [
+        "a",
+        "b"
+      ],
+      "fresh": [],
+      "number": "1.8.10",
+      "url": "Axiom-Containment.html#prop:characterization-of-containment",
+      "variants": [
+        {
+          "premises": [
+            "\\(\\forall x\\forall y((x\\subseteq y\\land\\Set(y))\\to\\Set(x))\\)"
+          ],
+          "conclusion": "\\(\\operatorname{Down}(V)\\)",
+          "template": "@@PE_PREMISE_0@@\n    \\RightLabel{\\(\\forall\\)-E}\n    \\UnaryInfC{\\(\\forall y((a\\subseteq y\\land\\Set(y))\\to\\Set(a))\\)}\n    \\RightLabel{\\(\\forall\\)-E}\n    \\UnaryInfC{\\((a\\subseteq b\\land\\Set(b))\\to\\Set(a)\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{\\(@@PE_LOCAL_2@@\\)}\n    \\UnaryInfC{\\(a\\subseteq b\\land b\\in V\\)}\n    \\RightLabel{\\(\\land\\)-E}\n    \\UnaryInfC{\\(a\\subseteq b\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{\\(@@PE_LOCAL_2@@\\)}\n    \\UnaryInfC{\\(a\\subseteq b\\land b\\in V\\)}\n    \\RightLabel{\\(\\land\\)-E}\n    \\UnaryInfC{\\(b\\in V\\)}\n    \\RightLabel{Set-I}\n    \\UnaryInfC{\\(\\Set(b)\\)}\n    \\RightLabel{\\(\\land\\)-I}\n    \\BinaryInfC{\\(a\\subseteq b\\land\\Set(b)\\)}\n    \\RightLabel{\\(\\to\\)-E}\n    \\BinaryInfC{\\(\\Set(a)\\)}\n    \\RightLabel{\\(V\\)-I}\n    \\UnaryInfC{\\(a\\in V\\)}\n    \\RightLabel{\\(\\to\\)-I, \\(@@PE_LOCAL_2@@\\)}\n    \\UnaryInfC{\\((a\\subseteq b\\land b\\in V)\\to a\\in V\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall b((a\\subseteq b\\land b\\in V)\\to a\\in V)\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall a\\forall b((a\\subseteq b\\land b\\in V)\\to a\\in V)\\)}\n    \\RightLabel{D\\href{Axiom-Containment.html#def:downward-closed-class}{1.8.5}}\n    \\dashedLine\n    \\UnaryInfC{\\(\\operatorname{Down}(V)\\)}",
+          "locals": [
+            "2"
+          ],
+          "kind": "direction"
+        },
+        {
+          "premises": [
+            "\\(\\operatorname{Down}(V)\\)"
+          ],
+          "conclusion": "\\(\\forall x\\forall y((x\\subseteq y\\land\\Set(y))\\to\\Set(x))\\)",
+          "template": "@@PE_PREMISE_0@@\n    \\RightLabel{D\\href{Axiom-Containment.html#def:downward-closed-class}{1.8.5}}\n    \\dashedLine\n    \\UnaryInfC{\\(\\forall x\\forall y((x\\subseteq y\\land y\\in V)\\to x\\in V)\\)}\n    \\RightLabel{\\(\\forall\\)-E}\n    \\UnaryInfC{\\(\\forall y((a\\subseteq y\\land y\\in V)\\to a\\in V)\\)}\n    \\RightLabel{\\(\\forall\\)-E}\n    \\UnaryInfC{\\((a\\subseteq b\\land b\\in V)\\to a\\in V\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{\\(@@PE_LOCAL_2@@\\)}\n    \\UnaryInfC{\\(a\\subseteq b\\land\\Set(b)\\)}\n    \\RightLabel{\\(\\land\\)-E}\n    \\UnaryInfC{\\(a\\subseteq b\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{\\(@@PE_LOCAL_2@@\\)}\n    \\UnaryInfC{\\(a\\subseteq b\\land\\Set(b)\\)}\n    \\RightLabel{\\(\\land\\)-E}\n    \\UnaryInfC{\\(\\Set(b)\\)}\n    \\RightLabel{\\(V\\)-I}\n    \\UnaryInfC{\\(b\\in V\\)}\n    \\RightLabel{\\(\\land\\)-I}\n    \\BinaryInfC{\\(a\\subseteq b\\land b\\in V\\)}\n    \\RightLabel{\\(\\to\\)-E}\n    \\BinaryInfC{\\(a\\in V\\)}\n    \\RightLabel{Set-I}\n    \\UnaryInfC{\\(\\Set(a)\\)}\n    \\RightLabel{\\(\\to\\)-I, \\(@@PE_LOCAL_2@@\\)}\n    \\UnaryInfC{\\((a\\subseteq b\\land\\Set(b))\\to\\Set(a)\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall y((a\\subseteq y\\land\\Set(y))\\to\\Set(a))\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall x\\forall y((x\\subseteq y\\land\\Set(y))\\to\\Set(x))\\)}",
+          "locals": [
+            "2"
+          ],
+          "kind": "direction"
+        },
+        {
+          "premises": [
+            ""
+          ],
+          "conclusion": "\\((\\forall x\\forall y((x\\subseteq y\\land\\Set(y))\\to\\Set(x)))\\leftrightarrow\\operatorname{Down}(V)\\)",
+          "template": "\n\\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(\\forall x\\forall y((x\\subseteq y\\land\\Set(y))\\to\\Set(x))\\)}\n    \\RightLabel{\\(\\forall\\)-E}\n    \\UnaryInfC{\\(\\forall y((a\\subseteq y\\land\\Set(y))\\to\\Set(a))\\)}\n    \\RightLabel{\\(\\forall\\)-E}\n    \\UnaryInfC{\\((a\\subseteq b\\land\\Set(b))\\to\\Set(a)\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{\\(2\\)}\n    \\UnaryInfC{\\(a\\subseteq b\\land b\\in V\\)}\n    \\RightLabel{\\(\\land\\)-E}\n    \\UnaryInfC{\\(a\\subseteq b\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{\\(2\\)}\n    \\UnaryInfC{\\(a\\subseteq b\\land b\\in V\\)}\n    \\RightLabel{\\(\\land\\)-E}\n    \\UnaryInfC{\\(b\\in V\\)}\n    \\RightLabel{Set-I}\n    \\UnaryInfC{\\(\\Set(b)\\)}\n    \\RightLabel{\\(\\land\\)-I}\n    \\BinaryInfC{\\(a\\subseteq b\\land\\Set(b)\\)}\n    \\RightLabel{\\(\\to\\)-E}\n    \\BinaryInfC{\\(\\Set(a)\\)}\n    \\RightLabel{\\(V\\)-I}\n    \\UnaryInfC{\\(a\\in V\\)}\n    \\RightLabel{\\(\\to\\)-I, \\(2\\)}\n    \\UnaryInfC{\\((a\\subseteq b\\land b\\in V)\\to a\\in V\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall b((a\\subseteq b\\land b\\in V)\\to a\\in V)\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall a\\forall b((a\\subseteq b\\land b\\in V)\\to a\\in V)\\)}\n    \\RightLabel{D\\href{Axiom-Containment.html#def:downward-closed-class}{1.8.5}}\n    \\dashedLine\n    \\UnaryInfC{\\(\\operatorname{Down}(V)\\)}\n    \\RightLabel{\\(\\to\\)-I, \\(1\\)}\n    \\UnaryInfC{\\(\\forall x\\forall y((x\\subseteq y\\land\\Set(y))\\to\\Set(x))\\to\\operatorname{Down}(V)\\)}\n%\n\\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(\\operatorname{Down}(V)\\)}\n    \\RightLabel{D\\href{Axiom-Containment.html#def:downward-closed-class}{1.8.5}}\n    \\dashedLine\n    \\UnaryInfC{\\(\\forall x\\forall y((x\\subseteq y\\land y\\in V)\\to x\\in V)\\)}\n    \\RightLabel{\\(\\forall\\)-E}\n    \\UnaryInfC{\\(\\forall y((a\\subseteq y\\land y\\in V)\\to a\\in V)\\)}\n    \\RightLabel{\\(\\forall\\)-E}\n    \\UnaryInfC{\\((a\\subseteq b\\land b\\in V)\\to a\\in V\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{\\(2\\)}\n    \\UnaryInfC{\\(a\\subseteq b\\land\\Set(b)\\)}\n    \\RightLabel{\\(\\land\\)-E}\n    \\UnaryInfC{\\(a\\subseteq b\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{\\(2\\)}\n    \\UnaryInfC{\\(a\\subseteq b\\land\\Set(b)\\)}\n    \\RightLabel{\\(\\land\\)-E}\n    \\UnaryInfC{\\(\\Set(b)\\)}\n    \\RightLabel{\\(V\\)-I}\n    \\UnaryInfC{\\(b\\in V\\)}\n    \\RightLabel{\\(\\land\\)-I}\n    \\BinaryInfC{\\(a\\subseteq b\\land b\\in V\\)}\n    \\RightLabel{\\(\\to\\)-E}\n    \\BinaryInfC{\\(a\\in V\\)}\n    \\RightLabel{Set-I}\n    \\UnaryInfC{\\(\\Set(a)\\)}\n    \\RightLabel{\\(\\to\\)-I, \\(2\\)}\n    \\UnaryInfC{\\((a\\subseteq b\\land\\Set(b))\\to\\Set(a)\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall y((a\\subseteq y\\land\\Set(y))\\to\\Set(a))\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall x\\forall y((x\\subseteq y\\land\\Set(y))\\to\\Set(x))\\)}\n    \\RightLabel{\\(\\to\\)-I, \\(1\\)}\n    \\UnaryInfC{\\(\\operatorname{Down}(V)\\to\\forall x\\forall y((x\\subseteq y\\land\\Set(y))\\to\\Set(x))\\)}\n    \\RightLabel{\\(\\leftrightarrow\\)-I}\n    \\BinaryInfC{\\((\\forall x\\forall y((x\\subseteq y\\land\\Set(y))\\to\\Set(x)))\\leftrightarrow\\operatorname{Down}(V)\\)}\n",
+          "locals": [],
+          "kind": "theorem"
+        }
+      ]
+    },
+    "prop:V-downward-complete": {
+      "id": "prop:V-downward-complete",
+      "vars": [
+        "a"
+      ],
+      "fresh": [],
+      "number": "1.8.12",
+      "url": "Axiom-Containment.html#prop:V-downward-complete",
+      "variants": [
+        {
+          "premises": [
+            ""
+          ],
+          "conclusion": "\\(\\operatorname{DC}(V)\\)",
+          "template": "\n    \\AxiomC{}\n    \\RightLabel{P\\href{Axiom-Containment.html#prop:V-transitive}{1.8.8}}\n    \\UnaryInfC{\\(\\operatorname{Trans}(V)\\)}\n    \\AxiomC{}\n    \\RightLabel{P\\href{Axiom-Containment.html#prop:V-downward-closed}{1.8.9}}\n    \\UnaryInfC{\\(\\operatorname{Down}(V)\\)}\n    \\RightLabel{\\(\\land\\)-I}\n    \\BinaryInfC{\\(\\operatorname{Trans}(V)\\land\\operatorname{Down}(V)\\)}\n    \\RightLabel{D\\href{Axiom-Containment.html#def:downward-complete-class}{1.8.11}}\n    \\dashedLine\n    \\UnaryInfC{\\(\\operatorname{DC}(V)\\)}\n",
+          "locals": [],
+          "kind": "theorem"
+        }
+      ]
+    },
+    "prop:characterization-of-containment-via-DC": {
+      "id": "prop:characterization-of-containment-via-DC",
+      "vars": [
+        "a"
+      ],
+      "fresh": [],
+      "number": "1.8.13",
+      "url": "Axiom-Containment.html#prop:characterization-of-containment-via-DC",
+      "variants": [
+        {
+          "premises": [
+            "\\(\\operatorname{Down}(V)\\)"
+          ],
+          "conclusion": "\\(\\operatorname{DC}(V)\\)",
+          "template": "\\AxiomC{}\n    \\RightLabel{P\\href{Axiom-Containment.html#prop:V-transitive}{1.8.8}}\n    \\UnaryInfC{\\(\\operatorname{Trans}(V)\\)}\n    @@PE_PREMISE_0@@\n    \\RightLabel{\\(\\land\\)-I}\n    \\BinaryInfC{\\(\\operatorname{Trans}(V)\\land\\operatorname{Down}(V)\\)}\n    \\RightLabel{D\\href{Axiom-Containment.html#def:downward-complete-class}{1.8.11}}\n    \\dashedLine\n    \\UnaryInfC{\\(\\operatorname{DC}(V)\\)}",
+          "locals": [],
+          "kind": "direction"
+        },
+        {
+          "premises": [
+            "\\(\\operatorname{DC}(V)\\)"
+          ],
+          "conclusion": "\\(\\operatorname{Down}(V)\\)",
+          "template": "@@PE_PREMISE_0@@\n    \\RightLabel{D\\href{Axiom-Containment.html#def:downward-complete-class}{1.8.11}}\n    \\dashedLine\n    \\UnaryInfC{\\(\\operatorname{Trans}(V)\\land\\operatorname{Down}(V)\\)}\n    \\RightLabel{\\(\\land\\)-E}\n    \\UnaryInfC{\\(\\operatorname{Down}(V)\\)}",
+          "locals": [],
+          "kind": "direction"
+        },
+        {
+          "premises": [
+            ""
+          ],
+          "conclusion": "\\(\\operatorname{Down}(V)\\leftrightarrow\\operatorname{DC}(V)\\)",
+          "template": "\n    \\AxiomC{}\n    \\RightLabel{P\\href{Axiom-Containment.html#prop:V-transitive}{1.8.8}}\n    \\UnaryInfC{\\(\\operatorname{Trans}(V)\\)}\n    \\AxiomC{}\n    \\RightLabel{\\(1\\)}\n    \\UnaryInfC{\\(\\operatorname{Down}(V)\\)}\n    \\RightLabel{\\(\\land\\)-I}\n    \\BinaryInfC{\\(\\operatorname{Trans}(V)\\land\\operatorname{Down}(V)\\)}\n    \\RightLabel{D\\href{Axiom-Containment.html#def:downward-complete-class}{1.8.11}}\n    \\dashedLine\n    \\UnaryInfC{\\(\\operatorname{DC}(V)\\)}\n    \\RightLabel{\\(\\to\\)-I, \\(1\\)}\n    \\UnaryInfC{\\(\\operatorname{Down}(V)\\to\\operatorname{DC}(V)\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{\\(2\\)}\n    \\UnaryInfC{\\(\\operatorname{DC}(V)\\)}\n    \\RightLabel{D\\href{Axiom-Containment.html#def:downward-complete-class}{1.8.11}}\n    \\dashedLine\n    \\UnaryInfC{\\(\\operatorname{Trans}(V)\\land\\operatorname{Down}(V)\\)}\n    \\RightLabel{\\(\\land\\)-E}\n    \\UnaryInfC{\\(\\operatorname{Down}(V)\\)}\n    \\RightLabel{\\(\\to\\)-I, \\(2\\)}\n    \\UnaryInfC{\\(\\operatorname{DC}(V)\\to\\operatorname{Down}(V)\\)}\n    \\RightLabel{\\(\\leftrightarrow\\)-I}\n    \\BinaryInfC{\\(\\operatorname{Down}(V)\\leftrightarrow\\operatorname{DC}(V)\\)}\n",
+          "locals": [],
+          "kind": "theorem"
+        }
+      ]
+    }
+  },
+  "dependencies": {
+    "results": {
+      "extension:class-builder": {
+        "id": "extension:class-builder",
+        "kind": "extension",
+        "title": "Class-Builder Extension",
+        "reference": "",
+        "url": "Class-Builder-Notation.html#def:class-builder-specification-principle",
+        "appendixUrl": "Class-Term-Extension.html#sec:class-term-extension",
+        "appendixLabel": "Appendix E",
+        "requires": [],
+        "issues": [],
+        "description": "Defining principles of NBG_CB. Their legitimacy and conservativity are proved in the technical appendix."
+      },
+      "meta:syntactic-contextual-elimination": {
+        "id": "meta:syntactic-contextual-elimination",
+        "kind": "metatheorem",
+        "title": "Syntactic Properties of Contextual Elimination",
+        "number": "E.8",
+        "url": "Class-Term-Syntax-Contextual-Elimination.html#meta:syntactic-contextual-elimination",
+        "reference": "E.8",
+        "requires": [],
+        "issues": [
+          "No formal derivation indexed"
+        ]
+      },
+      "meta:class-term-extension": {
+        "id": "meta:class-term-extension",
+        "kind": "metatheorem",
+        "title": "Class-Term Extension",
+        "number": "E.9",
+        "url": "The-Class-Term-Extension-Metatheorem.html#meta:class-term-extension",
+        "reference": "E.9",
+        "requires": [
+          "meta:class-formation-by-predicative-reduction"
+        ],
+        "issues": [],
+        "justification": "metatheoretical"
+      },
+      "meta:uniqueness-of-class-term-realizations": {
+        "id": "meta:uniqueness-of-class-term-realizations",
+        "kind": "metatheorem",
+        "title": "Uniqueness of Class-Term Realizations",
+        "number": "E.10",
+        "url": "The-Class-Term-Extension-Metatheorem.html#meta:uniqueness-of-class-term-realizations",
+        "reference": "E.10",
+        "requires": [
+          "ax:extensionality"
+        ],
+        "issues": [],
+        "justification": "metatheoretical"
+      },
+      "meta:predicative-admissibility-of-class-term-formulas": {
+        "id": "meta:predicative-admissibility-of-class-term-formulas",
+        "kind": "metatheorem",
+        "title": "Predicative Admissibility of Class-Term Formulas",
+        "number": "E.11",
+        "url": "The-Class-Term-Extension-Metatheorem.html#meta:predicative-admissibility-of-class-term-formulas",
+        "reference": "E.11",
+        "requires": [],
+        "issues": [
+          "No formal derivation indexed"
+        ]
+      },
+      "meta:membership-law-for-class-terms": {
+        "id": "meta:membership-law-for-class-terms",
+        "kind": "metatheorem",
+        "title": "Membership Law for General Class Terms",
+        "number": "E.12",
+        "url": "Fundamental-Class-Builder-Laws.html#meta:membership-law-for-class-terms",
+        "reference": "E.12",
+        "requires": [
+          "meta:class-term-extension"
+        ],
+        "issues": [
+          "No formal derivation indexed"
+        ]
+      },
+      "meta:identity-law-for-class-terms": {
+        "id": "meta:identity-law-for-class-terms",
+        "kind": "metatheorem",
+        "title": "Identity Law for General Class Terms",
+        "number": "E.13",
+        "url": "Fundamental-Class-Builder-Laws.html#meta:identity-law-for-class-terms",
+        "reference": "E.13",
+        "requires": [
+          "meta:class-term-extension"
+        ],
+        "issues": [
+          "No formal derivation indexed"
+        ]
+      },
+      "meta:class-builder-congruence": {
+        "id": "meta:class-builder-congruence",
+        "kind": "metatheorem",
+        "title": "Class-Builder Congruence",
+        "number": "E.14",
+        "url": "Fundamental-Class-Builder-Laws.html#meta:class-builder-congruence",
+        "reference": "E.14",
+        "requires": [
+          "meta:class-term-extension"
+        ],
+        "issues": [
+          "No formal derivation indexed"
+        ]
+      },
+      "meta:derived-class-builder-rules": {
+        "id": "meta:derived-class-builder-rules",
+        "kind": "metatheorem",
+        "title": "Derived Class-Builder Rules",
+        "number": "E.15",
+        "url": "Fundamental-Class-Builder-Laws.html#meta:derived-class-builder-rules",
+        "reference": "E.15",
+        "requires": [],
+        "issues": [
+          "No formal derivation indexed"
+        ]
+      },
+      "meta:representation-of-atomic-formulas": {
+        "id": "meta:representation-of-atomic-formulas",
+        "kind": "metatheorem",
+        "title": "Representation of Atomic Formulas",
+        "number": "E.16",
+        "url": "Extended-Term-Substitution-Admissibility.html#meta:representation-of-atomic-formulas",
+        "reference": "E.16",
+        "requires": [],
+        "issues": [
+          "No formal derivation indexed"
+        ]
+      },
+      "meta:predicative-reduction-of-term-relations": {
+        "id": "meta:predicative-reduction-of-term-relations",
+        "kind": "metatheorem",
+        "title": "Predicative Reduction of Basic Term Relations",
+        "number": "E.17",
+        "url": "Extended-Term-Substitution-Admissibility.html#meta:predicative-reduction-of-term-relations",
+        "reference": "E.17",
+        "requires": [],
+        "issues": [
+          "No formal derivation indexed"
+        ]
+      },
+      "meta:predicativity-under-term-substitution": {
+        "id": "meta:predicativity-under-term-substitution",
+        "kind": "metatheorem",
+        "title": "Preservation of Predicative Admissibility",
+        "number": "E.19",
+        "url": "Extended-Term-Substitution-Admissibility.html#meta:predicativity-under-term-substitution",
+        "reference": "E.19",
+        "requires": [],
+        "issues": [
+          "No formal derivation indexed"
+        ]
+      },
+      "meta:realization-invariance": {
+        "id": "meta:realization-invariance",
+        "kind": "metatheorem",
+        "title": "Realization Invariance",
+        "number": "E.20",
+        "url": "Extended-Term-Substitution-Admissibility.html#meta:realization-invariance",
+        "reference": "E.20",
+        "requires": [
+          "meta:class-builder-congruence"
+        ],
+        "issues": [
+          "No formal derivation indexed"
+        ]
+      },
+      "meta:extended-term-rules": {
+        "id": "meta:extended-term-rules",
+        "kind": "metatheorem",
+        "title": "Admissibility of Extended-Term Rules",
+        "number": "E.21",
+        "url": "Extended-Term-Substitution-Admissibility.html#meta:extended-term-rules",
+        "reference": "E.21",
+        "requires": [],
+        "issues": [
+          "No formal derivation indexed"
+        ]
+      },
+      "meta:generalized-class-term-laws": {
+        "id": "meta:generalized-class-term-laws",
+        "kind": "metatheorem",
+        "title": "Generalized Membership and Identity Laws",
+        "number": "E.22",
+        "url": "Extended-Term-Substitution-Admissibility.html#meta:generalized-class-term-laws",
+        "reference": "E.22",
+        "requires": [
+          "meta:class-term-extension",
+          "meta:membership-law-for-class-terms"
+        ],
+        "issues": [
+          "No formal derivation indexed"
+        ]
+      },
+      "meta:generalized-bounded-builder-laws": {
+        "id": "meta:generalized-bounded-builder-laws",
+        "kind": "metatheorem",
+        "title": "Generalized Bounded Class-Builder Laws",
+        "number": "E.24",
+        "url": "Bounded-Class-Builder-Laws-Conservativity.html#meta:generalized-bounded-builder-laws",
+        "reference": "E.24",
+        "requires": [],
+        "issues": [
+          "No formal derivation indexed"
+        ]
+      },
+      "meta:adequacy-of-primitive-expansion": {
+        "id": "meta:adequacy-of-primitive-expansion",
+        "kind": "metatheorem",
+        "title": "Adequacy of Primitive Expansion",
+        "number": "E.25",
+        "url": "Bounded-Class-Builder-Laws-Conservativity.html#meta:adequacy-of-primitive-expansion",
+        "reference": "E.25",
+        "requires": [
+          "meta:syntactic-contextual-elimination"
+        ],
+        "issues": [
+          "No formal derivation indexed"
+        ]
+      },
+      "meta:conservativity-of-class-term-notation": {
+        "id": "meta:conservativity-of-class-term-notation",
+        "kind": "metatheorem",
+        "title": "Conservativity of Class-Term Notation",
+        "number": "E.26",
+        "url": "Bounded-Class-Builder-Laws-Conservativity.html#meta:conservativity-of-class-term-notation",
+        "reference": "E.26",
+        "requires": [],
+        "issues": [
+          "No formal derivation indexed"
+        ]
+      },
+      "meta:restricted-unrestricted-class-formulation": {
+        "id": "meta:restricted-unrestricted-class-formulation",
+        "kind": "metatheorem",
+        "title": "Restricted and Unrestricted Membership Specifications",
+        "number": "D.2",
+        "url": "Class-Formation-Syntax.html#meta:restricted-unrestricted-class-formulation",
+        "reference": "D.2",
+        "requires": [
+          "rule:and-con",
+          "rule:restricted-forall-e",
+          "rule:set-I"
+        ],
+        "issues": []
+      },
+      "meta:equivalence-of-predicative-reductions": {
+        "id": "meta:equivalence-of-predicative-reductions",
+        "kind": "metatheorem",
+        "title": "Equivalence of Predicative Reductions",
+        "number": "D.6",
+        "url": "Class-Formation-Syntax.html#meta:equivalence-of-predicative-reductions",
+        "reference": "D.6",
+        "requires": [],
+        "issues": [],
+        "justification": "metatheoretical"
+      },
+      "meta:class-formation-by-predicative-reduction": {
+        "id": "meta:class-formation-by-predicative-reduction",
+        "kind": "metatheorem",
+        "title": "Class Formation by Predicative Reduction",
+        "number": "D.7",
+        "url": "Class-Formation-Syntax.html#meta:class-formation-by-predicative-reduction",
+        "reference": "D.7",
+        "requires": [
+          "axiom:number:2",
+          "meta:equivalence-of-predicative-reductions"
+        ],
+        "issues": []
+      },
+      "meta:predicative-reduction-of-subclasshood": {
+        "id": "meta:predicative-reduction-of-subclasshood",
+        "kind": "metatheorem",
+        "title": "Predicative Reduction of Subclasshood",
+        "number": "D.8",
+        "url": "Class-Formation-Syntax.html#meta:predicative-reduction-of-subclasshood",
+        "reference": "D.8",
+        "requires": [],
+        "issues": [
+          "No formal derivation indexed"
+        ]
+      },
+      "prop:proper-classes-are-never-members": {
+        "id": "prop:proper-classes-are-never-members",
+        "kind": "proposition",
+        "title": "Characterization of Proper Classes",
+        "number": "1.2.4",
+        "url": "Sets-Proper-Classes.html#prop:proper-classes-are-never-members",
+        "reference": "P1.2.4",
+        "requires": [
+          "rule:set-I"
+        ],
+        "issues": []
+      },
+      "prop:subclasshood-reflexive": {
+        "id": "prop:subclasshood-reflexive",
+        "kind": "proposition",
+        "title": "Subclasshood Is Reflexive",
+        "number": "1.3.2",
+        "url": "Subclasses.html#prop:subclasshood-reflexive",
+        "reference": "P1.3.2",
+        "requires": [],
+        "issues": []
+      },
+      "prop:proper-subclasshood-irreflexive": {
+        "id": "prop:proper-subclasshood-irreflexive",
+        "kind": "proposition",
+        "title": "Proper Subclasshood Is Irreflexive",
+        "number": "1.3.4",
+        "url": "Subclasses.html#prop:proper-subclasshood-irreflexive",
+        "reference": "P1.3.4",
+        "requires": [],
+        "issues": []
+      },
+      "prop:subclasshood-transitive": {
+        "id": "prop:subclasshood-transitive",
+        "kind": "proposition",
+        "title": "Transitivity of Subclasshood",
+        "number": "1.3.7",
+        "url": "Subclasses.html#prop:subclasshood-transitive",
+        "reference": "P1.3.7",
+        "requires": [
+          "rule:subset-e",
+          "rule:subset-i"
+        ],
+        "issues": []
+      },
+      "prop:identity-implies-mutual-subclasshood": {
+        "id": "prop:identity-implies-mutual-subclasshood",
+        "kind": "proposition",
+        "title": "Identity Implies Mutual Subclasshood",
+        "number": "1.3.9",
+        "url": "Subclasses.html#prop:identity-implies-mutual-subclasshood",
+        "reference": "P1.3.9",
+        "requires": [
+          "rule:subset-i"
+        ],
+        "issues": []
+      },
+      "prop:subclasshood-antisymmetric": {
+        "id": "prop:subclasshood-antisymmetric",
+        "kind": "proposition",
+        "title": "Antisymmetry of Subclasshood",
+        "number": "1.4.1",
+        "url": "Axiom-Extensionality.html#prop:subclasshood-antisymmetric",
+        "reference": "P1.4.1",
+        "requires": [
+          "axiom:number:1",
+          "rule:subset-e"
+        ],
+        "issues": []
+      },
+      "prop:extensional-equality": {
+        "id": "prop:extensional-equality",
+        "kind": "proposition",
+        "title": "Extensional Criterion for Equality",
+        "number": "1.4.2",
+        "url": "Axiom-Extensionality.html#prop:extensional-equality",
+        "reference": "P1.4.2",
+        "requires": [
+          "prop:identity-implies-mutual-subclasshood",
+          "prop:subclasshood-antisymmetric"
+        ],
+        "issues": []
+      },
+      "prop:uniqueness-class-specification": {
+        "id": "prop:uniqueness-class-specification",
+        "kind": "proposition",
+        "title": "Uniqueness of Class Specifications",
+        "number": "1.4.12",
+        "url": "Axiom-Extensionality.html#prop:uniqueness-class-specification",
+        "reference": "P1.4.12",
+        "requires": [
+          "axiom:number:1",
+          "rule:restricted-forall-e",
+          "rule:set-I",
+          "rule:uniqueness-intro"
+        ],
+        "issues": []
+      },
+      "prop:existence-uniqueness-class-formation": {
+        "id": "prop:existence-uniqueness-class-formation",
+        "kind": "proposition",
+        "title": "Existence and Uniqueness of Predicatively Specified Classes",
+        "number": "1.5.2",
+        "url": "Axiom-Class-Formation.html#prop:existence-uniqueness-class-formation",
+        "reference": "P1.5.2",
+        "requires": [
+          "axiom:number:2",
+          "prop:uniqueness-class-specification",
+          "rule:unique-existence-intro"
+        ],
+        "issues": []
+      },
+      "prop:class-builder-identity-law": {
+        "id": "prop:class-builder-identity-law",
+        "kind": "proposition",
+        "title": "Class-Builder Identity Law",
+        "number": "1.6.6",
+        "url": "Class-Builder-Notation.html#prop:class-builder-identity-law",
+        "reference": "P1.6.6",
+        "requires": [],
+        "issues": [
+          "No formal derivation indexed"
+        ]
+      },
+      "prop:class-builder-restricted-membership-specification": {
+        "id": "prop:class-builder-restricted-membership-specification",
+        "kind": "proposition",
+        "title": "Restricted Class-Builder Membership Specification",
+        "number": "1.6.9",
+        "url": "Class-Builder-Notation.html#prop:class-builder-restricted-membership-specification",
+        "reference": "P1.6.9",
+        "requires": [
+          "extension:class-builder"
+        ],
+        "issues": []
+      },
+      "prop:class-builder-membership-law": {
+        "id": "prop:class-builder-membership-law",
+        "kind": "proposition",
+        "title": "Class-Builder Membership Law",
+        "number": "1.6.10",
+        "url": "Class-Builder-Notation.html#prop:class-builder-membership-law",
+        "reference": "P1.6.10",
+        "requires": [
+          "meta:restricted-unrestricted-class-formulation",
+          "prop:class-builder-restricted-membership-specification"
+        ],
+        "issues": []
+      },
+      "prop:bounded-class-builder-subclass": {
+        "id": "prop:bounded-class-builder-subclass",
+        "kind": "proposition",
+        "title": "Subclasshood of Bounded Class Terms",
+        "number": "1.6.17",
+        "url": "Class-Builder-Notation.html#prop:bounded-class-builder-subclass",
+        "reference": "P1.6.17",
+        "requires": [
+          "rule:bounded-class-builder-membership-elim1",
+          "rule:subset-i"
+        ],
+        "issues": []
+      },
+      "prop:every-set-in-V": {
+        "id": "prop:every-set-in-V",
+        "kind": "proposition",
+        "title": "The Class of All Sets",
+        "number": "1.7.2",
+        "url": "The-First-Classes.html#prop:every-set-in-V",
+        "reference": "P1.7.2",
+        "requires": [
+          "rule:class-builder-membership-intro"
+        ],
+        "issues": []
+      },
+      "prop:membership-in-V": {
+        "id": "prop:membership-in-V",
+        "kind": "proposition",
+        "title": "Membership in the Universe",
+        "number": "1.7.3",
+        "url": "The-First-Classes.html#prop:membership-in-V",
+        "reference": "P1.7.3",
+        "requires": [
+          "prop:every-set-in-V",
+          "rule:set-I"
+        ],
+        "issues": []
+      },
+      "prop:proper-classes-outside-V": {
+        "id": "prop:proper-classes-outside-V",
+        "kind": "proposition",
+        "title": "Proper Classes Are Outside the Universe",
+        "number": "1.7.5",
+        "url": "The-First-Classes.html#prop:proper-classes-outside-V",
+        "reference": "P1.7.5",
+        "requires": [
+          "prop:membership-in-V",
+          "rule:iff-sym",
+          "rule:nc"
+        ],
+        "issues": []
+      },
+      "prop:every-class-subclass-of-V": {
+        "id": "prop:every-class-subclass-of-V",
+        "kind": "proposition",
+        "title": "Every Class Is a Subclass of the Universe",
+        "number": "1.7.6",
+        "url": "The-First-Classes.html#prop:every-class-subclass-of-V",
+        "reference": "P1.7.6",
+        "requires": [
+          "prop:membership-in-V",
+          "rule:set-I",
+          "rule:subset-e",
+          "rule:subset-i",
+          "rule:universe-membership-intro"
+        ],
+        "issues": []
+      },
+      "prop:nothing-belongs-to-empty-class": {
+        "id": "prop:nothing-belongs-to-empty-class",
+        "kind": "proposition",
+        "title": "Nothing Belongs to the Empty Class",
+        "number": "1.7.8",
+        "url": "The-First-Classes.html#prop:nothing-belongs-to-empty-class",
+        "reference": "P1.7.8",
+        "requires": [
+          "rule:class-builder-membership-elim"
+        ],
+        "issues": []
+      },
+      "prop:empty-class-subclass-of-every-class": {
+        "id": "prop:empty-class-subclass-of-every-class",
+        "kind": "proposition",
+        "title": "The Empty Class Is a Subclass of Every Class",
+        "number": "1.7.10",
+        "url": "The-First-Classes.html#prop:empty-class-subclass-of-every-class",
+        "reference": "P1.7.10",
+        "requires": [
+          "rule:empty-class-elim",
+          "rule:subset-i"
+        ],
+        "issues": []
+      },
+      "prop:russell-not-self-membered": {
+        "id": "prop:russell-not-self-membered",
+        "kind": "proposition",
+        "title": "The Russell Class Is Not Self-Membered",
+        "number": "1.7.12",
+        "url": "The-First-Classes.html#prop:russell-not-self-membered",
+        "reference": "P1.7.12",
+        "requires": [
+          "rule:class-builder-membership-elim"
+        ],
+        "issues": []
+      },
+      "prop:russell-class-proper": {
+        "id": "prop:russell-class-proper",
+        "kind": "proposition",
+        "title": "The Russell Class Is a Proper Class",
+        "number": "1.7.13",
+        "url": "The-First-Classes.html#prop:russell-class-proper",
+        "reference": "P1.7.13",
+        "requires": [
+          "prop:russell-not-self-membered",
+          "rule:class-builder-membership-intro"
+        ],
+        "issues": []
+      },
+      "prop:russell-subclasses-not-self-membered": {
+        "id": "prop:russell-subclasses-not-self-membered",
+        "kind": "proposition",
+        "title": "Russell Subclasses Are Not Self-Membered",
+        "number": "1.7.15",
+        "url": "The-First-Classes.html#prop:russell-subclasses-not-self-membered",
+        "reference": "P1.7.15",
+        "requires": [],
+        "issues": [
+          "Unindexed inference rule: BCB\\in-E"
+        ]
+      },
+      "prop:diagonal-exclusion": {
+        "id": "prop:diagonal-exclusion",
+        "kind": "proposition",
+        "title": "Diagonal Exclusion",
+        "number": "1.7.16",
+        "url": "The-First-Classes.html#prop:diagonal-exclusion",
+        "reference": "P1.7.16",
+        "requires": [
+          "prop:russell-subclasses-not-self-membered",
+          "rule:bounded-class-builder-membership-intro",
+          "rule:set-I"
+        ],
+        "issues": []
+      },
+      "prop:missing-subclass": {
+        "id": "prop:missing-subclass",
+        "kind": "proposition",
+        "title": "The Missing Subclass",
+        "number": "1.7.17",
+        "url": "The-First-Classes.html#prop:missing-subclass",
+        "reference": "P1.7.17",
+        "requires": [
+          "prop:bounded-class-builder-subclass",
+          "prop:diagonal-exclusion"
+        ],
+        "issues": []
+      },
+      "prop:V-transitive": {
+        "id": "prop:V-transitive",
+        "kind": "proposition",
+        "title": "Transitivity of the Universe",
+        "number": "1.8.8",
+        "url": "Axiom-Containment.html#prop:V-transitive",
+        "reference": "P1.8.8",
+        "requires": [
+          "prop:every-class-subclass-of-V"
+        ],
+        "issues": []
+      },
+      "prop:V-downward-closed": {
+        "id": "prop:V-downward-closed",
+        "kind": "proposition",
+        "title": "Downward Closure of the Universe",
+        "number": "1.8.9",
+        "url": "Axiom-Containment.html#prop:V-downward-closed",
+        "reference": "P1.8.9",
+        "requires": [
+          "rule:containment",
+          "rule:set-I",
+          "rule:universe-membership-intro"
+        ],
+        "issues": []
+      },
+      "prop:characterization-of-containment": {
+        "id": "prop:characterization-of-containment",
+        "kind": "proposition",
+        "title": "Characterization of Containment",
+        "number": "1.8.10",
+        "url": "Axiom-Containment.html#prop:characterization-of-containment",
+        "reference": "P1.8.10",
+        "requires": [
+          "rule:set-I",
+          "rule:universe-membership-intro"
+        ],
+        "issues": []
+      },
+      "prop:V-downward-complete": {
+        "id": "prop:V-downward-complete",
+        "kind": "proposition",
+        "title": "Downward Completeness of the Universe",
+        "number": "1.8.12",
+        "url": "Axiom-Containment.html#prop:V-downward-complete",
+        "reference": "P1.8.12",
+        "requires": [
+          "prop:V-downward-closed",
+          "prop:V-transitive"
+        ],
+        "issues": []
+      },
+      "prop:characterization-of-containment-via-DC": {
+        "id": "prop:characterization-of-containment-via-DC",
+        "kind": "proposition",
+        "title": "Containment and Downward Completeness",
+        "number": "1.8.13",
+        "url": "Axiom-Containment.html#prop:characterization-of-containment-via-DC",
+        "reference": "P1.8.13",
+        "requires": [
+          "prop:V-transitive",
+          "prop:characterization-of-containment"
+        ],
+        "issues": []
+      },
+      "prop:succ-are-sets": {
+        "id": "prop:succ-are-sets",
+        "kind": "proposition",
+        "title": "Successor Preserves Sethood",
+        "number": "2.1.4",
+        "url": "Arithmetic.html#prop:succ-are-sets",
+        "reference": "P2.1.4",
+        "requires": [],
+        "issues": [
+          "Unindexed inference rule: Exercise5.4",
+          "Unindexed inference rule: Pairing",
+          "Unindexed inference rule: Union"
+        ]
+      },
+      "prop:natural-numbers-form-set": {
+        "id": "prop:natural-numbers-form-set",
+        "kind": "proposition",
+        "title": "The Natural Numbers Form a Set",
+        "number": "2.1.7",
+        "url": "Arithmetic.html#prop:natural-numbers-form-set",
+        "reference": "P2.1.7",
+        "requires": [
+          "rule:class-builder-membership-elim",
+          "rule:set-I",
+          "rule:subset-i"
+        ],
+        "issues": [
+          "Unindexed inference rule: Infinity",
+          "Unindexed inference rule: Subsets"
+        ]
+      },
+      "th:peano1": {
+        "id": "th:peano1",
+        "kind": "theorem",
+        "title": "Peano 1: Zero Is a Natural Number",
+        "number": "2.1.8",
+        "url": "Arithmetic.html#th:peano1",
+        "reference": "T2.1.8",
+        "requires": [
+          "rule:class-builder-membership-intro"
+        ],
+        "issues": [
+          "Unindexed inference rule: EmptySet"
+        ]
+      },
+      "th:peano2": {
+        "id": "th:peano2",
+        "kind": "theorem",
+        "title": "Peano 2: Closure under Successors",
+        "number": "2.1.9",
+        "url": "Arithmetic.html#th:peano2",
+        "reference": "T2.1.9",
+        "requires": [
+          "prop:succ-are-sets",
+          "rule:class-builder-membership-elim",
+          "rule:class-builder-membership-intro",
+          "rule:set-I"
+        ],
+        "issues": []
+      },
+      "prop:nat-ind-set": {
+        "id": "prop:nat-ind-set",
+        "kind": "proposition",
+        "title": "N is the Smallest Inductive Set",
+        "number": "2.1.10",
+        "url": "Arithmetic.html#prop:nat-ind-set",
+        "reference": "P2.1.10",
+        "requires": [
+          "prop:natural-numbers-form-set",
+          "rule:class-builder-membership-elim",
+          "rule:set-I",
+          "rule:subset-i",
+          "th:peano1",
+          "th:peano2"
+        ],
+        "issues": []
+      },
+      "le:successor": {
+        "id": "le:successor",
+        "kind": "lemma",
+        "title": "Successor Lemma",
+        "number": "2.1.11",
+        "url": "Arithmetic.html#le:successor",
+        "reference": "L2.1.11",
+        "requires": [
+          "rule:class-builder-membership-elim",
+          "rule:class-builder-membership-intro"
+        ],
+        "issues": [
+          "Unindexed inference rule: \\cup-E",
+          "Unindexed inference rule: \\cup-I"
+        ]
+      },
+      "cor:successor-membership": {
+        "id": "cor:successor-membership",
+        "kind": "corollary",
+        "title": "Every Set Belongs to Its Successor",
+        "number": "2.1.12",
+        "url": "Arithmetic.html#cor:successor-membership",
+        "reference": "C2.1.12",
+        "requires": [],
+        "issues": []
+      },
+      "cor:successor-inclusion": {
+        "id": "cor:successor-inclusion",
+        "kind": "corollary",
+        "title": "Every Set Is Contained in Its Successor",
+        "number": "2.1.13",
+        "url": "Arithmetic.html#cor:successor-inclusion",
+        "reference": "C2.1.13",
+        "requires": [
+          "rule:set-I",
+          "rule:subset-i"
+        ],
+        "issues": []
+      }
+    },
+    "axioms": {
+      "1": {
+        "id": "axiom:number:1",
+        "kind": "axiom",
+        "number": "A1",
+        "reference": "A1",
+        "shortName": "Ext",
+        "title": "Extensionality",
+        "url": null,
+        "requires": [],
+        "issues": []
+      },
+      "2": {
+        "id": "axiom:number:2",
+        "kind": "axiom",
+        "number": "A2",
+        "reference": "A2",
+        "shortName": "CF",
+        "title": "Class Formation",
+        "url": null,
+        "requires": [],
+        "issues": []
+      }
+    },
+    "rules": {
+      "rule:uniqueness-intro": {
+        "id": "rule:uniqueness-intro",
+        "requires": [],
+        "issues": []
+      },
+      "rule:unique-existence-intro": {
+        "id": "rule:unique-existence-intro",
+        "requires": [],
+        "issues": []
+      },
+      "rule:unique-existence-elim": {
+        "id": "rule:unique-existence-elim",
+        "requires": [],
+        "issues": []
+      },
+      "rule:iff-sym": {
+        "id": "rule:iff-sym",
+        "requires": [],
+        "issues": []
+      },
+      "rule:nc": {
+        "id": "rule:nc",
+        "requires": [],
+        "issues": []
+      },
+      "rule:set-I": {
+        "id": "rule:set-I",
+        "requires": [],
+        "issues": []
+      },
+      "rule:subset-i": {
+        "id": "rule:subset-i",
+        "requires": [],
+        "issues": []
+      },
+      "rule:subset-e": {
+        "id": "rule:subset-e",
+        "requires": [],
+        "issues": []
+      },
+      "rule:subset-trans": {
+        "id": "rule:subset-trans",
+        "requires": [],
+        "issues": [
+          "Rule justification not indexed"
+        ]
+      },
+      "rule:mutual-inclusion": {
+        "id": "rule:mutual-inclusion",
+        "requires": [
+          "axiom:number:1",
+          "rule:subset-e"
+        ],
+        "issues": []
+      },
+      "rule:non-inclusion-intro": {
+        "id": "rule:non-inclusion-intro",
+        "requires": [
+          "rule:subset-e"
+        ],
+        "issues": []
+      },
+      "rule:membership-difference": {
+        "id": "rule:membership-difference",
+        "requires": [],
+        "issues": []
+      },
+      "rule:restricted-forall-i": {
+        "id": "rule:restricted-forall-i",
+        "requires": [],
+        "issues": []
+      },
+      "rule:restricted-forall-e": {
+        "id": "rule:restricted-forall-e",
+        "requires": [],
+        "issues": []
+      },
+      "rule:restricted-exists-i": {
+        "id": "rule:restricted-exists-i",
+        "requires": [],
+        "issues": []
+      },
+      "rule:restricted-exists-e": {
+        "id": "rule:restricted-exists-e",
+        "requires": [],
+        "issues": []
+      },
+      "rule:class-builder-identity-intro": {
+        "id": "rule:class-builder-identity-intro",
+        "requires": [
+          "extension:class-builder"
+        ],
+        "issues": []
+      },
+      "rule:class-builder-identity-elim": {
+        "id": "rule:class-builder-identity-elim",
+        "requires": [
+          "extension:class-builder"
+        ],
+        "issues": []
+      },
+      "rule:class-builder-membership-intro": {
+        "id": "rule:class-builder-membership-intro",
+        "requires": [
+          "prop:class-builder-membership-law"
+        ],
+        "issues": []
+      },
+      "rule:class-builder-membership-elim": {
+        "id": "rule:class-builder-membership-elim",
+        "requires": [
+          "prop:class-builder-membership-law"
+        ],
+        "issues": []
+      },
+      "rule:bounded-class-builder-membership-intro": {
+        "id": "rule:bounded-class-builder-membership-intro",
+        "requires": [
+          "rule:class-builder-membership-intro",
+          "rule:set-I"
+        ],
+        "issues": []
+      },
+      "rule:bounded-class-builder-membership-elim1": {
+        "id": "rule:bounded-class-builder-membership-elim1",
+        "requires": [
+          "rule:class-builder-membership-elim"
+        ],
+        "issues": []
+      },
+      "rule:bounded-class-builder-membership-elim2": {
+        "id": "rule:bounded-class-builder-membership-elim2",
+        "requires": [
+          "rule:class-builder-membership-elim"
+        ],
+        "issues": []
+      },
+      "rule:universe-membership-intro": {
+        "id": "rule:universe-membership-intro",
+        "requires": [
+          "prop:every-set-in-V"
+        ],
+        "issues": []
+      },
+      "rule:empty-class-elim": {
+        "id": "rule:empty-class-elim",
+        "requires": [
+          "prop:nothing-belongs-to-empty-class"
+        ],
+        "issues": []
+      },
+      "rule:containment": {
+        "id": "rule:containment",
+        "requires": [
+          "axiom:number:3"
+        ],
+        "issues": []
+      },
+      "rule:transitivity-intro": {
+        "id": "rule:transitivity-intro",
+        "requires": [
+          "rule:subset-i"
+        ],
+        "issues": []
+      },
+      "rule:transitivity-elim": {
+        "id": "rule:transitivity-elim",
+        "requires": [
+          "rule:subset-e"
+        ],
+        "issues": []
+      },
+      "rule:downward-closure-intro": {
+        "id": "rule:downward-closure-intro",
+        "requires": [],
+        "issues": []
+      },
+      "rule:downward-closure-elim": {
+        "id": "rule:downward-closure-elim",
+        "requires": [],
+        "issues": []
+      },
+      "rule:and-con": {
+        "id": "rule:and-con",
+        "requires": [],
+        "issues": []
+      }
+    },
+    "ruleLabels": {
+      "\\Unique-I": [
+        "rule:uniqueness-intro"
+      ],
+      "\\exists!-I": [
+        "rule:unique-existence-intro"
+      ],
+      "\\exists!-E": [
+        "rule:unique-existence-elim"
+      ],
+      "\\leftrightarrow-Sym": [
+        "rule:iff-sym"
+      ],
+      "\\neg-Con": [
+        "rule:nc"
+      ],
+      "Set-I": [
+        "rule:set-I"
+      ],
+      "\\subseteq-I": [
+        "rule:subset-i"
+      ],
+      "\\subseteq-E": [
+        "rule:subset-e"
+      ],
+      "MI": [
+        "rule:mutual-inclusion"
+      ],
+      "\\nsubseteq-I": [
+        "rule:non-inclusion-intro"
+      ],
+      "MD": [
+        "rule:membership-difference"
+      ],
+      "\\forall_S-I": [
+        "rule:restricted-forall-i"
+      ],
+      "\\forall_S-E": [
+        "rule:restricted-forall-e"
+      ],
+      "\\exists_S-I": [
+        "rule:restricted-exists-i"
+      ],
+      "\\exists_S-E": [
+        "rule:restricted-exists-e"
+      ],
+      "CB{=}-I": [
+        "rule:class-builder-identity-intro"
+      ],
+      "CB{=}-E": [
+        "rule:class-builder-identity-elim"
+      ],
+      "CB{\\in}-I": [
+        "rule:class-builder-membership-intro"
+      ],
+      "CB{\\in}-E": [
+        "rule:class-builder-membership-elim"
+      ],
+      "BCB{\\in}-I": [
+        "rule:bounded-class-builder-membership-intro"
+      ],
+      "BCB{\\in}-E_1": [
+        "rule:bounded-class-builder-membership-elim1"
+      ],
+      "BCB{\\in}-E_2": [
+        "rule:bounded-class-builder-membership-elim2"
+      ],
+      "V-I": [
+        "rule:universe-membership-intro"
+      ],
+      "\\varnothing-E": [
+        "rule:empty-class-elim"
+      ],
+      "Cont": [
+        "rule:containment"
+      ],
+      "Trans-E": [
+        "rule:transitivity-elim"
+      ],
+      "Down-E": [
+        "rule:downward-closure-elim"
+      ],
+      "\\land-Con": [
+        "rule:and-con"
+      ],
+      "\\subseteq-Trans": [
+        "rule:subset-trans"
+      ],
+      "Trans-I": [
+        "rule:transitivity-intro"
+      ],
+      "Down-I": [
+        "rule:downward-closure-intro"
+      ],
+      "CB=-I": [
+        "rule:class-builder-identity-intro"
+      ],
+      "CB=-E": [
+        "rule:class-builder-identity-elim"
+      ],
+      "CB\\in-I": [
+        "rule:class-builder-membership-intro"
+      ],
+      "CB\\in-E": [
+        "rule:class-builder-membership-elim"
+      ],
+      "BCB\\in-I": [
+        "rule:bounded-class-builder-membership-intro"
+      ],
+      "BCB\\in-E_1": [
+        "rule:bounded-class-builder-membership-elim1"
+      ],
+      "BCB\\in-E_2": [
+        "rule:bounded-class-builder-membership-elim2"
+      ],
+      "NC": [
+        "rule:nc"
+      ]
+    },
+    "extensionReferences": {
+      "def:class-builder-specification-principle": "extension:class-builder",
+      "def:class-builder-identification-principle": "extension:class-builder"
+    },
+    "schema": 5
+  }
+}

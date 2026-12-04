@@ -1,0 +1,2260 @@
+
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="UTF-8" />
+<meta name="generator" content="LaTeX Lwarp package" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title> Math Through a Logical Microscope — Gentzen ND</title>
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=7a96abcc50d4" />
+
+<script>
+// Lwarp MathJax emulation code
+//
+// Based on code by Davide P. Cervone.
+// Equation numbering: https://github.com/mathjax/MathJax/issues/2427
+// Starred and ifnextchar macros: https://github.com/mathjax/MathJax/issues/2428
+// \left, \right delimiters: https://github.com/mathjax/MathJax/issues/2535
+//
+// Modified by Brian Dunn to adjust equation numbering and add subequations.
+//
+// LaTeX can use \seteqnumber{subequations?}{section}{number} before each equation.
+// subequations? is 0 usually, 1 if inside subequations.
+// section is a string printed as-is, or empty.
+// number is auto-incremented by MathJax between equations.
+//
+MathJax = {
+   subequations: "0",
+   section: "",
+   loader: {
+      load: ['[tex]/tagformat', '[tex]/textmacros'],
+   },
+   startup: {
+      ready() {
+        // These would be replaced by import commands if you wanted to make
+        // a proper extension.
+        const Configuration = MathJax._.input.tex.Configuration.Configuration;
+        const CommandMap = MathJax._.input.tex.SymbolMap.CommandMap;
+        const Macro = MathJax._.input.tex.Symbol.Macro;
+        const TexError = MathJax._.input.tex.TexError.default;
+        const ParseUtil = MathJax._.input.tex.ParseUtil.default;
+        const expandable = MathJax._.util.Options.expandable;
+
+           // Insert the replacement string into the TeX string, and check
+           // that there haven't been too many maxro substitutions (prevents
+           // infinite loops).
+           const useArgument = (parser, text) => {
+             parser.string = ParseUtil.addArgs(parser, text, parser.string.slice(parser.i));
+             parser.i = 0;
+             if (++parser.macroCount > parser.configuration.options.maxMacros) {
+               throw new TexError('MaxMacroSub1',
+               'MathJax maximum macro substitution count exceeded; ' +
+               'is there a recursive macro call?');
+             }
+           }
+
+           // Create the command map for:
+           //      \ifstar, \ifnextchar, \ifblank, \ifstrequal, \gsub, \seteqnumber
+           new CommandMap('Lwarp-macros', {
+              ifstar: 'IfstarFunction',
+              ifnextchar: 'IfnextcharFunction',
+              ifblank: 'IfblankFunction',
+              ifstrequal: 'IfstrequalFunction',
+              gsubstitute: 'GsubstituteFunction',
+              seteqnumber: 'SeteqnumberFunction'
+           }, {
+              // This function implements an ifstar macro.
+              IfstarFunction(parser, name) {
+                 const resultstar = parser.GetArgument(name);
+                 const resultnostar = parser.GetArgument(name);
+                 const star = parser.GetStar();                 // true if there is a *
+                 useArgument(parser, star ? resultstar : resultnostar);
+              },
+
+             // This function implements an ifnextchar macro.
+             IfnextcharFunction(parser, name) {
+                let whichchar = parser.GetArgument(name);
+                if (whichchar.match(/^(?:0x[0-9A-F]+|[0-9]+)$/i)) {
+                  // $ syntax highlighting
+                  whichchar = String.fromCodePoint(parseInt(whichchar));
+                }
+                const resultnextchar = parser.GetArgument(name);
+                const resultnotnextchar = parser.GetArgument(name);
+                const gotchar = (parser.GetNext() === whichchar);
+                useArgument(parser, gotchar ? resultnextchar : resultnotnextchar);
+             },
+
+             // This function implements an ifblank macro.
+             IfblankFunction(parser, name) {
+                const blankarg = parser.GetArgument(name);
+                const resultblank = parser.GetArgument(name);
+                const resultnotblank = parser.GetArgument(name);
+                const isblank = (blankarg.trim() == "");
+                useArgument(parser, isblank ? resultblank : resultnotblank);
+             },
+
+             // This function implements an ifstrequal macro.
+             IfstrequalFunction(parser, name) {
+                const strequalfirst = parser.GetArgument(name);
+                const strequalsecond = parser.GetArgument(name);
+                const resultequal = parser.GetArgument(name);
+                const resultnotequal = parser.GetArgument(name);
+                const isequal = (strequalfirst == strequalsecond);
+                useArgument(parser, isequal ? resultequal : resultnotequal);
+             },
+
+             // This function implements a gsub macro.
+             GsubstituteFunction(parser, name) {
+                const gsubfirst = parser.GetArgument(name);
+                const gsubsecond = parser.GetArgument(name);
+                const gsubthird = parser.GetArgument(name);
+                let gsubresult=gsubfirst.replace(gsubsecond, gsubthird);
+                useArgument(parser, gsubresult);
+             },
+
+             // This function modifies the equation numbers.
+             SeteqnumberFunction(parser, name) {
+                 // Get the macro parameters
+                 const star = parser.GetStar();                  // true if there is a *
+                 const optBrackets = parser.GetBrackets(name);   // contents of optional brackets
+                 const newsubequations = parser.GetArgument(name); // the subequations argument
+                 const neweqsection = parser.GetArgument(name); // the eq section argument
+                 const neweqnumber = parser.GetArgument(name);   // the eq number argument
+                 MathJax.config.subequations=newsubequations ;   // a string with boolean meaning
+                 MathJax.config.section=neweqsection ;           // a string with numeric meaning
+                 parser.tags.counter = parser.tags.allCounter = neweqnumber ;
+             }
+
+           });
+
+           // Create the Lwarp-macros package
+           Configuration.create('Lwarp-macros', {
+             handler: {macro: ['Lwarp-macros']}
+           });
+
+           MathJax.startup.defaultReady();
+
+           // For forward references:
+           MathJax.startup.input[0].preFilters.add(({math}) => {
+             if (math.inputData.recompile){
+                 MathJax.config.subequations = math.inputData.recompile.subequations;
+                 MathJax.config.section = math.inputData.recompile.section;
+             }
+           });
+           MathJax.startup.input[0].postFilters.add(({math}) => {
+             if (math.inputData.recompile){
+                 math.inputData.recompile.subequations = MathJax.config.subequations;
+                 math.inputData.recompile.section = MathJax.config.section;
+             }
+           });
+
+             // For \left, \right with unicode-math:
+             const {DelimiterMap} = MathJax._.input.tex.SymbolMap;
+             const {Symbol} = MathJax._.input.tex.Symbol;
+             const {MapHandler} = MathJax._.input.tex.MapHandler;
+             const delimiter = MapHandler.getMap('delimiter');
+             delimiter.add('\\lBrack', new Symbol('\\lBrack', '\u27E6'));
+             delimiter.add('\\rBrack', new Symbol('\\rBrack', '\u27E7'));
+             delimiter.add('\\lAngle', new Symbol('\\lAngle', '\u27EA'));
+             delimiter.add('\\rAngle', new Symbol('\\rAngle', '\u27EB'));
+             delimiter.add('\\lbrbrak', new Symbol('\\lbrbrak', '\u2772'));
+             delimiter.add('\\rbrbrak', new Symbol('\\rbrbrak', '\u2773'));
+             delimiter.add('\\lbag', new Symbol('\\lbag', '\u27C5'));
+             delimiter.add('\\rbag', new Symbol('\\rbag', '\u27C6'));
+             delimiter.add('\\llparenthesis', new Symbol('\\llparenthesis', '\u2987'));
+             delimiter.add('\\rrparenthesis', new Symbol('\\rrparenthesis', '\u2988'));
+             delimiter.add('\\llangle', new Symbol('\\llangle', '\u2989'));
+             delimiter.add('\\rrangle', new Symbol('\\rrangle', '\u298A'));
+             delimiter.add('\\Lbrbrak', new Symbol('\\Lbrbrak', '\u27EC'));
+             delimiter.add('\\Rbrbrak', new Symbol('\\Rbrbrak', '\u27ED'));
+             delimiter.add('\\lBrace', new Symbol('\\lBrace', '\u2983'));
+             delimiter.add('\\rBrace', new Symbol('\\rBrace', '\u2984'));
+             delimiter.add('\\lParen', new Symbol('\\lParen', '\u2985'));
+             delimiter.add('\\rParen', new Symbol('\\rParen', '\u2986'));
+             delimiter.add('\\lbrackubar', new Symbol('\\lbrackubar', '\u298B'));
+             delimiter.add('\\rbrackubar', new Symbol('\\rbrackubar', '\u298C'));
+             delimiter.add('\\lbrackultick', new Symbol('\\lbrackultick', '\u298D'));
+             delimiter.add('\\rbracklrtick', new Symbol('\\rbracklrtick', '\u298E'));
+             delimiter.add('\\lbracklltick', new Symbol('\\lbracklltick', '\u298F'));
+             delimiter.add('\\rbrackurtick', new Symbol('\\rbrackurtick', '\u2990'));
+             delimiter.add('\\langledot', new Symbol('\\langledot', '\u2991'));
+             delimiter.add('\\rangledot', new Symbol('\\rangledot', '\u2992'));
+             delimiter.add('\\lparenless', new Symbol('\\lparenless', '\u2993'));
+             delimiter.add('\\rparengtr', new Symbol('\\rparengtr', '\u2994'));
+             delimiter.add('\\Lparengtr', new Symbol('\\Lparengtr', '\u2995'));
+             delimiter.add('\\Rparenless', new Symbol('\\Rparenless', '\u2996'));
+             delimiter.add('\\lblkbrbrak', new Symbol('\\lblkbrbrak', '\u2997'));
+             delimiter.add('\\rblkbrbrak', new Symbol('\\rblkbrbrak', '\u2998'));
+             delimiter.add('\\lvzigzag', new Symbol('\\lvzigzag', '\u29D8'));
+             delimiter.add('\\rvzigzag', new Symbol('\\rvzigzag', '\u29D9'));
+             delimiter.add('\\Lvzigzag', new Symbol('\\Lvzigzag', '\u29DA'));
+             delimiter.add('\\Rvzigzag', new Symbol('\\Rvzigzag', '\u29DB'));
+             delimiter.add('\\lcurvyangle', new Symbol('\\lcurvyangle', '\u29FC'));
+             delimiter.add('\\rcurvyangle', new Symbol('\\rcurvyangle', '\u29FD'));
+             delimiter.add('\\Vvert', new Symbol('\\Vvert', '\u2980'));
+       }     // ready
+  },         // startup
+
+  tex: {
+    packages: {'[+]': ['tagformat', 'Lwarp-macros', 'textmacros']},
+    tags: "ams",
+         tagformat: {
+             number: function (n) {
+                 if(MathJax.config.subequations==0)
+                      return(MathJax.config.section + n);
+                 else
+                      return(MathJax.config.section + String.fromCharCode(96+n));
+             },
+         },
+  }
+}
+</script>
+
+<script
+    id="MathJax-script"
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"
+></script>
+
+<link rel="stylesheet" href="assets/gentzen-panel.css?v=7a96abcc50d4"><script src="assets/theme.js?v=7a96abcc50d4"></script><meta name="robots" content="noindex, nofollow">
+</head>
+<body>
+
+
+<a id="main-autopage-166"></a>
+<div class="pagegrid">
+
+
+<nav class="topnavigation"><a href="index.html" class="linkhome" >
+Home</a></nav>
+<div class="sidetoccontainer">
+
+
+<nav class="sidetoc">
+
+
+<div class="sidetoctitle">
+
+<p>
+<span class="sidetocthetitle"> Math Through a Logical Microscope</span>
+</p>
+
+<p>
+Contents
+</p>
+</div>
+
+
+<div class="sidetoccontents">
+
+<p>
+<a href="index.html" class="linkhome" >
+Home</a>
+</p>
+
+<p>
+<a href="Foundations-NBG.html#autosec-5" class="tocsection" >
+<span class="sectionnumber">1</span>&#x2003;Foundations of NBG</a>
+</p>
+
+
+<p>
+<a href="Foundations-NBG.html#autosec-6" class="tocsubsection" >
+<span class="sectionnumber">1.1</span>&#x2003;The Idea of a Class</a>
+</p>
+
+
+<p>
+<a href="Sets-Proper-Classes.html#autosec-13" class="tocsubsection" >
+<span class="sectionnumber">1.2</span>&#x2003;Sets and Proper Classes</a>
+</p>
+
+
+<p>
+<a href="Subclasses.html#autosec-20" class="tocsubsection" >
+<span class="sectionnumber">1.3</span>&#x2003;Subclasses</a>
+</p>
+
+
+<p>
+<a href="Axiom-Extensionality.html#autosec-41" class="tocsubsection" >
+<span class="sectionnumber">1.4</span>&#x2003;Axiom of Extensionality</a>
+</p>
+
+
+<p>
+<a href="Axiom-Class-Formation.html#autosec-59" class="tocsubsection" >
+<span class="sectionnumber">1.5</span>&#x2003;Axiom of Class Formation</a>
+</p>
+
+
+<p>
+<a href="Class-Builder-Notation.html#autosec-65" class="tocsubsection" >
+<span class="sectionnumber">1.6</span>&#x2003;Class-Builder Notation</a>
+</p>
+
+
+<p>
+<a href="The-First-Classes.html#autosec-88" class="tocsubsection" >
+<span class="sectionnumber">1.7</span>&#x2003;The First Classes</a>
+</p>
+
+
+<p>
+<a href="Axiom-Containment.html#autosec-118" class="tocsubsection" >
+<span class="sectionnumber">1.8</span>&#x2003;Axiom of Containment</a>
+</p>
+
+
+<p>
+<a href="Arithmetic.html#autosec-139" class="tocsection" >
+<span class="sectionnumber">2</span>&#x2003;Arithmetic</a>
+</p>
+
+
+<p>
+<a href="Arithmetic.html#autosec-140" class="tocsubsection" >
+<span class="sectionnumber">2.1</span>&#x2003;Construction of the Natural Numbers</a>
+</p>
+
+
+<p>
+<a href="Technical-Appendix.html#autosec-163" class="tocsection" >
+Technical Appendix</a>
+</p>
+
+
+<p>
+<a href="The-Language-NBG.html#autosec-165" class="tocsubsection" >
+<span class="sectionnumber">A</span>&#x2003;The Language of NBG</a>
+</p>
+
+
+<p>
+<a href="Gentzen-ND.html#autosec-167" class="tocsubsection" >
+<span class="sectionnumber">B</span>&#x2003;Gentzen ND</a>
+</p>
+
+
+<p>
+<a href="Definitions-as-Extended-Syntax.html#autosec-188" class="tocsubsection" >
+<span class="sectionnumber">C</span>&#x2003;Definitions as Extended Syntax</a>
+</p>
+
+
+<p>
+<a href="Class-Formation-Syntax.html#autosec-190" class="tocsubsection" >
+<span class="sectionnumber">D</span>&#x2003;Class Formation Syntax</a>
+</p>
+
+
+<p>
+<a href="Class-Term-Extension.html#autosec-204" class="tocsubsection" >
+<span class="sectionnumber">E</span>&#x2003;Class Term Extension</a>
+</p>
+
+
+<p>
+<a href="Class-Term-Syntax-Contextual-Elimination.html#autosec-206" class="tocsubsubsection" >
+<span class="sectionnumber">E.1</span>&#x2003;Class-Term Syntax and Contextual Elimination</a>
+</p>
+
+
+<p>
+<a href="The-Class-Term-Extension-Metatheorem.html#autosec-217" class="tocsubsubsection" >
+<span class="sectionnumber">E.2</span>&#x2003;The Class-Term Extension Metatheorem</a>
+</p>
+
+
+<p>
+<a href="Fundamental-Class-Builder-Laws.html#autosec-225" class="tocsubsubsection" >
+<span class="sectionnumber">E.3</span>&#x2003;Fundamental Class-Builder Laws</a>
+</p>
+
+
+<p>
+<a href="Extended-Term-Substitution-Admissibility.html#autosec-235" class="tocsubsubsection" >
+<span class="sectionnumber">E.4</span>&#x2003;Extended-Term Substitution and Admissibility</a>
+</p>
+
+
+<p>
+<a href="Bounded-Class-Builder-Laws-Conservativity.html#autosec-251" class="tocsubsubsection" >
+<span class="sectionnumber">E.5</span>&#x2003;Bounded Class-Builder Laws and Conservativity</a>
+</p>
+
+
+</div>
+
+</nav>
+
+</div>
+
+
+<main class="bodycontainer">
+
+
+<section class="textbody">
+
+<h1> Math Through a Logical Microscope</h1>
+
+<!--MathJax customizations:-->
+<div data-nosnippet
+    style="display:none"
+>
+
+\(\newcommand{\footnotename}{footnote}\)
+
+\(\def \LWRfootnote {1}\)
+
+\(\newcommand {\footnote }[2][\LWRfootnote ]{{}^{\mathrm {#1}}}\)
+
+\(\newcommand {\footnotemark }[1][\LWRfootnote ]{{}^{\mathrm {#1}}}\)
+
+\(\let \LWRorighspace \hspace \)
+
+\(\renewcommand {\hspace }{\ifstar \LWRorighspace \LWRorighspace }\)
+
+\(\newcommand {\TextOrMath }[2]{#2}\)
+
+\(\newcommand {\mathnormal }[1]{{#1}}\)
+
+\(\newcommand \ensuremath [1]{#1}\)
+
+\(\newcommand {\LWRframebox }[2][]{\fbox {#2}} \newcommand {\framebox }[1][]{\LWRframebox } \)
+
+\(\newcommand {\setlength }[2]{}\)
+
+\(\newcommand {\addtolength }[2]{}\)
+
+\(\newcommand {\setcounter }[2]{}\)
+
+\(\newcommand {\addtocounter }[2]{}\)
+
+\(\newcommand {\arabic }[1]{}\)
+
+\(\newcommand {\number }[1]{}\)
+
+\(\newcommand {\noalign }[1]{\text {#1}\notag \\}\)
+
+\(\newcommand {\cline }[1]{}\)
+
+\(\newcommand {\directlua }[1]{\text {(directlua)}}\)
+
+\(\newcommand {\luatexdirectlua }[1]{\text {(directlua)}}\)
+
+\(\newcommand {\protect }{}\)
+
+\(\def \LWRabsorbnumber #1 {}\)
+
+\(\def \LWRabsorbquotenumber &quot;#1 {}\)
+
+\(\newcommand {\LWRabsorboption }[1][]{}\)
+
+\(\newcommand {\LWRabsorbtwooptions }[1][]{\LWRabsorboption }\)
+
+\(\def \mathchar {\ifnextchar &quot;\LWRabsorbquotenumber \LWRabsorbnumber }\)
+
+\(\def \mathcode #1={\mathchar }\)
+
+\(\let \delcode \mathcode \)
+
+\(\let \delimiter \mathchar \)
+
+\(\def \oe {\unicode {x0153}}\)
+
+\(\def \OE {\unicode {x0152}}\)
+
+\(\def \ae {\unicode {x00E6}}\)
+
+\(\def \AE {\unicode {x00C6}}\)
+
+\(\def \aa {\unicode {x00E5}}\)
+
+\(\def \AA {\unicode {x00C5}}\)
+
+\(\def \o {\unicode {x00F8}}\)
+
+\(\def \O {\unicode {x00D8}}\)
+
+\(\def \l {\unicode {x0142}}\)
+
+\(\def \L {\unicode {x0141}}\)
+
+\(\def \ss {\unicode {x00DF}}\)
+
+\(\def \SS {\unicode {x1E9E}}\)
+
+\(\def \dag {\unicode {x2020}}\)
+
+\(\def \ddag {\unicode {x2021}}\)
+
+\(\def \P {\unicode {x00B6}}\)
+
+\(\def \copyright {\unicode {x00A9}}\)
+
+\(\def \pounds {\unicode {x00A3}}\)
+
+\(\let \LWRref \ref \)
+
+\(\renewcommand {\ref }{\ifstar \LWRref \LWRref }\)
+
+\( \newcommand {\multicolumn }[3]{#3}\)
+
+\(\require {textcomp}\)
+
+\(\newcommand {\intertext }[1]{\text {#1}\notag \\}\)
+
+\(\let \Hat \hat \)
+
+\(\let \Check \check \)
+
+\(\let \Tilde \tilde \)
+
+\(\let \Acute \acute \)
+
+\(\let \Grave \grave \)
+
+\(\let \Dot \dot \)
+
+\(\let \Ddot \ddot \)
+
+\(\let \Breve \breve \)
+
+\(\let \Bar \bar \)
+
+\(\let \Vec \vec \)
+
+\(\require {mathtools}\)
+
+\(\newcommand {\vcentcolon }{\mathrel {\unicode {x2236}}}\)
+
+\(\newcommand {\approxcolon }{\approx \vcentcolon }\)
+
+\(\newcommand {\Approxcolon }{\approx \dblcolon }\)
+
+\(\newcommand {\simcolon }{\sim \vcentcolon }\)
+
+\(\newcommand {\Simcolon }{\sim \dblcolon }\)
+
+\(\newcommand {\dashcolon }{\mathrel {-}\vcentcolon }\)
+
+\(\newcommand {\Dashcolon }{\mathrel {-}\dblcolon }\)
+
+\(\newcommand {\colondash }{\vcentcolon \mathrel {-}}\)
+
+\(\newcommand {\Colondash }{\dblcolon \mathrel {-}}\)
+
+\(\newenvironment {crampedsubarray}[1]{}{}\)
+
+\(\newcommand {\smashoperator }[2][]{#2\limits }\)
+
+\(\newcommand {\SwapAboveDisplaySkip }{}\)
+
+\(\newcommand {\LaTeXunderbrace }[1]{\underbrace {#1}}\)
+
+\(\newcommand {\LaTeXoverbrace }[1]{\overbrace {#1}}\)
+
+\(\Newextarrow \xLongleftarrow {10,10}{0x21D0}\)
+
+\(\Newextarrow \xLongrightarrow {10,10}{0x21D2}\)
+
+\(\let \xlongleftarrow \xleftarrow \)
+
+\(\let \xlongrightarrow \xrightarrow \)
+
+\(\newcommand {\LWRmultlined }[1][]{\begin {multline*}}\)
+
+\(\newenvironment {multlined}[1][]{\LWRmultlined }{\end {multline*}}\)
+
+\(\let \LWRorigshoveleft \shoveleft \)
+
+\(\renewcommand {\shoveleft }[1][]{\LWRorigshoveleft }\)
+
+\(\let \LWRorigshoveright \shoveright \)
+
+\(\renewcommand {\shoveright }[1][]{\LWRorigshoveright }\)
+
+\(\newcommand {\shortintertext }[1]{\text {#1}\notag \\}\)
+
+\(\newcommand {\bm }[1]{\boldsymbol {#1}}\)
+
+\(\newcommand {\nicefrac }[3][]{\mathinner {{}^{#2}\!/\!_{#3}}}\)
+
+\(\require {bussproofs}\)
+
+\(\newcommand {\exploreranchor }[1]{}\)
+
+\(\newcommand {\Set }{\operatorname {Set}}\)
+
+\(\newcommand {\PC }{\operatorname {PC}}\)
+
+\(\newcommand {\Dep }{\operatorname {Dep}}\)
+
+\(\newcommand {\Real }{\operatorname {Real}}\)
+
+\(\newcommand {\Cond }{\operatorname {Cond}}\)
+
+\(\newcommand {\Trans }{\operatorname {Trans}}\)
+
+\(\newcommand {\defequiv }{\mathrel {\equiv _{\mathrm {df}}}}\)
+
+\(\newcommand {\Ind }{\operatorname {Ind}}\)
+
+\(\newcommand {\Unique }{\mathop {\exists ^{\leq 1}}}\)
+
+\(\renewcommand {\RightLabel }[1]{\RL {\scriptsize #1}}\)
+
+</div>
+
+<!--
+...... subsection Gentzen ND ......
+-->
+<h5 id="autosec-167"><span class="sectionnumber">B&#x2003;</span>Gentzen ND</h5>
+<a id="main-autopage-167"></a>
+<a id="main-autofile-12"></a>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>§1</b>&#x2003;<b>Derivations.</b> </span>A derivation is a finite rooted tree of formula occurrences constructed in accordance with the inference rules stated below. Its lowermost formula occurrence is its conclusion. Each
+uppermost formula occurrence is either an assumption or the conclusion of a rule with no premises.
+</p>
+
+<p>
+Since derivations are trees of formula occurrences, distinct nodes may contain the same formula while occupying different positions in the derivation and depending on different assumptions.
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>§2</b>&#x2003;<b>Assumptions and Dependency.</b> </span>An assumption occurrence may be marked with an assumption label. The assumption labels are natural numbers. We use \(n,m,\ldots \) as metavariables
+ranging over assumption labels. Thus, if \(n\) is an assumption label, then \(n+1\) is also an assumption label. An assumption occurrence marked with the label \(n\) is written as follows:
+</p>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {} \RightLabel {\(n\)} \UnaryInfC {\(\varphi \)}
+\end{prooftree}
+
+</p>
+
+<p>
+Assumption labels are metalinguistic bookkeeping marks. They are not symbols of the language of NBG and are not parts of the formulas to which they are attached.
+</p>
+
+<p>
+Within a derivation, each assumption label identifies a single discharge class. All assumption occurrences carrying the same label are occurrences of the same formula, and a label is associated with at most one application of a discharge rule. If a label is associated with
+such an application, every occurrence carrying that label lies within the premise subderivation designated by the rule. The same labels may be reused in separate derivations.
+</p>
+
+<p>
+When an application of a discharge rule carries the label \(n\), it discharges every still-undischarged assumption occurrence marked with \(n\) in the premise subderivation designated by that rule. A single application may therefore discharge several occurrences of the
+same assumption.
+</p>
+
+<p>
+For \(\to \)-I, \(\neg \)-I, and CR, the designated premise subderivation is the sole premise subderivation of the rule. In an application of \(\lor \)-E, each label applies only to its corresponding minor premise subderivation. In an application of \(\exists \)-E, the
+label applies only to the minor premise subderivation beginning with the assumed instance of the existential formula.
+</p>
+
+<p>
+The dependency of formula occurrences on assumptions is defined recursively. For each formula occurrence \(\theta \) in a derivation, let \(\Dep (\theta )\) be its dependency set.
+</p>
+
+<ul class="enumerate" style="list-style-type:none">
+
+<li>
+<p>
+<span class="listmarker">1.</span> If \(\theta \) is an assumption occurrence, then
+</p>
+<p>
+\[ \Dep (\theta )=\{\theta \}. \]
+</p>
+</li>
+<li>
+
+<p>
+<span class="listmarker">2.</span> If \(\theta \) is the conclusion of a rule with no premises, then
+</p>
+<p>
+\[ \Dep (\theta )=\varnothing . \]
+</p>
+</li>
+<li>
+
+<p>
+<span class="listmarker">3.</span> Suppose that \(\theta \) is the conclusion of an application of a rule whose premise occurrences are
+</p>
+<p>
+\[ \theta _1,\ldots ,\theta _k. \]
+</p>
+<p>
+Let \(\Delta \) be the set of assumption occurrences discharged by that application. Then
+</p>
+<p>
+\[ \Dep (\theta ) = \bigl ( \Dep (\theta _1)\cup \cdots \cup \Dep (\theta _k) \bigr ) \setminus \Delta . \]
+</p>
+<p>
+
+</p>
+</li>
+</ul>
+
+<p>
+A formula occurrence \(\theta \) depends on precisely the assumption occurrences belonging to \(\Dep (\theta )\). The undischarged assumptions of a derivation are the assumption occurrences belonging to the dependency set of its conclusion.
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>§3</b>&#x2003;<b>Turnstile.</b> </span>Let \(\Gamma \) be a collection of formulas and let \(\varphi \) be a formula. We write
+</p>
+
+<p>
+\[ \Gamma \vdash \varphi \]
+</p>
+
+<p>
+iff there exists a derivation of \(\varphi \) such that the formula occurring at every undischarged assumption occurrence is a member of \(\Gamma \). This is read as “\(\varphi \) is derivable from \(\Gamma \).” Thus, the symbol \(\vdash \) is a symbol of the
+metalanguage, not of the language of NBG.
+</p>
+
+<p>
+The definition does not require every member of \(\Gamma \) to occur as an undischarged assumption. Consequently, if
+</p>
+
+<p>
+\[ \Gamma \vdash \varphi \qquad \text {and}\qquad \Gamma \subseteq \Delta , \]
+</p>
+
+<p>
+then
+</p>
+
+<p>
+\[ \Delta \vdash \varphi .       \]
+</p>
+
+<p>
+Weakening is therefore built into the definition of derivability.
+</p>
+
+<p>
+The collection \(\Gamma \) also does not record the multiplicity of assumption occurrences. Several undischarged occurrences of the same formula are represented by a single member of \(\Gamma \), although they remain distinct occurrences within the derivation itself.
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>§4</b>&#x2003;<b>Proofs.</b> </span>A derivation with no undischarged assumptions is called a proof. Its conclusion is called a theorem of the deductive system in which the derivation is carried out.
+</p>
+
+<p>
+When the derivation has no undischarged assumptions, we write
+</p>
+
+<p>
+\[ \vdash \varphi \]
+</p>
+
+<p>
+instead of
+</p>
+
+<p>
+\[ \varnothing \vdash \varphi .        \]
+</p>
+
+<p>
+Thus, \(\vdash \varphi \) means that there exists a proof of \(\varphi \), or equivalently that \(\varphi \) is a theorem of the deductive system.
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>§5</b>&#x2003;<b>Conjunction.</b> </span><a id="sec:rules"></a>
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>\(\bm {\land }\)-I.</b></span> &#x2003;Conjunction is governed by the following introduction rule:
+</p>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {\(\varphi \)} \AxiomC {\(\psi \)} \RightLabel {\(\land \)-I} \BinaryInfC {\(\varphi \land \psi \)}
+\end{prooftree}
+
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>\(\bm {\land }\)-E.</b></span> &#x2003;Conjunction is governed by the following two elimination rules:
+</p>
+<div class="center">
+<div class="minipage" style="vertical-align:bottom ; justify-content:flex-start ; width:264pt ; ">
+
+<a id="main-autopage-169"></a>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {\(\varphi \land \psi \)} \RightLabel {\(\land \)-E} \UnaryInfC {\(\varphi \)}
+\end{prooftree}
+
+</p>
+
+</div>
+
+&#x2003;
+
+&#x2003;
+<div class="minipage" style="vertical-align:bottom ; justify-content:flex-start ; width:208pt ; ">
+
+<a id="main-autopage-170"></a>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {\(\varphi \land \psi \)} \RightLabel {\(\land \)-E} \UnaryInfC {\(\psi \)}
+\end{prooftree}
+
+</p>
+
+</div>
+
+</div>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>§6</b>&#x2003;<b>Disjunction.</b> </span>
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>\(\bm {\lor }\)-I.</b></span> &#x2003;Disjunction is governed by the following two introduction rules:
+</p>
+<div class="center">
+<div class="minipage" style="vertical-align:bottom ; justify-content:flex-start ; width:264pt ; ">
+
+<a id="main-autopage-172"></a>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {\(\varphi \)} \RightLabel {\(\lor \)-I} \UnaryInfC {\(\varphi \lor \psi \)}
+\end{prooftree}
+
+</p>
+
+</div>
+
+&#x2003;
+
+&#x2003;
+<div class="minipage" style="vertical-align:bottom ; justify-content:flex-start ; width:208pt ; ">
+
+<a id="main-autopage-173"></a>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {\(\psi \)} \RightLabel {\(\lor \)-I} \UnaryInfC {\(\varphi \lor \psi \)}
+\end{prooftree}
+
+</p>
+
+</div>
+
+</div>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>\(\bm {\lor }\)-E.</b></span>
+</p>
+&#x2003;Disjunction is governed by the following elimination rule:
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {\(\varphi \lor \psi \)} \AxiomC {} \RightLabel {\(n\)} \UnaryInfC {\(\varphi \)} \noLine \UnaryInfC {\(\vdots \)} \noLine \UnaryInfC {\(\chi \)} \AxiomC {} \RightLabel {\(m\)} \UnaryInfC {\(\psi \)} \noLine \UnaryInfC {\(\vdots
+\)} \noLine \UnaryInfC {\(\chi \)} \RightLabel {\(\lor \)-E, \(n,m\)} \TrinaryInfC {\(\chi \)}
+\end{prooftree}
+
+</p>
+
+<p>
+The labels \(n\) and \(m\) are distinct. The application discharges the assumption occurrences marked with \(n\) only in the left minor premise subderivation and the assumption occurrences marked with \(m\) only in the right minor premise subderivation.
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>§7</b>&#x2003;<b>Implication.</b> </span>
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>\(\bm {\to }\)-I.</b></span> &#x2003;Implication is governed by the following introduction rule:
+</p>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {} \RightLabel {\(n\)} \UnaryInfC {\(\varphi \)} \noLine \UnaryInfC {\(\vdots \)} \noLine \UnaryInfC {\(\psi \)} \RightLabel {\(\to \)-I, \(n\)} \UnaryInfC {\(\varphi \to \psi \)}
+\end{prooftree}
+
+</p>
+
+<p>
+The application discharges every assumption occurrence marked with \(n\) in its premise subderivation.
+</p>
+
+<p>
+An application of \(\to \)-I may be vacuous: the rule may be applied even if its premise subderivation contains no assumption occurrence marked with the indicated label \(n\):
+</p>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {} \noLine \UnaryInfC {\(\vdots \)} \noLine \UnaryInfC {\(\psi \)} \RightLabel {\(\to \)-I, \(n\)} \UnaryInfC {\(\varphi \to \psi \)}
+\end{prooftree}
+
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>\(\bm {\to }\)-E.</b></span> &#x2003;Implication is governed by the following elimination rule:
+</p>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {\(\varphi \to \psi \)} \AxiomC {\(\varphi \)} \RightLabel {\(\to \)-E} \BinaryInfC {\(\psi \)}
+\end{prooftree}
+
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>§8</b>&#x2003;<b>Biconditional.</b> </span>
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>\(\bm {\leftrightarrow }\)-I.</b></span> &#x2003;The biconditional is governed by the following introduction rule:
+</p>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {\(\varphi \to \psi \)} \AxiomC {\(\psi \to \varphi \)} \RightLabel {\(\leftrightarrow \)-I} \BinaryInfC {\(\varphi \leftrightarrow \psi \)}
+\end{prooftree}
+
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>\(\bm {\leftrightarrow }\)-E.</b></span> &#x2003;The biconditional is governed by the following two elimination rules:
+</p>
+<div class="center">
+<div class="minipage" style="vertical-align:bottom ; justify-content:flex-start ; width:264pt ; ">
+
+<a id="main-autopage-175"></a>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {\(\varphi \leftrightarrow \psi \)} \AxiomC {\(\varphi \)} \RightLabel {\(\leftrightarrow \)-E} \BinaryInfC {\(\psi \)}
+\end{prooftree}
+
+</p>
+
+</div>
+
+&#x2003;
+
+&#x2003;
+<div class="minipage" style="vertical-align:bottom ; justify-content:flex-start ; width:208pt ; ">
+
+<a id="main-autopage-176"></a>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {\(\varphi \leftrightarrow \psi \)} \AxiomC {\(\psi \)} \RightLabel {\(\leftrightarrow \)-E} \BinaryInfC {\(\varphi \)}
+\end{prooftree}
+
+</p>
+
+</div>
+
+</div>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>§9</b>&#x2003;<b>Negation.</b> </span>
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>\(\bm {\neg }\)-I.</b></span> &#x2003;Negation is governed by the following introduction rule:
+</p>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {} \RightLabel {\(n\)} \UnaryInfC {\(\varphi \)} \noLine \UnaryInfC {\(\vdots \)} \noLine \UnaryInfC {\(\bot \)} \RightLabel {\(\neg \)-I, \(n\)} \UnaryInfC {\(\neg \varphi \)}
+\end{prooftree}
+
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>\(\bm {\neg }\)-E.</b></span> &#x2003;Negation is governed by the following elimination rule:
+</p>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {\(\varphi \)} \AxiomC {\(\neg \varphi \)} \RightLabel {\(\neg \)-E} \BinaryInfC {\(\bot \)}
+\end{prooftree}
+
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>§10</b>&#x2003;<b>Falsity.</b> </span>
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>\(\bm {\bot }\)-E.</b></span> &#x2003;From falsity, any formula may be inferred:
+</p>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {\(\bot \)} \RightLabel {\(\bot \)-E} \UnaryInfC {\(\varphi \)}
+\end{prooftree}
+
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>§11</b>&#x2003;<b>Classical Reductio.</b> </span>
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>CR.</b></span> &#x2003;Classical reductio is governed by the following rule:
+</p>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {} \RightLabel {\(n\)} \UnaryInfC {\(\neg \varphi \)} \noLine \UnaryInfC {\(\vdots \)} \noLine \UnaryInfC {\(\bot \)} \RightLabel {CR, \(n\)} \UnaryInfC {\(\varphi \)}
+\end{prooftree}
+
+</p>
+
+<p>
+The propositional rules stated in paragraphs 5–10 are intuitionistically valid. The addition of CR is what makes the propositional fragment of the deductive system classical.
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>§12</b>&#x2003;<b>Universal Quantification.</b> </span>
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>\(\bm {\forall }\)-I.</b></span> &#x2003;Universal quantification is governed by the following introduction rule:
+</p>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {\(\varphi [\eta /\xi ]\)} \RightLabel {\(\forall \)-I} \UnaryInfC {\(\forall \xi \,\varphi \)}
+\end{prooftree}
+
+</p>
+
+<p>
+The variable \(\eta \) is called the eigenvariable of the application. Intuitively, it is treated as arbitrary: no undischarged assumption on which the premise depends may contain \(\eta \) free.
+</p>
+
+<p>
+This is made precise by the following side conditions:
+</p>
+
+<ul class="enumerate" style="list-style-type:none">
+
+<li>
+<p>
+<span class="listmarker">1.</span> \(\eta \) is free for \(\xi \) in \(\varphi \);
+</p>
+</li>
+<li>
+
+<p>
+<span class="listmarker">2.</span> \(\eta \) does not occur free in \(\varphi \); and
+</p>
+</li>
+<li>
+
+<p>
+<span class="listmarker">3.</span> \(\eta \) does not occur free in any undischarged assumption on which the premise occurrence \(\varphi [\eta /\xi ]\) depends.
+</p>
+</li>
+</ul>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>\(\bm {\forall }\)-E.</b></span> &#x2003;Universal quantification is governed by the following elimination rule:
+</p>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {\(\forall \xi \,\varphi \)} \RightLabel {\(\forall \)-E} \UnaryInfC {\(\varphi [\eta /\xi ]\)}
+\end{prooftree}
+
+</p>
+
+<p>
+The rule is permitted only if \(\eta \) is free for \(\xi \) in \(\varphi \).
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>§13</b>&#x2003;<b>Existential Quantification.</b> </span>
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>\(\bm {\exists }\)-I.</b></span> &#x2003;Existential quantification is governed by the following introduction rule:
+</p>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {\(\varphi [\eta /\xi ]\)} \RightLabel {\(\exists \)-I} \UnaryInfC {\(\exists \xi \,\varphi \)}
+\end{prooftree}
+
+</p>
+
+<p>
+The rule is permitted only if \(\eta \) is free for \(\xi \) in \(\varphi \).
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>\(\bm {\exists }\)-E.</b></span> &#x2003;Existential quantification is governed by the following elimination rule:
+</p>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {\(\exists \xi \,\varphi \)} \AxiomC {} \RightLabel {\(n\)} \UnaryInfC {\(\varphi [\eta /\xi ]\)} \noLine \UnaryInfC {\(\vdots \)} \noLine \UnaryInfC {\(\psi \)} \RightLabel {\(\exists \)-E, \(n\)} \BinaryInfC {\(\psi \)}
+\end{prooftree}
+
+</p>
+
+<p>
+The right-hand premise subderivation ending with the displayed occurrence of \(\psi \) is called the minor premise subderivation. It contains the assumption occurrences \(\varphi [\eta /\xi ]\) marked with \(n\), which are discharged by the application. The
+application of \(\exists \)-E discharges the assumption occurrences marked with \(n\) only within this subderivation.
+</p>
+
+<p>
+The variable \(\eta \) is called the eigenvariable of the application. Its role is to represent an arbitrary witness to the existential statement about which no other relevant assumption has been made.
+</p>
+
+<p>
+This is made precise by the following side conditions:
+</p>
+
+<ul class="enumerate" style="list-style-type:none">
+
+<li>
+<p>
+<span class="listmarker">1.</span> \(\eta \) is free for \(\xi \) in \(\varphi \);
+</p>
+</li>
+<li>
+
+<p>
+<span class="listmarker">2.</span> \(\eta \) does not occur free in \(\exists \xi \,\varphi \);
+</p>
+</li>
+<li>
+
+<p>
+<span class="listmarker">3.</span> \(\eta \) does not occur free in \(\psi \); and
+</p>
+</li>
+<li>
+
+<p>
+<span class="listmarker">4.</span> \(\eta \) does not occur free in any undischarged assumption on which the minor premise derivation of \(\psi \) depends, other than the assumption occurrences discharged by the application.
+</p>
+</li>
+</ul>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>§14</b>&#x2003;<b>Uniqueness and Unique Existence.</b> </span>
+</p>
+<div class="amsthmbodydefstyle">
+
+<ul class="list" style="list-style-type:none">
+
+
+   <li>
+   <p>
+   <span class="listmarker"><a id="main-autopage-177"></a>
+   Definition                                               <span class="textup">B.1</span>.                                                                                                     (Uniqueness)<br />
+   </span> <a id="autoid-96" ></a ><a id="def:uniqueness"></a> We write \(\Unique x\,\varphi (x)\) to say that <em>at most one</em> object satisfies \(\varphi \). This is an abbreviation for
+   </p>
+
+   <p>
+   \[ \Unique x\,\varphi (x) \quad \defequiv \quad \forall y\forall z\bigl ( \varphi (y)\to (\varphi (z)\to y=z) \bigr ).          \]
+   </p>
+
+   <p>
+
+
+   </p>
+
+
+   </li>
+
+   </ul>
+
+   </div>
+<div class="amsthmbodydefstyle">
+
+<ul class="list" style="list-style-type:none">
+
+
+    <li>
+    <p>
+    <span class="listmarker"><a id="main-autopage-178"></a>
+    Definition                                         <span class="textup">B.2</span>.                                                                                                                   (Unique                                 Existence)<br />
+    </span> <a id="autoid-97" ></a ><a id="def:unique-existence"></a> We write \(\exists !x\,\varphi (x)\) to say that <em>exactly one</em> object satisfies \(\varphi \). This abbreviates existence together with at-most-one uniqueness:
+    </p>
+
+    <p>
+    \[ \exists !x\,\varphi (x) \quad \defequiv \quad \exists x\,\varphi (x) \ \land \ \Unique x\,\varphi (x).                  \]
+    </p>
+
+    <p>
+
+
+    </p>
+
+
+    </li>
+
+    </ul>
+
+    </div>
+
+<p>
+Here \(y\) and \(z\) are distinct fresh variables, and \(\varphi (y)\) and \(\varphi (z)\) denote the corresponding substitutions for \(x\). The notation \(\Unique \) thus expresses <em>uniqueness</em> alone, whereas \(\exists !\) expresses <em>unique
+existence</em>.
+</p>
+
+<p>
+Neither abbreviation introduces a primitive logical rule. We first establish an introduction rule for at-most-one uniqueness, and then introduction and elimination rules for unique existence.
+</p>
+<div class="amsthmbodymetastyle">
+
+<ul class="list" style="list-style-type:none">
+
+
+      <li>
+      <p>
+      <span class="listmarker"><a id="main-autopage-179"></a>
+      Derived                                Rule                               <span class="textup">B.3</span>.                                                                                             (Uniqueness                            Introduction)<br />
+      </span> <a id="autoid-98" ></a ><a id="rule:uniqueness-intro"></a> Suppose \(a\) and \(b\) are distinct variables. If a derivation of \(a=b\) depends on assumptions \(\varphi (a)\) and \(\varphi (b)\), marked with \(n\) and \(m\) respectively,
+      then both assumption classes may be discharged to conclude at-most-one uniqueness:
+      </p>
+
+      <span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+      <!--
+
+      -->
+
+      <p>
+
+
+      \begin{prooftree}
+      \AxiomC {} \RightLabel {\(n\)} \UnaryInfC {\(\varphi (a)\)} \AxiomC {} \RightLabel {\(m\)} \UnaryInfC {\(\varphi (b)\)} \noLine \BinaryInfC {\(\vdots \)} \noLine \UnaryInfC {\(a=b\)} \RightLabel {\(\Unique \)-I, \(n,m\)} \UnaryInfC {\(\Unique
+      x\,\varphi (x)\)}
+      \end{prooftree}
+
+
+      </p>
+
+      <p>
+      The application discharges every still-undischarged occurrence marked with \(n\) or \(m\) in its premise subderivation. The variables \(a\) and \(b\) must be distinct, free for \(x\) in \(\varphi (x)\), and absent free from \(\varphi (x)\) and from all
+      other undischarged assumptions on which the premise depends. The labels \(n\) and \(m\) are distinct and do not label assumptions discharged earlier.
+      </p>
+
+
+      </li>
+
+      </ul>
+
+      </div>
+
+<p>
+To justify the rule, let \(\mathcal D\) be the given derivation of \(a=b\) from the two marked assumption classes. First apply \(\to \)-I to discharge the occurrences marked \(m\), and then apply \(\to \)-I to discharge those marked \(n\). The result has the form
+\(\varphi (a)\to (\varphi (b)\to a=b)\). Next introduce the two universal quantifiers and invoke the definition of uniqueness.
+</p>
+
+
+<div
+       class="formalderivation"
+       style="--gentzen-offset:    0rem; --explorer-id:     ;"
+>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {} \RightLabel {\(n\)} \UnaryInfC {\(\varphi (a)\)} \AxiomC {} \RightLabel {\(m\)} \UnaryInfC {\(\varphi (b)\)} \noLine \BinaryInfC {\(\vdots \)} \noLine \UnaryInfC {\(a=b\)} \RightLabel {\(\to \)-I, \(m\)} \UnaryInfC {\(\varphi
+(b)\to a=b\)} \RightLabel {\(\to \)-I, \(n\)} \UnaryInfC {\(\varphi (a)\to (\varphi (b)\to a=b)\)} \RightLabel {\(\forall \)-I} \UnaryInfC {\(\forall z\,(\varphi (a)\to (\varphi (z)\to a=z))\)} \RightLabel {\(\forall \)-I} \UnaryInfC
+{\(\forall y\forall z\,(\varphi (y)\to (\varphi (z)\to y=z))\)} \RightLabel {D\href{#def:uniqueness}{B.1}} \dashedLine \UnaryInfC {\(\Unique x\,\varphi (x)\)}
+\end{prooftree}
+
+</p>
+
+</div>
+
+<p>
+The two \(\to \)-I applications discharge exactly the two specified assumption classes. The \(\forall \)-I applications are legitimate because \(a\) and \(b\) occur free in no remaining undischarged assumption and are absent free from \(\varphi (x)\). Consequently,
+the last formula is \(\Unique x\,\varphi (x)\) by definition, so \(\Unique \)-I is admissible.
+</p>
+<div class="amsthmbodymetastyle">
+
+<ul class="list" style="list-style-type:none">
+
+
+      <li>
+      <p>
+      <span class="listmarker"><a id="main-autopage-180"></a>
+      Derived                         Rule                      <span class="textup">B.4</span>.                                                                 (Unique                    Existence                   Introduction)<br />
+      </span> <a id="autoid-99" ></a ><a id="rule:unique-existence-intro"></a>
+      </p>
+
+      <span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+      <!--
+
+      -->
+
+      <p>
+
+
+      \begin{prooftree}
+      \AxiomC {\(\exists x\,\varphi (x)\)} \AxiomC {\(\Unique x\,\varphi (x)\)} \RightLabel {\(\exists !\)-I} \BinaryInfC {\(\exists !x\,\varphi (x)\)}
+      \end{prooftree}
+
+
+      </p>
+
+      <p>
+
+
+      </p>
+
+
+      </li>
+
+      </ul>
+
+      </div>
+
+
+<div
+       class="formalderivation"
+       style="--gentzen-offset:   0rem; --explorer-id:   ;"
+>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {\(\exists x\,\varphi (x)\)} \AxiomC {\(\Unique x\,\varphi (x)\)} \RightLabel {\(\land \)-I} \BinaryInfC {\((\exists x\,\varphi (x))\land \Unique x\,\varphi (x)\)} \RightLabel {D\href{#def:unique-existence}{B.2}} \dashedLine \UnaryInfC
+{\(\exists !x\,\varphi (x)\)}
+\end{prooftree}
+
+</p>
+
+</div>
+<div class="amsthmbodymetastyle">
+
+<ul class="list" style="list-style-type:none">
+
+
+      <li>
+      <p>
+      <span class="listmarker"><a id="main-autopage-181"></a>
+      Derived                         Rule                          <span class="textup">B.5</span>.                                                                   (Unique               Existence                   Elimination)<br />
+      </span> <a id="autoid-100" ></a ><a id="rule:unique-existence-elim"></a> From unique existence we may infer existence or at-most-one uniqueness independently.
+      </p>
+
+      <span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+      <!--
+
+      -->
+
+      <p>
+
+
+      \begin{prooftree}
+      \AxiomC {\(\exists !x\,\varphi (x)\)} \RightLabel {\(\exists !\)-E} \UnaryInfC {\(\exists x\,\varphi (x)\)}
+      \end{prooftree}
+
+
+      </p>
+
+      <span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+      <!--
+
+      -->
+
+      <p>
+
+
+      \begin{prooftree}
+      \AxiomC {\(\exists !x\,\varphi (x)\)} \RightLabel {\(\exists !\)-E} \UnaryInfC {\(\Unique x\,\varphi (x)\)}
+      \end{prooftree}
+
+
+      </p>
+
+      <p>
+
+
+      </p>
+
+
+      </li>
+
+      </ul>
+
+      </div>
+
+<p>
+Both forms follow by definition and Conjunction Elimination.
+</p>
+
+
+<div
+       class="formalderivation"
+       style="--gentzen-offset:   0rem; --explorer-id:   ;"
+>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {\(\exists !x\,\varphi (x)\)} \RightLabel {D\href{#def:unique-existence}{B.2}} \dashedLine \UnaryInfC {\((\exists x\,\varphi (x))\land \Unique x\,\varphi (x)\)} \RightLabel {\(\land \)-E} \UnaryInfC {\(\exists x\,\varphi (x)\)}
+\end{prooftree}
+
+</p>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {\(\exists !x\,\varphi (x)\)} \RightLabel {D\href{#def:unique-existence}{B.2}} \dashedLine \UnaryInfC {\((\exists x\,\varphi (x))\land \Unique x\,\varphi (x)\)} \RightLabel {\(\land \)-E} \UnaryInfC {\(\Unique x\,\varphi (x)\)}
+\end{prooftree}
+
+</p>
+
+</div>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>§15</b>&#x2003;<b>Identity.</b> </span>
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>\(\bm {=}\)-I.</b></span> &#x2003;Identity is governed by the following introduction rule:
+</p>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {} \RightLabel {\(=\)-I} \UnaryInfC {\(\xi =\xi \)}
+\end{prooftree}
+
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>\(\bm {=}\)-E.</b></span> &#x2003;Identity is governed by the following two elimination rules:
+</p>
+<div class="center">
+<div class="minipage" style="vertical-align:bottom ; justify-content:flex-start ; width:242pt ; ">
+
+<a id="main-autopage-183"></a>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {\(\xi =\eta \)} \AxiomC {\(\varphi [\xi /\zeta ]\)} \RightLabel {\(=\)-E} \BinaryInfC {\(\varphi [\eta /\zeta ]\)}
+\end{prooftree}
+
+</p>
+
+</div>
+
+&#x2003;
+
+&#x2003;
+<div class="minipage" style="vertical-align:bottom ; justify-content:flex-start ; width:225pt ; ">
+
+<a id="main-autopage-184"></a>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {\(\xi =\eta \)} \AxiomC {\(\varphi [\eta /\zeta ]\)} \RightLabel {\(=\)-E} \BinaryInfC {\(\varphi [\xi /\zeta ]\)}
+\end{prooftree}
+
+</p>
+
+</div>
+
+</div>
+
+<p>
+Each rule is permitted only if both \(\xi \) and \(\eta \) are free for \(\zeta \) in \(\varphi \).
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>§16</b>&#x2003;<b>Compressed Derivation Displays.</b> </span>In later derivations, we shall occasionally suppress a finite sequence of routine applications of the same inference rule. If \(R\) is an inference rule, a displayed
+application labelled
+</p>
+
+<p>
+\[ R^{*} \]
+</p>
+
+<p>
+indicates that the displayed premise occurrences and conclusion are connected by a finite nonempty derivation segment whose inference applications are all applications of \(R\). Intermediate formula occurrences within that segment are omitted from the display.
+</p>
+
+<p>
+Thus, for example, a step of the form
+</p>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {\(\varphi \)} \RightLabel {\(\forall \)-I\(^{*}\)} \UnaryInfC {\(\forall \xi _1\cdots \forall \xi _k\,\varphi \)}
+\end{prooftree}
+
+</p>
+
+<p>
+abbreviates the corresponding succession of applications of \(\forall \)-I, with the quantifiers introduced one at a time in the order required to obtain the displayed conclusion.
+</p>
+
+<p>
+Similarly, a displayed application of \(\land \)-I\(^{*}\), \(\land \)-E\(^{*}\), or another rule may abbreviate the corresponding finite derivation segment.
+</p>
+
+<p>
+This convention concerns only the display of derivations and introduces no new inference rules. Every suppressed application must be a legitimate application of the ordinary rule and must separately satisfy all side conditions governing that rule.
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>§17</b>&#x2003;<b>Basic Derived Rules.</b> </span>
+</p>
+
+<p>
+We establish elementary derived rules that will be used in later derivations. Each is admissible in the deductive system already defined and introduces no additional inference principle.
+</p>
+
+<p>
+We begin with a propositional inference rule, then consider congruence and replacement of equivalent formulas, and finally record a basic rule governing identity.
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>Disjunctive Syllogism.</b></span> &#x2003;From a disjunction and the negation of one of its disjuncts, we may infer the other:
+</p>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {\(\varphi \lor \psi \)} \AxiomC {\(\neg \varphi \)} \RightLabel {DS} \BinaryInfC {\(\psi \)}
+\end{prooftree}
+
+</p>
+
+<p>
+To justify this rule, we derive
+</p>
+
+<p>
+\[ \vdash (\varphi \lor \psi )\to (\neg \varphi \to \psi ).          \]
+</p>
+
+
+<div
+       class="formalderivation"
+       style="--gentzen-offset:   0rem; --explorer-id:     ;"
+>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {} \RightLabel {1} \UnaryInfC {\(\varphi \lor \psi \)} \AxiomC {} \RightLabel {3} \UnaryInfC {\(\varphi \)} \AxiomC {} \RightLabel {2} \UnaryInfC {\(\neg \varphi \)} \RightLabel {\(\neg \)-E} \BinaryInfC {\(\bot \)} \RightLabel
+{\(\bot \)-E} \UnaryInfC {\(\psi \)} \AxiomC {} \RightLabel {4} \UnaryInfC {\(\psi \)} \RightLabel {\(\lor \)-E, \(3,4\)} \TrinaryInfC {\(\psi \)} \RightLabel {\(\to \)-I, 2} \UnaryInfC {\(\neg \varphi \to \psi \)} \RightLabel {\(\to
+\)-I, 1} \UnaryInfC { \((\varphi \lor \psi )\to (\neg \varphi \to \psi )\) }
+\end{prooftree}
+
+</p>
+
+</div>
+
+<p>
+Thus, an application of DS abbreviates an application of the displayed theorem followed by two applications of \(\to \)-E. The rule is also admissible with the disjuncts exchanged.
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>Biconditional Symmetry.</b></span> &#x2003;The two sides of a biconditional may be exchanged:
+</p>
+<div class="amsthmbodymetastyle">
+
+<ul class="list" style="list-style-type:none">
+
+
+      <li>
+      <p>
+      <span class="listmarker"><a id="main-autopage-185"></a>
+      Derived                                Rule                            <span class="textup">B.6</span>.                                                                         (Biconditional                      Symmetry)<br />
+      </span> <a id="autoid-101" ></a ><a id="rule:iff-sym"></a>
+      </p>
+
+      <span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+      <!--
+
+      -->
+
+      <p>
+
+
+      \begin{prooftree}
+      \AxiomC {\(\varphi \leftrightarrow \psi \)} \RightLabel {\(\leftrightarrow \)-Sym} \UnaryInfC {\(\psi \leftrightarrow \varphi \)}
+      \end{prooftree}
+
+
+      </p>
+
+      <p>
+
+
+      </p>
+
+
+      </li>
+
+      </ul>
+
+      </div>
+
+<p>
+To justify this rule, we derive the implication
+</p>
+
+<p>
+\[ \vdash (\varphi \leftrightarrow \psi ) \to (\psi \leftrightarrow \varphi ).         \]
+</p>
+
+
+<div
+       class="formalderivation"
+       style="--gentzen-offset:    0rem; --explorer-id:   ;"
+>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {} \RightLabel {1} \UnaryInfC {\(\varphi \leftrightarrow \psi \)} \AxiomC {} \RightLabel {2} \UnaryInfC {\(\psi \)} \RightLabel {\(\leftrightarrow \)-E} \BinaryInfC {\(\varphi \)} \RightLabel {\(\to \)-I, 2} \UnaryInfC {\(\psi \to
+\varphi \)} \AxiomC {} \RightLabel {1} \UnaryInfC {\(\varphi \leftrightarrow \psi \)} \AxiomC {} \RightLabel {3} \UnaryInfC {\(\varphi \)} \RightLabel {\(\leftrightarrow \)-E} \BinaryInfC {\(\psi \)} \RightLabel {\(\to \)-I, 3} \UnaryInfC
+{\(\varphi \to \psi \)} \RightLabel {\(\leftrightarrow \)-I} \BinaryInfC {\(\psi \leftrightarrow \varphi \)} \RightLabel {\(\to \)-I, 1} \UnaryInfC {\((\varphi \leftrightarrow \psi )\to (\psi \leftrightarrow \varphi )\)} \AxiomC
+{\(\varphi \leftrightarrow \psi \)} \RightLabel {\(\to \)-E} \BinaryInfC {\(\psi \leftrightarrow \varphi \)}
+\end{prooftree}
+
+</p>
+
+</div>
+
+<p>
+Thus, \(\leftrightarrow \)-Sym abbreviates an application of this theorem followed by \(\to \)-E.
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>Negation Congruence.</b></span> &#x2003;From a biconditional, we may infer the biconditional of the corresponding negations:
+</p>
+<div class="amsthmbodymetastyle">
+
+<ul class="list" style="list-style-type:none">
+
+
+      <li>
+      <p>
+      <span class="listmarker"><a id="main-autopage-186"></a>
+      Derived                                  Rule                              <span class="textup">B.7</span>.                                                                                                   (Negation                            Congruence)<br />
+      </span> <a id="autoid-102" ></a ><a id="rule:nc"></a>
+      </p>
+
+      <span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+      <!--
+
+      -->
+
+      <p>
+
+
+      \begin{prooftree}
+      \AxiomC {\(\varphi \leftrightarrow \psi \)} \RightLabel {$\neg $-Con} \UnaryInfC {\(\neg \varphi \leftrightarrow \neg \psi \)}
+      \end{prooftree}
+
+
+      </p>
+
+      <p>
+
+
+      </p>
+
+
+      </li>
+
+      </ul>
+
+      </div>
+
+<p>
+To justify this rule, we derive
+</p>
+
+<p>
+\[ \vdash (\varphi \leftrightarrow \psi ) \to (\neg \varphi \leftrightarrow \neg \psi ).              \]
+</p>
+
+
+<div
+       class="formalderivation"
+       style="--gentzen-offset:    0rem; --explorer-id:    ;"
+>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {} \RightLabel {1} \UnaryInfC {\(\varphi \leftrightarrow \psi \)} \AxiomC {} \RightLabel {2} \UnaryInfC {\(\psi \)} \RightLabel {\(\leftrightarrow \)-E} \BinaryInfC {\(\varphi \)} \AxiomC {} \RightLabel {3} \UnaryInfC {\(\neg
+\varphi \)} \RightLabel {\(\neg \)-E} \BinaryInfC {\(\bot \)} \RightLabel {\(\neg \)-I, 2} \UnaryInfC {\(\neg \psi \)} \RightLabel {\(\to \)-I, 3} \UnaryInfC {\(\neg \varphi \to \neg \psi \)} \AxiomC {} \RightLabel {1} \UnaryInfC
+{\(\varphi \leftrightarrow \psi \)} \AxiomC {} \RightLabel {4} \UnaryInfC {\(\varphi \)} \RightLabel {\(\leftrightarrow \)-E} \BinaryInfC {\(\psi \)} \AxiomC {} \RightLabel {5} \UnaryInfC {\(\neg \psi \)} \RightLabel {\(\neg \)-E}
+\BinaryInfC {\(\bot \)} \RightLabel {\(\neg \)-I, 4} \UnaryInfC {\(\neg \varphi \)} \RightLabel {\(\to \)-I, 5} \UnaryInfC {\(\neg \psi \to \neg \varphi \)} \RightLabel {\(\leftrightarrow \)-I} \BinaryInfC {\(\neg \varphi \leftrightarrow
+\neg \psi \)} \RightLabel {\(\to \)-I, 1} \UnaryInfC { \((\varphi \leftrightarrow \psi ) \to (\neg \varphi \leftrightarrow \neg \psi )\) } \AxiomC {\(\varphi \leftrightarrow \psi \)} \RightLabel {\(\to \)-E} \BinaryInfC {\(\neg \varphi
+\leftrightarrow \neg \psi \)}
+\end{prooftree}
+
+</p>
+
+</div>
+
+<p>
+Thus, an application of Negation Congruence abbreviates an application of the displayed theorem followed by \(\to \)-E.
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>Conjunction Congruence.</b></span> &#x2003;From a biconditional, we may infer the biconditional obtained by conjoining the same formula to both sides:
+</p>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {\(\varphi \leftrightarrow \psi \)} \RightLabel {\(\land \)-Con} \UnaryInfC {\((\chi \land \varphi )\leftrightarrow (\chi \land \psi )\)}
+\end{prooftree}
+
+</p>
+
+<p>
+If \(\chi \land \varphi \) holds, then \(\chi \) and \(\varphi \) hold. The premise yields \(\psi \), so \(\chi \land \psi \) holds. The converse follows by exchanging \(\varphi \) and \(\psi \).
+</p>
+
+<p>
+To justify the rule formally, we derive
+</p>
+
+<p>
+\[ \vdash (\varphi \leftrightarrow \psi ) \to \bigl ((\chi \land \varphi )\leftrightarrow (\chi \land \psi )\bigr ).                  \]
+</p>
+
+
+<div
+       class="formalderivation"
+       style="--gentzen-offset:    0rem; --explorer-id:    ;"
+>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {} \RightLabel {2} \UnaryInfC {\(\chi \land \varphi \)} \RightLabel {\(\land \)-E} \UnaryInfC {\(\chi \)} \AxiomC {} \RightLabel {1} \UnaryInfC {\(\varphi \leftrightarrow \psi \)} \AxiomC {} \RightLabel {2} \UnaryInfC {\(\chi
+\land \varphi \)} \RightLabel {\(\land \)-E} \UnaryInfC {\(\varphi \)} \RightLabel {\(\leftrightarrow \)-E} \BinaryInfC {\(\psi \)} \RightLabel {\(\land \)-I} \BinaryInfC {\(\chi \land \psi \)} \RightLabel {\(\to \)-I, 2} \UnaryInfC
+{\((\chi \land \varphi )\to (\chi \land \psi )\)} \AxiomC {} \RightLabel {3} \UnaryInfC {\(\chi \land \psi \)} \RightLabel {\(\land \)-E} \UnaryInfC {\(\chi \)} \AxiomC {} \RightLabel {1} \UnaryInfC {\(\varphi \leftrightarrow \psi \)}
+\AxiomC {} \RightLabel {3} \UnaryInfC {\(\chi \land \psi \)} \RightLabel {\(\land \)-E} \UnaryInfC {\(\psi \)} \RightLabel {\(\leftrightarrow \)-E} \BinaryInfC {\(\varphi \)} \RightLabel {\(\land \)-I} \BinaryInfC {\(\chi \land \varphi
+\)} \RightLabel {\(\to \)-I, 3} \UnaryInfC {\((\chi \land \psi )\to (\chi \land \varphi )\)} \RightLabel {\(\leftrightarrow \)-I} \BinaryInfC {\((\chi \land \varphi )\leftrightarrow (\chi \land \psi )\)} \RightLabel {\(\to \)-I, 1}
+\UnaryInfC { \((\varphi \leftrightarrow \psi ) \to ((\chi \land \varphi )\leftrightarrow (\chi \land \psi ))\) }
+\end{prooftree}
+
+</p>
+
+</div>
+
+<p>
+Thus, an application of \(\land \)-Con abbreviates an application of the displayed theorem followed by \(\to \)-E. The rule is also admissible with the new conjunct placed on the right.
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>Replacement of Provable Equivalents.</b></span> &#x2003;A formula occurrence may be replaced by a provably equivalent formula, even when it occurs within a larger formula:
+</p>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {\(\vdash \varphi \leftrightarrow \psi \)} \AxiomC {\(\Phi [\varphi ]\)} \RightLabel {Eqv-Rep} \BinaryInfC {\(\Phi [\psi ]\)}
+\end{prooftree}
+
+</p>
+
+<p>
+Here \(\Phi [-]\) denotes a formula context with one distinguished occurrence of a formula. The first premise asserts that the biconditional is a theorem, not merely an undischarged assumption. The context is formed using the logical connectives and quantifiers of the
+established extended syntax. Replacements must preserve the intended binding of variables; bound variables may be renamed alphabetically where needed to prevent accidental capture.
+</p>
+
+<p>
+To justify the rule, we establish by structural induction on \(\Phi [-]\) that
+</p>
+
+<p>
+\[ \vdash \varphi \leftrightarrow \psi \quad \Longrightarrow \quad \vdash \Phi [\varphi ]\leftrightarrow \Phi [\psi ].                     \]
+</p>
+
+<p>
+If the context consists only of the distinguished occurrence, this is immediate. Passing through a propositional connective preserves equivalence by propositional reasoning, including the congruence principles established above. Passing through a quantifier preserves
+equivalence by quantifier congruence. The theoremhood of \(\varphi \leftrightarrow \psi \) ensures that no undischarged assumption obstructs the required quantifier introductions. The induction therefore establishes the displayed contextual equivalence for every
+such context.
+</p>
+
+<p>
+An application of Eqv-Rep now abbreviates an application of this contextual equivalence followed by \(\leftrightarrow \)-E. Unlike the preceding congruence rules, Eqv-Rep requires the biconditional being substituted to be a theorem, because its context may include
+quantifiers.
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>Symmetry of Identity.</b></span> &#x2003;Identity may be reversed:
+</p>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {\(\xi =\eta \)} \RightLabel {\(=\)-Sym} \UnaryInfC {\(\eta =\xi \)}
+\end{prooftree}
+
+</p>
+
+<p>
+To justify this rule, we derive
+</p>
+
+<p>
+\[ \vdash \xi =\eta \to \eta =\xi .       \]
+</p>
+
+
+<div
+       class="formalderivation"
+       style="--gentzen-offset:    0rem; --explorer-id:    ;"
+>
+
+<span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
+
+<!--
+
+-->
+
+<p>
+
+\begin{prooftree}
+\AxiomC {} \RightLabel {1} \UnaryInfC {\(\xi =\eta \)} \AxiomC {} \RightLabel {\(=\)-I} \UnaryInfC {\(\xi =\xi \)} \RightLabel {\(=\)-E} \BinaryInfC {\(\eta =\xi \)} \RightLabel {\(\to \)-I, 1} \UnaryInfC {\(\xi =\eta \to \eta =\xi \)}
+\end{prooftree}
+
+</p>
+
+</div>
+
+<p>
+The application of \(=\)-E uses the formula
+</p>
+
+<p>
+\[ \zeta =\xi , \]
+</p>
+
+<p>
+substituting \(\xi \) and \(\eta \), respectively, for \(\zeta \). Both substitutions satisfy the side conditions of the primitive rule. Thus, an application of \(=\)-Sym likewise abbreviates an application of the displayed theorem followed by \(\to \)-E.
+</p>
+
+<p>
+For the sake of economy, throughout our derivations, we allow the two sides of an equality to be exchanged without explicitly invoking the symmetry of identity. Thus, whenever \(a=b\) has been established, we may also use \(b=a\). Such steps are understood to
+abbreviate an application of the derived rule \(=\)-Sym.
+</p>
+
+
+</section>
+
+</main>
+
+<footer>
+
+
+<div class="book-pagination">
+
+<p>
+<a href="The-Language-NBG.html" class="linkhome" >
+Previous section</a><a href="Definitions-as-Extended-Syntax.html" class="linkhome" >
+Next section</a>
+</p>
+</div>
+
+</footer>
+
+
+<nav class="botnavigation"><a href="index.html" class="linkhome" >
+Home</a></nav>
+
+</div><!-- grid -->
+<script id="gentzen-reference-index" type="application/json">{"def:successor": ["2.1.1", "Arithmetic.html"], "def:von-neumann-numerals": ["2.1.3", "Arithmetic.html"], "prop:succ-are-sets": ["2.1.4", "Arithmetic.html"], "def:inductive-class": ["2.1.5", "Arithmetic.html"], "def:natural-numbers": ["2.1.6", "Arithmetic.html"], "prop:natural-numbers-form-set": ["2.1.7", "Arithmetic.html"], "th:peano1": ["2.1.8", "Arithmetic.html"], "th:peano2": ["2.1.9", "Arithmetic.html"], "prop:nat-ind-set": ["2.1.10", "Arithmetic.html"], "le:successor": ["2.1.11", "Arithmetic.html"], "cor:successor-membership": ["2.1.12", "Arithmetic.html"], "cor:successor-inclusion": ["2.1.13", "Arithmetic.html"], "prop:existence-uniqueness-class-formation": ["1.5.2", "Axiom-Class-Formation.html"], "rule:containment": ["1.8.1", "Axiom-Containment.html"], "def:transitive-class": ["1.8.2", "Axiom-Containment.html"], "rule:transitivity-intro": ["1.8.3", "Axiom-Containment.html"], "rule:transitivity-elim": ["1.8.4", "Axiom-Containment.html"], "def:downward-closed-class": ["1.8.5", "Axiom-Containment.html"], "rule:downward-closure-intro": ["1.8.6", "Axiom-Containment.html"], "rule:downward-closure-elim": ["1.8.7", "Axiom-Containment.html"], "prop:V-transitive": ["1.8.8", "Axiom-Containment.html"], "prop:V-downward-closed": ["1.8.9", "Axiom-Containment.html"], "prop:characterization-of-containment": ["1.8.10", "Axiom-Containment.html"], "def:downward-complete-class": ["1.8.11", "Axiom-Containment.html"], "prop:V-downward-complete": ["1.8.12", "Axiom-Containment.html"], "prop:characterization-of-containment-via-DC": ["1.8.13", "Axiom-Containment.html"], "prop:subclasshood-antisymmetric": ["1.4.1", "Axiom-Extensionality.html"], "prop:extensional-equality": ["1.4.2", "Axiom-Extensionality.html"], "rule:mutual-inclusion": ["1.4.3", "Axiom-Extensionality.html"], "rule:non-inclusion-intro": ["1.4.4", "Axiom-Extensionality.html"], "rule:membership-difference": ["1.4.5", "Axiom-Extensionality.html"], "def:restricted-universal-quantification": ["1.4.6", "Axiom-Extensionality.html"], "def:restricted-existential-quantification": ["1.4.7", "Axiom-Extensionality.html"], "rule:restricted-forall-i": ["1.4.8", "Axiom-Extensionality.html"], "rule:restricted-forall-e": ["1.4.9", "Axiom-Extensionality.html"], "rule:restricted-exists-i": ["1.4.10", "Axiom-Extensionality.html"], "rule:restricted-exists-e": ["1.4.11", "Axiom-Extensionality.html"], "prop:uniqueness-class-specification": ["1.4.12", "Axiom-Extensionality.html"], "meta:generalized-bounded-builder-laws": ["E.24", "Bounded-Class-Builder-Laws-Conservativity.html"], "meta:adequacy-of-primitive-expansion": ["E.25", "Bounded-Class-Builder-Laws-Conservativity.html"], "meta:conservativity-of-class-term-notation": ["E.26", "Bounded-Class-Builder-Laws-Conservativity.html"], "def:class-builder-notation": ["1.6.1", "Class-Builder-Notation.html"], "def:canonical-membership-condition": ["1.6.2", "Class-Builder-Notation.html"], "def:realization-of-class-term": ["1.6.3", "Class-Builder-Notation.html"], "def:class-builder-specification-principle": ["1.6.4", "Class-Builder-Notation.html"], "def:class-builder-identification-principle": ["1.6.5", "Class-Builder-Notation.html"], "prop:class-builder-identity-law": ["1.6.6", "Class-Builder-Notation.html"], "rule:class-builder-identity-intro": ["1.6.7", "Class-Builder-Notation.html"], "rule:class-builder-identity-elim": ["1.6.8", "Class-Builder-Notation.html"], "prop:class-builder-restricted-membership-specification": ["1.6.9", "Class-Builder-Notation.html"], "prop:class-builder-membership-law": ["1.6.10", "Class-Builder-Notation.html"], "rule:class-builder-membership-intro": ["1.6.11", "Class-Builder-Notation.html"], "rule:class-builder-membership-elim": ["1.6.12", "Class-Builder-Notation.html"], "def:bounded-class-builder-notation": ["1.6.13", "Class-Builder-Notation.html"], "rule:bounded-class-builder-membership-intro": ["1.6.14", "Class-Builder-Notation.html"], "rule:bounded-class-builder-membership-elim1": ["1.6.15", "Class-Builder-Notation.html"], "rule:bounded-class-builder-membership-elim2": ["1.6.16", "Class-Builder-Notation.html"], "prop:bounded-class-builder-subclass": ["1.6.17", "Class-Builder-Notation.html"], "def:core-predicative-formulas": ["D.1", "Class-Formation-Syntax.html"], "meta:restricted-unrestricted-class-formulation": ["D.2", "Class-Formation-Syntax.html"], "def:predicative-reduction": ["D.3", "Class-Formation-Syntax.html"], "def:justification-of-predicative-reduction": ["D.4", "Class-Formation-Syntax.html"], "def:predicative-extended-formula": ["D.5", "Class-Formation-Syntax.html"], "meta:equivalence-of-predicative-reductions": ["D.6", "Class-Formation-Syntax.html"], "meta:class-formation-by-predicative-reduction": ["D.7", "Class-Formation-Syntax.html"], "meta:predicative-reduction-of-subclasshood": ["D.8", "Class-Formation-Syntax.html"], "def:general-class-terms": ["E.1", "Class-Term-Syntax-Contextual-Elimination.html"], "def:bounded-class-terms": ["E.2", "Class-Term-Syntax-Contextual-Elimination.html"], "def:builder-rank": ["E.3", "Class-Term-Syntax-Contextual-Elimination.html"], "def:technical-canonical-membership-condition": ["E.4", "Class-Term-Syntax-Contextual-Elimination.html"], "def:technical-realization-of-class-term": ["E.5", "Class-Term-Syntax-Contextual-Elimination.html"], "def:contextual-elimination": ["E.6", "Class-Term-Syntax-Contextual-Elimination.html"], "def:primitive-expansion-with-class-terms": ["E.7", "Class-Term-Syntax-Contextual-Elimination.html"], "meta:syntactic-contextual-elimination": ["E.8", "Class-Term-Syntax-Contextual-Elimination.html"], "meta:representation-of-atomic-formulas": ["E.16", "Extended-Term-Substitution-Admissibility.html"], "meta:predicative-reduction-of-term-relations": ["E.17", "Extended-Term-Substitution-Admissibility.html"], "def:extended-term-substitution": ["E.18", "Extended-Term-Substitution-Admissibility.html"], "meta:predicativity-under-term-substitution": ["E.19", "Extended-Term-Substitution-Admissibility.html"], "meta:realization-invariance": ["E.20", "Extended-Term-Substitution-Admissibility.html"], "meta:extended-term-rules": ["E.21", "Extended-Term-Substitution-Admissibility.html"], "meta:generalized-class-term-laws": ["E.22", "Extended-Term-Substitution-Admissibility.html"], "def:extended-term-realization-conditions": ["E.23", "Extended-Term-Substitution-Admissibility.html"], "meta:membership-law-for-class-terms": ["E.12", "Fundamental-Class-Builder-Laws.html"], "meta:identity-law-for-class-terms": ["E.13", "Fundamental-Class-Builder-Laws.html"], "meta:class-builder-congruence": ["E.14", "Fundamental-Class-Builder-Laws.html"], "meta:derived-class-builder-rules": ["E.15", "Fundamental-Class-Builder-Laws.html"], "def:uniqueness": ["B.1", "Gentzen-ND.html"], "def:unique-existence": ["B.2", "Gentzen-ND.html"], "rule:uniqueness-intro": ["B.3", "Gentzen-ND.html"], "rule:unique-existence-intro": ["B.4", "Gentzen-ND.html"], "rule:unique-existence-elim": ["B.5", "Gentzen-ND.html"], "rule:iff-sym": ["B.6", "Gentzen-ND.html"], "rule:nc": ["B.7", "Gentzen-ND.html"], "def:set": ["1.2.1", "Sets-Proper-Classes.html"], "def:proper-class": ["1.2.2", "Sets-Proper-Classes.html"], "rule:set-I": ["1.2.3", "Sets-Proper-Classes.html"], "prop:proper-classes-are-never-members": ["1.2.4", "Sets-Proper-Classes.html"], "def:subclass": ["1.3.1", "Subclasses.html"], "prop:subclasshood-reflexive": ["1.3.2", "Subclasses.html"], "def:proper-subclass": ["1.3.3", "Subclasses.html"], "prop:proper-subclasshood-irreflexive": ["1.3.4", "Subclasses.html"], "rule:subset-i": ["1.3.5", "Subclasses.html"], "rule:subset-e": ["1.3.6", "Subclasses.html"], "prop:subclasshood-transitive": ["1.3.7", "Subclasses.html"], "rule:subset-trans": ["1.3.8", "Subclasses.html"], "prop:identity-implies-mutual-subclasshood": ["1.3.9", "Subclasses.html"], "meta:class-term-extension": ["E.9", "The-Class-Term-Extension-Metatheorem.html"], "meta:uniqueness-of-class-term-realizations": ["E.10", "The-Class-Term-Extension-Metatheorem.html"], "meta:predicative-admissibility-of-class-term-formulas": ["E.11", "The-Class-Term-Extension-Metatheorem.html"], "def:universe": ["1.7.1", "The-First-Classes.html"], "prop:every-set-in-V": ["1.7.2", "The-First-Classes.html"], "prop:membership-in-V": ["1.7.3", "The-First-Classes.html"], "rule:universe-membership-intro": ["1.7.4", "The-First-Classes.html"], "prop:proper-classes-outside-V": ["1.7.5", "The-First-Classes.html"], "prop:every-class-subclass-of-V": ["1.7.6", "The-First-Classes.html"], "def:empty-class": ["1.7.7", "The-First-Classes.html"], "prop:nothing-belongs-to-empty-class": ["1.7.8", "The-First-Classes.html"], "rule:empty-class-elim": ["1.7.9", "The-First-Classes.html"], "prop:empty-class-subclass-of-every-class": ["1.7.10", "The-First-Classes.html"], "def:russell-class": ["1.7.11", "The-First-Classes.html"], "prop:russell-not-self-membered": ["1.7.12", "The-First-Classes.html"], "prop:russell-class-proper": ["1.7.13", "The-First-Classes.html"], "def:russell-subclass": ["1.7.14", "The-First-Classes.html"], "prop:russell-subclasses-not-self-membered": ["1.7.15", "The-First-Classes.html"], "prop:diagonal-exclusion": ["1.7.16", "The-First-Classes.html"], "prop:missing-subclass": ["1.7.17", "The-First-Classes.html"]}</script>
+<script defer src="assets/gentzen.js?v=7a96abcc50d4"></script><span title="Experimental source revision 7a96abcc50d4" style="position:fixed;right:12px;bottom:10px;z-index:90;padding:4px 8px;border:1px solid #8887;border-radius:4px;background:#333;color:#eee;font:12px system-ui,sans-serif;opacity:.85;pointer-events:none">Development preview</span>
+</body>
+</html>

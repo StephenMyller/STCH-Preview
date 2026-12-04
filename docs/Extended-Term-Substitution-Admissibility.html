@@ -1,0 +1,1426 @@
+
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="UTF-8" />
+<meta name="generator" content="LaTeX Lwarp package" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title> Math Through a Logical Microscope — Extended-Term Substitution and Admissibility</title>
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=7a96abcc50d4" />
+
+<script>
+// Lwarp MathJax emulation code
+//
+// Based on code by Davide P. Cervone.
+// Equation numbering: https://github.com/mathjax/MathJax/issues/2427
+// Starred and ifnextchar macros: https://github.com/mathjax/MathJax/issues/2428
+// \left, \right delimiters: https://github.com/mathjax/MathJax/issues/2535
+//
+// Modified by Brian Dunn to adjust equation numbering and add subequations.
+//
+// LaTeX can use \seteqnumber{subequations?}{section}{number} before each equation.
+// subequations? is 0 usually, 1 if inside subequations.
+// section is a string printed as-is, or empty.
+// number is auto-incremented by MathJax between equations.
+//
+MathJax = {
+   subequations: "0",
+   section: "",
+   loader: {
+      load: ['[tex]/tagformat', '[tex]/textmacros'],
+   },
+   startup: {
+      ready() {
+        // These would be replaced by import commands if you wanted to make
+        // a proper extension.
+        const Configuration = MathJax._.input.tex.Configuration.Configuration;
+        const CommandMap = MathJax._.input.tex.SymbolMap.CommandMap;
+        const Macro = MathJax._.input.tex.Symbol.Macro;
+        const TexError = MathJax._.input.tex.TexError.default;
+        const ParseUtil = MathJax._.input.tex.ParseUtil.default;
+        const expandable = MathJax._.util.Options.expandable;
+
+           // Insert the replacement string into the TeX string, and check
+           // that there haven't been too many maxro substitutions (prevents
+           // infinite loops).
+           const useArgument = (parser, text) => {
+             parser.string = ParseUtil.addArgs(parser, text, parser.string.slice(parser.i));
+             parser.i = 0;
+             if (++parser.macroCount > parser.configuration.options.maxMacros) {
+               throw new TexError('MaxMacroSub1',
+               'MathJax maximum macro substitution count exceeded; ' +
+               'is there a recursive macro call?');
+             }
+           }
+
+           // Create the command map for:
+           //      \ifstar, \ifnextchar, \ifblank, \ifstrequal, \gsub, \seteqnumber
+           new CommandMap('Lwarp-macros', {
+              ifstar: 'IfstarFunction',
+              ifnextchar: 'IfnextcharFunction',
+              ifblank: 'IfblankFunction',
+              ifstrequal: 'IfstrequalFunction',
+              gsubstitute: 'GsubstituteFunction',
+              seteqnumber: 'SeteqnumberFunction'
+           }, {
+              // This function implements an ifstar macro.
+              IfstarFunction(parser, name) {
+                 const resultstar = parser.GetArgument(name);
+                 const resultnostar = parser.GetArgument(name);
+                 const star = parser.GetStar();                 // true if there is a *
+                 useArgument(parser, star ? resultstar : resultnostar);
+              },
+
+             // This function implements an ifnextchar macro.
+             IfnextcharFunction(parser, name) {
+                let whichchar = parser.GetArgument(name);
+                if (whichchar.match(/^(?:0x[0-9A-F]+|[0-9]+)$/i)) {
+                  // $ syntax highlighting
+                  whichchar = String.fromCodePoint(parseInt(whichchar));
+                }
+                const resultnextchar = parser.GetArgument(name);
+                const resultnotnextchar = parser.GetArgument(name);
+                const gotchar = (parser.GetNext() === whichchar);
+                useArgument(parser, gotchar ? resultnextchar : resultnotnextchar);
+             },
+
+             // This function implements an ifblank macro.
+             IfblankFunction(parser, name) {
+                const blankarg = parser.GetArgument(name);
+                const resultblank = parser.GetArgument(name);
+                const resultnotblank = parser.GetArgument(name);
+                const isblank = (blankarg.trim() == "");
+                useArgument(parser, isblank ? resultblank : resultnotblank);
+             },
+
+             // This function implements an ifstrequal macro.
+             IfstrequalFunction(parser, name) {
+                const strequalfirst = parser.GetArgument(name);
+                const strequalsecond = parser.GetArgument(name);
+                const resultequal = parser.GetArgument(name);
+                const resultnotequal = parser.GetArgument(name);
+                const isequal = (strequalfirst == strequalsecond);
+                useArgument(parser, isequal ? resultequal : resultnotequal);
+             },
+
+             // This function implements a gsub macro.
+             GsubstituteFunction(parser, name) {
+                const gsubfirst = parser.GetArgument(name);
+                const gsubsecond = parser.GetArgument(name);
+                const gsubthird = parser.GetArgument(name);
+                let gsubresult=gsubfirst.replace(gsubsecond, gsubthird);
+                useArgument(parser, gsubresult);
+             },
+
+             // This function modifies the equation numbers.
+             SeteqnumberFunction(parser, name) {
+                 // Get the macro parameters
+                 const star = parser.GetStar();                  // true if there is a *
+                 const optBrackets = parser.GetBrackets(name);   // contents of optional brackets
+                 const newsubequations = parser.GetArgument(name); // the subequations argument
+                 const neweqsection = parser.GetArgument(name); // the eq section argument
+                 const neweqnumber = parser.GetArgument(name);   // the eq number argument
+                 MathJax.config.subequations=newsubequations ;   // a string with boolean meaning
+                 MathJax.config.section=neweqsection ;           // a string with numeric meaning
+                 parser.tags.counter = parser.tags.allCounter = neweqnumber ;
+             }
+
+           });
+
+           // Create the Lwarp-macros package
+           Configuration.create('Lwarp-macros', {
+             handler: {macro: ['Lwarp-macros']}
+           });
+
+           MathJax.startup.defaultReady();
+
+           // For forward references:
+           MathJax.startup.input[0].preFilters.add(({math}) => {
+             if (math.inputData.recompile){
+                 MathJax.config.subequations = math.inputData.recompile.subequations;
+                 MathJax.config.section = math.inputData.recompile.section;
+             }
+           });
+           MathJax.startup.input[0].postFilters.add(({math}) => {
+             if (math.inputData.recompile){
+                 math.inputData.recompile.subequations = MathJax.config.subequations;
+                 math.inputData.recompile.section = MathJax.config.section;
+             }
+           });
+
+             // For \left, \right with unicode-math:
+             const {DelimiterMap} = MathJax._.input.tex.SymbolMap;
+             const {Symbol} = MathJax._.input.tex.Symbol;
+             const {MapHandler} = MathJax._.input.tex.MapHandler;
+             const delimiter = MapHandler.getMap('delimiter');
+             delimiter.add('\\lBrack', new Symbol('\\lBrack', '\u27E6'));
+             delimiter.add('\\rBrack', new Symbol('\\rBrack', '\u27E7'));
+             delimiter.add('\\lAngle', new Symbol('\\lAngle', '\u27EA'));
+             delimiter.add('\\rAngle', new Symbol('\\rAngle', '\u27EB'));
+             delimiter.add('\\lbrbrak', new Symbol('\\lbrbrak', '\u2772'));
+             delimiter.add('\\rbrbrak', new Symbol('\\rbrbrak', '\u2773'));
+             delimiter.add('\\lbag', new Symbol('\\lbag', '\u27C5'));
+             delimiter.add('\\rbag', new Symbol('\\rbag', '\u27C6'));
+             delimiter.add('\\llparenthesis', new Symbol('\\llparenthesis', '\u2987'));
+             delimiter.add('\\rrparenthesis', new Symbol('\\rrparenthesis', '\u2988'));
+             delimiter.add('\\llangle', new Symbol('\\llangle', '\u2989'));
+             delimiter.add('\\rrangle', new Symbol('\\rrangle', '\u298A'));
+             delimiter.add('\\Lbrbrak', new Symbol('\\Lbrbrak', '\u27EC'));
+             delimiter.add('\\Rbrbrak', new Symbol('\\Rbrbrak', '\u27ED'));
+             delimiter.add('\\lBrace', new Symbol('\\lBrace', '\u2983'));
+             delimiter.add('\\rBrace', new Symbol('\\rBrace', '\u2984'));
+             delimiter.add('\\lParen', new Symbol('\\lParen', '\u2985'));
+             delimiter.add('\\rParen', new Symbol('\\rParen', '\u2986'));
+             delimiter.add('\\lbrackubar', new Symbol('\\lbrackubar', '\u298B'));
+             delimiter.add('\\rbrackubar', new Symbol('\\rbrackubar', '\u298C'));
+             delimiter.add('\\lbrackultick', new Symbol('\\lbrackultick', '\u298D'));
+             delimiter.add('\\rbracklrtick', new Symbol('\\rbracklrtick', '\u298E'));
+             delimiter.add('\\lbracklltick', new Symbol('\\lbracklltick', '\u298F'));
+             delimiter.add('\\rbrackurtick', new Symbol('\\rbrackurtick', '\u2990'));
+             delimiter.add('\\langledot', new Symbol('\\langledot', '\u2991'));
+             delimiter.add('\\rangledot', new Symbol('\\rangledot', '\u2992'));
+             delimiter.add('\\lparenless', new Symbol('\\lparenless', '\u2993'));
+             delimiter.add('\\rparengtr', new Symbol('\\rparengtr', '\u2994'));
+             delimiter.add('\\Lparengtr', new Symbol('\\Lparengtr', '\u2995'));
+             delimiter.add('\\Rparenless', new Symbol('\\Rparenless', '\u2996'));
+             delimiter.add('\\lblkbrbrak', new Symbol('\\lblkbrbrak', '\u2997'));
+             delimiter.add('\\rblkbrbrak', new Symbol('\\rblkbrbrak', '\u2998'));
+             delimiter.add('\\lvzigzag', new Symbol('\\lvzigzag', '\u29D8'));
+             delimiter.add('\\rvzigzag', new Symbol('\\rvzigzag', '\u29D9'));
+             delimiter.add('\\Lvzigzag', new Symbol('\\Lvzigzag', '\u29DA'));
+             delimiter.add('\\Rvzigzag', new Symbol('\\Rvzigzag', '\u29DB'));
+             delimiter.add('\\lcurvyangle', new Symbol('\\lcurvyangle', '\u29FC'));
+             delimiter.add('\\rcurvyangle', new Symbol('\\rcurvyangle', '\u29FD'));
+             delimiter.add('\\Vvert', new Symbol('\\Vvert', '\u2980'));
+       }     // ready
+  },         // startup
+
+  tex: {
+    packages: {'[+]': ['tagformat', 'Lwarp-macros', 'textmacros']},
+    tags: "ams",
+         tagformat: {
+             number: function (n) {
+                 if(MathJax.config.subequations==0)
+                      return(MathJax.config.section + n);
+                 else
+                      return(MathJax.config.section + String.fromCharCode(96+n));
+             },
+         },
+  }
+}
+</script>
+
+<script
+    id="MathJax-script"
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"
+></script>
+
+<link rel="stylesheet" href="assets/gentzen-panel.css?v=7a96abcc50d4"><script src="assets/theme.js?v=7a96abcc50d4"></script><meta name="robots" content="noindex, nofollow">
+</head>
+<body>
+
+
+<a id="main-autopage-234"></a>
+<div class="pagegrid">
+
+
+<nav class="topnavigation"><a href="index.html" class="linkhome" >
+Home</a></nav>
+<div class="sidetoccontainer">
+
+
+<nav class="sidetoc">
+
+
+<div class="sidetoctitle">
+
+<p>
+<span class="sidetocthetitle"> Math Through a Logical Microscope</span>
+</p>
+
+<p>
+Contents
+</p>
+</div>
+
+
+<div class="sidetoccontents">
+
+<p>
+<a href="index.html" class="linkhome" >
+Home</a>
+</p>
+
+<p>
+<a href="Foundations-NBG.html#autosec-5" class="tocsection" >
+<span class="sectionnumber">1</span>&#x2003;Foundations of NBG</a>
+</p>
+
+
+<p>
+<a href="Foundations-NBG.html#autosec-6" class="tocsubsection" >
+<span class="sectionnumber">1.1</span>&#x2003;The Idea of a Class</a>
+</p>
+
+
+<p>
+<a href="Sets-Proper-Classes.html#autosec-13" class="tocsubsection" >
+<span class="sectionnumber">1.2</span>&#x2003;Sets and Proper Classes</a>
+</p>
+
+
+<p>
+<a href="Subclasses.html#autosec-20" class="tocsubsection" >
+<span class="sectionnumber">1.3</span>&#x2003;Subclasses</a>
+</p>
+
+
+<p>
+<a href="Axiom-Extensionality.html#autosec-41" class="tocsubsection" >
+<span class="sectionnumber">1.4</span>&#x2003;Axiom of Extensionality</a>
+</p>
+
+
+<p>
+<a href="Axiom-Class-Formation.html#autosec-59" class="tocsubsection" >
+<span class="sectionnumber">1.5</span>&#x2003;Axiom of Class Formation</a>
+</p>
+
+
+<p>
+<a href="Class-Builder-Notation.html#autosec-65" class="tocsubsection" >
+<span class="sectionnumber">1.6</span>&#x2003;Class-Builder Notation</a>
+</p>
+
+
+<p>
+<a href="The-First-Classes.html#autosec-88" class="tocsubsection" >
+<span class="sectionnumber">1.7</span>&#x2003;The First Classes</a>
+</p>
+
+
+<p>
+<a href="Axiom-Containment.html#autosec-118" class="tocsubsection" >
+<span class="sectionnumber">1.8</span>&#x2003;Axiom of Containment</a>
+</p>
+
+
+<p>
+<a href="Arithmetic.html#autosec-139" class="tocsection" >
+<span class="sectionnumber">2</span>&#x2003;Arithmetic</a>
+</p>
+
+
+<p>
+<a href="Arithmetic.html#autosec-140" class="tocsubsection" >
+<span class="sectionnumber">2.1</span>&#x2003;Construction of the Natural Numbers</a>
+</p>
+
+
+<p>
+<a href="Technical-Appendix.html#autosec-163" class="tocsection" >
+Technical Appendix</a>
+</p>
+
+
+<p>
+<a href="The-Language-NBG.html#autosec-165" class="tocsubsection" >
+<span class="sectionnumber">A</span>&#x2003;The Language of NBG</a>
+</p>
+
+
+<p>
+<a href="Gentzen-ND.html#autosec-167" class="tocsubsection" >
+<span class="sectionnumber">B</span>&#x2003;Gentzen ND</a>
+</p>
+
+
+<p>
+<a href="Definitions-as-Extended-Syntax.html#autosec-188" class="tocsubsection" >
+<span class="sectionnumber">C</span>&#x2003;Definitions as Extended Syntax</a>
+</p>
+
+
+<p>
+<a href="Class-Formation-Syntax.html#autosec-190" class="tocsubsection" >
+<span class="sectionnumber">D</span>&#x2003;Class Formation Syntax</a>
+</p>
+
+
+<p>
+<a href="Class-Term-Extension.html#autosec-204" class="tocsubsection" >
+<span class="sectionnumber">E</span>&#x2003;Class Term Extension</a>
+</p>
+
+
+<p>
+<a href="Class-Term-Syntax-Contextual-Elimination.html#autosec-206" class="tocsubsubsection" >
+<span class="sectionnumber">E.1</span>&#x2003;Class-Term Syntax and Contextual Elimination</a>
+</p>
+
+
+<p>
+<a href="The-Class-Term-Extension-Metatheorem.html#autosec-217" class="tocsubsubsection" >
+<span class="sectionnumber">E.2</span>&#x2003;The Class-Term Extension Metatheorem</a>
+</p>
+
+
+<p>
+<a href="Fundamental-Class-Builder-Laws.html#autosec-225" class="tocsubsubsection" >
+<span class="sectionnumber">E.3</span>&#x2003;Fundamental Class-Builder Laws</a>
+</p>
+
+
+<p>
+<a href="Extended-Term-Substitution-Admissibility.html#autosec-235" class="tocsubsubsection" >
+<span class="sectionnumber">E.4</span>&#x2003;Extended-Term Substitution and Admissibility</a>
+</p>
+
+
+<p>
+<a href="Bounded-Class-Builder-Laws-Conservativity.html#autosec-251" class="tocsubsubsection" >
+<span class="sectionnumber">E.5</span>&#x2003;Bounded Class-Builder Laws and Conservativity</a>
+</p>
+
+
+</div>
+
+</nav>
+
+</div>
+
+
+<main class="bodycontainer">
+
+
+<section class="textbody">
+
+<h1> Math Through a Logical Microscope</h1>
+
+<!--MathJax customizations:-->
+<div data-nosnippet
+    style="display:none"
+>
+
+\(\newcommand{\footnotename}{footnote}\)
+
+\(\def \LWRfootnote {1}\)
+
+\(\newcommand {\footnote }[2][\LWRfootnote ]{{}^{\mathrm {#1}}}\)
+
+\(\newcommand {\footnotemark }[1][\LWRfootnote ]{{}^{\mathrm {#1}}}\)
+
+\(\let \LWRorighspace \hspace \)
+
+\(\renewcommand {\hspace }{\ifstar \LWRorighspace \LWRorighspace }\)
+
+\(\newcommand {\TextOrMath }[2]{#2}\)
+
+\(\newcommand {\mathnormal }[1]{{#1}}\)
+
+\(\newcommand \ensuremath [1]{#1}\)
+
+\(\newcommand {\LWRframebox }[2][]{\fbox {#2}} \newcommand {\framebox }[1][]{\LWRframebox } \)
+
+\(\newcommand {\setlength }[2]{}\)
+
+\(\newcommand {\addtolength }[2]{}\)
+
+\(\newcommand {\setcounter }[2]{}\)
+
+\(\newcommand {\addtocounter }[2]{}\)
+
+\(\newcommand {\arabic }[1]{}\)
+
+\(\newcommand {\number }[1]{}\)
+
+\(\newcommand {\noalign }[1]{\text {#1}\notag \\}\)
+
+\(\newcommand {\cline }[1]{}\)
+
+\(\newcommand {\directlua }[1]{\text {(directlua)}}\)
+
+\(\newcommand {\luatexdirectlua }[1]{\text {(directlua)}}\)
+
+\(\newcommand {\protect }{}\)
+
+\(\def \LWRabsorbnumber #1 {}\)
+
+\(\def \LWRabsorbquotenumber &quot;#1 {}\)
+
+\(\newcommand {\LWRabsorboption }[1][]{}\)
+
+\(\newcommand {\LWRabsorbtwooptions }[1][]{\LWRabsorboption }\)
+
+\(\def \mathchar {\ifnextchar &quot;\LWRabsorbquotenumber \LWRabsorbnumber }\)
+
+\(\def \mathcode #1={\mathchar }\)
+
+\(\let \delcode \mathcode \)
+
+\(\let \delimiter \mathchar \)
+
+\(\def \oe {\unicode {x0153}}\)
+
+\(\def \OE {\unicode {x0152}}\)
+
+\(\def \ae {\unicode {x00E6}}\)
+
+\(\def \AE {\unicode {x00C6}}\)
+
+\(\def \aa {\unicode {x00E5}}\)
+
+\(\def \AA {\unicode {x00C5}}\)
+
+\(\def \o {\unicode {x00F8}}\)
+
+\(\def \O {\unicode {x00D8}}\)
+
+\(\def \l {\unicode {x0142}}\)
+
+\(\def \L {\unicode {x0141}}\)
+
+\(\def \ss {\unicode {x00DF}}\)
+
+\(\def \SS {\unicode {x1E9E}}\)
+
+\(\def \dag {\unicode {x2020}}\)
+
+\(\def \ddag {\unicode {x2021}}\)
+
+\(\def \P {\unicode {x00B6}}\)
+
+\(\def \copyright {\unicode {x00A9}}\)
+
+\(\def \pounds {\unicode {x00A3}}\)
+
+\(\let \LWRref \ref \)
+
+\(\renewcommand {\ref }{\ifstar \LWRref \LWRref }\)
+
+\( \newcommand {\multicolumn }[3]{#3}\)
+
+\(\require {textcomp}\)
+
+\(\newcommand {\intertext }[1]{\text {#1}\notag \\}\)
+
+\(\let \Hat \hat \)
+
+\(\let \Check \check \)
+
+\(\let \Tilde \tilde \)
+
+\(\let \Acute \acute \)
+
+\(\let \Grave \grave \)
+
+\(\let \Dot \dot \)
+
+\(\let \Ddot \ddot \)
+
+\(\let \Breve \breve \)
+
+\(\let \Bar \bar \)
+
+\(\let \Vec \vec \)
+
+\(\require {mathtools}\)
+
+\(\newcommand {\vcentcolon }{\mathrel {\unicode {x2236}}}\)
+
+\(\newcommand {\approxcolon }{\approx \vcentcolon }\)
+
+\(\newcommand {\Approxcolon }{\approx \dblcolon }\)
+
+\(\newcommand {\simcolon }{\sim \vcentcolon }\)
+
+\(\newcommand {\Simcolon }{\sim \dblcolon }\)
+
+\(\newcommand {\dashcolon }{\mathrel {-}\vcentcolon }\)
+
+\(\newcommand {\Dashcolon }{\mathrel {-}\dblcolon }\)
+
+\(\newcommand {\colondash }{\vcentcolon \mathrel {-}}\)
+
+\(\newcommand {\Colondash }{\dblcolon \mathrel {-}}\)
+
+\(\newenvironment {crampedsubarray}[1]{}{}\)
+
+\(\newcommand {\smashoperator }[2][]{#2\limits }\)
+
+\(\newcommand {\SwapAboveDisplaySkip }{}\)
+
+\(\newcommand {\LaTeXunderbrace }[1]{\underbrace {#1}}\)
+
+\(\newcommand {\LaTeXoverbrace }[1]{\overbrace {#1}}\)
+
+\(\Newextarrow \xLongleftarrow {10,10}{0x21D0}\)
+
+\(\Newextarrow \xLongrightarrow {10,10}{0x21D2}\)
+
+\(\let \xlongleftarrow \xleftarrow \)
+
+\(\let \xlongrightarrow \xrightarrow \)
+
+\(\newcommand {\LWRmultlined }[1][]{\begin {multline*}}\)
+
+\(\newenvironment {multlined}[1][]{\LWRmultlined }{\end {multline*}}\)
+
+\(\let \LWRorigshoveleft \shoveleft \)
+
+\(\renewcommand {\shoveleft }[1][]{\LWRorigshoveleft }\)
+
+\(\let \LWRorigshoveright \shoveright \)
+
+\(\renewcommand {\shoveright }[1][]{\LWRorigshoveright }\)
+
+\(\newcommand {\shortintertext }[1]{\text {#1}\notag \\}\)
+
+\(\newcommand {\bm }[1]{\boldsymbol {#1}}\)
+
+\(\newcommand {\nicefrac }[3][]{\mathinner {{}^{#2}\!/\!_{#3}}}\)
+
+\(\require {bussproofs}\)
+
+\(\newcommand {\exploreranchor }[1]{}\)
+
+\(\newcommand {\Set }{\operatorname {Set}}\)
+
+\(\newcommand {\PC }{\operatorname {PC}}\)
+
+\(\newcommand {\Dep }{\operatorname {Dep}}\)
+
+\(\newcommand {\Real }{\operatorname {Real}}\)
+
+\(\newcommand {\Cond }{\operatorname {Cond}}\)
+
+\(\newcommand {\Trans }{\operatorname {Trans}}\)
+
+\(\newcommand {\defequiv }{\mathrel {\equiv _{\mathrm {df}}}}\)
+
+\(\newcommand {\Ind }{\operatorname {Ind}}\)
+
+\(\newcommand {\Unique }{\mathop {\exists ^{\leq 1}}}\)
+
+\(\renewcommand {\RightLabel }[1]{\RL {\scriptsize #1}}\)
+
+</div>
+
+<!--
+...... subsubsection Extended-Term Substitution and Admissibility ......
+-->
+<h6 id="autosec-235"><span class="sectionnumber">E.4&#x2003;</span>Extended-Term Substitution and Admissibility</h6>
+<a id="main-autopage-235"></a>
+<a id="main-autofile-19"></a>
+
+<a id="sec:extended-term-substitution"></a>
+
+<p>
+The preceding parts have justified the introduction of class terms, their use in predicative defining conditions, and the primitive reconstructions of the Membership and Identity Laws. None of this yet licenses substituting a class term for a variable in an arbitrary formula
+or inference rule. The primitive language still has variables as its only terms, and the logical rules were formulated for those terms alone.
+</p>
+
+<p>
+We now establish that extended terms nevertheless support the ordinary operations of substitution and identity. The essential device is to reason with variables representing the classes determined by extended terms. The resulting principles are derived from the original
+rules; they are not additions to the deductive system.
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>§1</b>&#x2003;<b>Representation by Variables.</b> </span>
+</p>
+
+<p>
+The uniform realization condition \(\Real _T^+(\eta )\), introduced in Part II, already allows a variable to represent any admitted extended term \(T\). Recall that
+</p>
+
+<p>
+\[ \Real _T^+(\eta ) \defequiv \forall _S\alpha \bigl ( \alpha \in \eta \leftrightarrow \Cond _T^+(\alpha ) \bigr ), \]
+</p>
+
+<p>
+where \(\alpha \) is fresh for \(T\) and \(\eta \).
+</p>
+
+<p>
+For a variable \(x\), this condition specifies a class with exactly the members of \(x\); for a class term \(T\), it is precisely the realization condition introduced earlier. More precisely,
+</p>
+
+<p>
+\[ \vdash \Real _x^+(\eta )\leftrightarrow \eta =x, \qquad \vdash \Real _T^+(\eta )\leftrightarrow \Real _T(\eta ) \quad \text {(\(T\) a class term)}.                             \tag {R} \]
+</p>
+
+<p>
+The first equivalence follows by Extensionality and the primitive identity rules, since only sets can be class members. For a class term \(T\), the two formulas in the second equivalence are alphabetic variants by definition: both abbreviate \(\forall _S\alpha (\alpha
+\in \eta \leftrightarrow \Cond _T(\alpha ))\). Thus no appeal to the Restricted and Unrestricted Membership Specifications Metatheorem is involved.
+</p>
+
+<p>
+For every admitted extended term \(T\), if \(\eta \) is fresh for \(T\),
+</p>
+
+<p>
+\[ \vdash \exists \eta \,\Real ^+_T(\eta ).         \tag {R1} \]
+</p>
+
+<p>
+Moreover, for distinct representative variables \(\eta \) and \(\zeta \),
+</p>
+
+<p>
+\[ \vdash \bigl ( \Real ^+_T(\eta )\land \Real ^+_T(\zeta ) \bigr )\to \eta =\zeta .                 \tag {R2} \]
+</p>
+
+<p>
+For variables, these statements follow from \((\mathrm {R})\) and the primitive identity rules. For class terms, \((\mathrm {R1})\) follows from \((\mathrm {R})\) and the existence assertion of Metatheorem&nbsp;<a
+href="The-Class-Term-Extension-Metatheorem.html#meta:class-term-extension">E.9</a>, while \((\mathrm {R2})\) follows from \((\mathrm {R})\) and Metatheorem&nbsp;<a
+href="The-Class-Term-Extension-Metatheorem.html#meta:uniqueness-of-class-term-realizations">E.10</a>.
+</p>
+<div class="amsthmbodymetastyle">
+
+<ul class="list" style="list-style-type:none">
+
+
+   <li>
+   <p>
+   <span class="listmarker"><a id="main-autopage-236"></a>
+   Metatheorem                           <span class="textup">E.16</span>.                                                                          (Representation                    of                     Atomic        Formulas)<br />
+   </span> <a id="autoid-126" ></a ><a id="meta:representation-of-atomic-formulas"></a> Let \(S\) and \(T\) be admitted extended terms, and let \(\eta \) and \(\zeta \) be distinct variables fresh for both terms. Then
+   </p>
+
+   <p>
+   \[ \left \{ \Real ^+_S(\eta ), \Real ^+_T(\zeta ) \right \} \vdash \bigl (S\in T\leftrightarrow \eta \in \zeta \bigr ) \]
+   </p>
+
+   <p>
+   and
+   </p>
+
+   <p>
+   \[ \left \{ \Real ^+_S(\eta ), \Real ^+_T(\zeta ) \right \} \vdash \bigl (S=T\leftrightarrow \eta =\zeta \bigr ).         \]
+   </p>
+
+   <p>
+
+
+   </p>
+
+
+   </li>
+
+   </ul>
+
+   </div>
+<div class="amsthmproof">
+
+<a id="main-autopage-237"></a>
+
+<ul class="list" style="list-style-type:none">
+
+
+<li>
+<p>
+<span class="listmarker"> <span class="amsthmproofname">Proof.</span></span> Expand the class terms in either atomic formula by contextual elimination. The result asserts that there are variables realizing the terms in the respective argument positions, together
+with the primitive membership or identity relation between those variables. Under the displayed representation assumptions, uniqueness of representatives identifies the introduced variables with \(\eta \) and \(\zeta \). The primitive identity rules then yield the
+indicated relation between \(\eta \) and \(\zeta \).
+</p>
+
+<p>
+Conversely, the assumed representatives witness the existential claims introduced by contextual elimination. If an argument is already a variable, its representation condition is equivalent to an identity by \((\mathrm {R})\), and the same reasoning applies. All temporary
+realization variables are chosen fresh, so the existential-elimination conditions are satisfied. <span class="theoremendmark">&#x25A1;</span>
+</p>
+
+</li>
+
+</ul>
+
+</div>
+
+<p>
+In particular, \(\vdash U=U\) already follows for every admitted extended term \(U\): choose representatives using \((\mathrm {R1})\), identify them by \((\mathrm {R2})\), and apply the atomic Representation Metatheorem. Thus extended-term reflexivity is available
+in the next proof, independently of the general inference rule to be extracted later.
+</p>
+
+<p>
+One consequence will be useful below. <em>Atomic replacement by equals</em> is legitimate for extended terms: whenever \(S=S&apos;\) and \(T=T&apos;\) hold, we may infer
+</p>
+
+<p>
+\[ (S\in T\leftrightarrow S&apos;\in T&apos;) \qquad \text {and}\qquad (S=T\leftrightarrow S&apos;=T&apos;).                  \tag {A} \]
+</p>
+
+<p>
+Indeed, choose fresh representatives of all four terms. The Representation Metatheorem turns the two assumed identities into identities between their representatives. Primitive identity elimination gives the corresponding equivalences between the atomic formulas involving
+those representatives; the Representation Metatheorem then transfers these back. Existence of representatives allows the auxiliary variables to be eliminated. Notice that this argument uses only primitive identity elimination, not the extended-term identity-elimination
+rule that is still to be proved.
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>§2</b>&#x2003;<b>Basic Defined Relations with Extended-Term Arguments.</b> </span>
+</p>
+
+<p>
+Before introducing general substitution, we extend the defined relations needed most often in class-forming conditions. For admitted extended terms \(S\) and \(T\), we assign the expansions
+</p>
+
+<p>
+\[ \Set (T)\defequiv \exists \eta \,(T\in \eta ), \qquad \PC (T)\defequiv \neg \Set (T), \]
+</p>
+
+<p>
+and
+</p>
+
+<p>
+\[ S\subseteq T \defequiv \forall \xi \,(\xi \in S\to \xi \in T), \]
+</p>
+
+<p>
+where the variables introduced on the right are fresh for the arguments. These definitions agree with the original ones for variable arguments.
+</p>
+
+<p>
+For primitive expansion, the order of operations requires some care. Contextual elimination must not descend into the defining condition of an uneliminated class term, since expanding defined notation within that condition could destroy its predicative form.
+</p>
+
+<p>
+We therefore proceed as follows. Select the leftmost outermost class-term occurrence, as prescribed by contextual elimination. If it occurs as an argument of a defined relation, first expand that relation sufficiently to expose the selected occurrence in an atomic formula
+involving \(\in \) or \(=\). Only the surrounding defined notation is expanded; the defining conditions of uneliminated class terms remain untouched. Contextual elimination can then proceed as usual. Repeat until all class terms have been eliminated, and finally expand
+the remaining defined notation.
+</p>
+
+<p>
+This combined procedure terminates. Each of the extended relations defined above has a finite, nonrecursive expansion that does not duplicate its class-term arguments. The preliminary expansion steps therefore preserve the number of builder occurrences and successively
+expose the selected occurrence in a primitive atomic formula. The subsequent contextual elimination removes one builder occurrence. Since the original formula contains only finitely many builders, the procedure terminates. The syntactic properties established in Part I
+extend to this procedure by the same arguments, together with the previously justified properties of the defined relations.
+</p>
+
+<p>
+Permission to use the extended relations in predicative conditions still requires separate predicative reductions.
+</p>
+<div class="amsthmbodymetastyle">
+
+<ul class="list" style="list-style-type:none">
+
+
+   <li>
+   <p>
+   <span class="listmarker"><a id="main-autopage-238"></a>
+   Metatheorem                      <span class="textup">E.17</span>.                                                         (Predicative               Reduction                 of                Basic                Term   Relations)<br />
+   </span> <a id="autoid-127" ></a ><a id="meta:predicative-reduction-of-term-relations"></a> For admitted extended terms \(S\) and \(T\), the following reductions are justified, with all auxiliary variables chosen fresh:
+   </p>
+
+   <p>
+   \[ \vdash \Set (T) \leftrightarrow \exists _S\eta \,\Real ^+_T(\eta ) \]
+   </p>
+
+   <p>
+   and
+   </p>
+
+   <p>
+   \[ \vdash S\subseteq T \leftrightarrow \forall _S\alpha \bigl (\Cond _S^{+}(\alpha )\to \Cond _T^{+}(\alpha )\bigr ).            \]
+   </p>
+
+   <p>
+
+
+   </p>
+
+
+   </li>
+
+   </ul>
+
+   </div>
+<div class="amsthmproof">
+
+<a id="main-autopage-239"></a>
+
+<ul class="list" style="list-style-type:none">
+
+
+<li>
+<p>
+<span class="listmarker"> <span class="amsthmproofname">Proof.</span></span> For sethood, choose a fresh representative variable \(\eta \). The Atomic Representation Metatheorem and the primitive definition of sethood give
+</p>
+
+<p>
+\[ \vdash \Set (T) \leftrightarrow \exists \eta \bigl ( \Real ^+_T(\eta )\land \Set (\eta ) \bigr ).                \]
+</p>
+
+<p>
+The forward direction uses existence of representatives; the reverse direction uses the membership equivalence under a representative. By the definition of restricted existential quantification, the right-hand side is \(\exists _S\eta \,\Real ^+_T(\eta )\).
+</p>
+
+<p>
+For subclasshood, expand its definition. For any variable \(\alpha \), the variable-argument Membership Law (or the variable clause in the definition of \(\Cond ^+\)) gives
+</p>
+
+<p>
+\[ \vdash \alpha \in S\leftrightarrow \Cond _S^+(\alpha ), \qquad \vdash \alpha \in T\leftrightarrow \Cond _T^+(\alpha ).                   \]
+</p>
+
+<p>
+Consequently,
+</p>
+
+<p>
+\[ \vdash S\subseteq T \leftrightarrow \forall \alpha \bigl ( \Cond _S^{+}(\alpha )\to \Cond _T^{+}(\alpha ) \bigr ).                  \]
+</p>
+
+<p>
+Since \(\Cond _S^+(\alpha )\to \Set (\alpha )\) is derivable, restriction of the universal quantifier to sets does not change the condition. This yields the stated reduction. <span class="theoremendmark">&#x25A1;</span>
+</p>
+
+</li>
+
+</ul>
+
+</div>
+
+<p>
+The reduction for \(\PC (T)\) is obtained by negating the reduction for \(\Set (T)\); analogous reductions apply to the negations of the other defined relations. The displayed reducts contain only restricted quantifiers and membership conditions of constituent,
+lower-ranked class terms. They therefore provide justified predicative reductions, not merely equivalent primitive expansions. Other defined relations may be extended to class-term arguments only when corresponding formation and reduction clauses have been justified.
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>§3</b>&#x2003;<b>Substitution of Extended Terms.</b> </span>
+</p>
+<div class="amsthmbodydefstyle">
+
+<ul class="list" style="list-style-type:none">
+
+
+    <li>
+    <p>
+    <span class="listmarker"><a id="main-autopage-240"></a>
+    Definition                                      <span class="textup">E.18</span>.                                                                                                                   (Extended-Term                                   Substitution)<br />
+    </span> <a id="autoid-128" ></a ><a id="def:extended-term-substitution"></a> Let \(\varphi \) be an extended formula, \(\xi \) a variable, and \(T\) an admitted extended term. We write
+    </p>
+
+    <p>
+    \[ \varphi [T/\xi ] \]
+    </p>
+
+    <p>
+    for the result of replacing every free occurrence of \(\xi \) in \(\varphi \) by \(T\). The operation is defined recursively for extended formulas and extended terms, with bound variables renamed alphabetically whenever required to prevent capture.
+    </p>
+
+
+    </li>
+
+    </ul>
+
+    </div>
+
+<p>
+At a quantifier or class-builder binder for \(\xi \), substitution does not enter the bound occurrences. At any other binder, it proceeds into the scope after the bound variable has, if necessary, been renamed to avoid capturing a free variable of \(T\). Bounded class terms
+and defined relations are treated through their prescribed expansions. Only free occurrences of \(\xi \) in the <em>original</em> expression are replaced; occurrences within copies of the inserted term are not subjected to the same substitution.
+</p>
+
+<p>
+Substitution may increase builder rank. In particular, inserting a class term into the condition of another class term may produce a builder of greater rank than either expression had before substitution. We therefore need to establish closure under this operation, rather
+than assuming it from the rank definition.
+</p>
+<div class="amsthmbodymetastyle">
+
+<ul class="list" style="list-style-type:none">
+
+
+   <li>
+   <p>
+   <span class="listmarker"><a id="main-autopage-241"></a>
+   Metatheorem                             <span class="textup">E.19</span>.                                                                           (Preservation                     of                    Predicative      Admissibility)<br />
+   </span> <a id="autoid-129" ></a ><a id="meta:predicativity-under-term-substitution"></a> Let \(\varphi \) be a predicative extended formula, \(\xi \) a variable, and \(T\) an admitted extended term. Suppose every item of defined notation oc-
+   curring in \(\varphi \) admits extended-term arguments of the kinds produced by the substitution and has an already justified predicative-reduction clause for them. Then the capture-avoiding expression
+   </p>
+
+   <p>
+   \[ \varphi [T/\xi ] \]
+   </p>
+
+   <p>
+   is an admitted predicative extended formula. The same conclusion holds for the defining conditions of class terms occurring within \(\varphi \).
+   </p>
+
+
+   </li>
+
+   </ul>
+
+   </div>
+<div class="amsthmproof">
+
+<a id="main-autopage-242"></a>
+
+<ul class="list" style="list-style-type:none">
+
+
+<li>
+<p>
+<span class="listmarker"> <span class="amsthmproofname">Proof.</span></span> Proceed by simultaneous structural induction on terms and predicative formulas, using the formation clauses rather than any particular sequence of reductions.
+</p>
+
+<p>
+Substitution into a primitive atomic formula produces an atomic extended formula. Its predicative reduction is justified by the Class-Term Extension Metatheorem, unless both arguments are variables, in which case it is already core predicative. For an admitted defined
+predicate, use its extended-term reduction clause. The propositional connectives and restricted quantifiers preserve predicativity; alphabetic renaming ensures that substitution does not change which occurrences are bound.
+</p>
+
+<p>
+Suppose the substitution enters a term \(U=\{\zeta \mid \psi \}\). If \(\zeta =\xi \), its bound occurrences are unaffected. Otherwise, rename \(\zeta \) fresh for \(T\) before substitution. By the induction hypothesis, \(\psi [T/\xi ]\) is predicative. Every
+constituent term of that condition is admitted and has finite builder rank. Hence the formation clause admits \(\{\zeta \mid \psi [T/\xi ]\}\) at the next rank. The bounded case follows from its general expansion. This completes the simultaneous induction. <span
+class="theoremendmark">&#x25A1;</span>
+</p>
+
+</li>
+
+</ul>
+
+</div>
+
+<p>
+This result concerns substitution into <em>predicative</em> syntax. It does not permit unrestricted quantification in a defining condition merely because it has been hidden within a definition. For arbitrary extended formulas, including formulas with unrestricted
+quantifiers, substitution is still a syntactic operation; its result need only be a well-formed extended formula, not a predicative one.
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>§4</b>&#x2003;<b>Realization Invariance.</b> </span>
+</p>
+
+<p>
+We can now show that an extended formula does not distinguish a class term from a variable representing it. This is the central justification of extended-term substitution.
+</p>
+<div class="amsthmbodymetastyle">
+
+<ul class="list" style="list-style-type:none">
+
+
+   <li>
+   <p>
+   <span class="listmarker"><a id="main-autopage-243"></a>
+   Metatheorem                                        <span class="textup">E.20</span>.                                                                                                   (Realization                             Invariance)<br />
+   </span> <a id="autoid-130" ></a ><a id="meta:realization-invariance"></a> Let \(\varphi \) be an admitted extended formula, \(\xi \) a variable, and \(T\) an admitted class term. Choose a variable \(\eta \) fresh for \(\varphi \), \(T\), and
+   \(\xi \). Suppose that all indicated substitutions produce admitted extended expressions, and interpret them as capture-avoiding. Then
+   </p>
+
+   <p>
+   \[ \{\Real _T(\eta )\} \vdash \bigl ( \varphi [T/\xi ]\leftrightarrow \varphi [\eta /\xi ] \bigr ).            \tag {RI} \]
+   </p>
+
+   <p>
+   Consequently,
+   </p>
+
+   <p>
+   \[ \vdash \varphi [T/\xi ] \leftrightarrow \exists \eta \bigl ( \Real _T(\eta )\land \varphi [\eta /\xi ] \bigr ).              \]
+   </p>
+
+   <p>
+
+
+   </p>
+
+
+   </li>
+
+   </ul>
+
+   </div>
+<div class="amsthmproof">
+
+<a id="main-autopage-244"></a>
+
+<ul class="list" style="list-style-type:none">
+
+
+<li>
+<p>
+<span class="listmarker"> <span class="amsthmproofname">Proof.</span></span> We prove \((\mathrm {RI})\) by simultaneous structural induction on extended terms and formulas. For every admitted extended term \(U\) whose indicated substitution instances are
+admitted, the accompanying induction claim is
+</p>
+
+<p>
+\[ \{\Real _T(\eta )\}\vdash U[T/\xi ]=U[\eta /\xi ].         \tag {RT} \]
+</p>
+
+<p>
+The formula induction likewise concerns only admitted substitution instances. The induction also permits any surrounding assumptions not containing the fresh variables introduced in its steps.
+</p>
+
+<p>
+For a variable \(U\ne \xi \), \((\mathrm {RT})\) is an instance of identity reflexivity. If \(U=\xi \), the claim is \(T=\eta \). Under \(\Real _T(\eta )\), its contextual expansion
+</p>
+
+<p>
+\[ \exists h\bigl (\Real _T(h)\land h=\eta \bigr ) \]
+</p>
+
+<p>
+follows by taking \(h=\eta \) and applying primitive identity introduction. This avoids invoking extended-term identity symmetry before its admissibility has been established.
+</p>
+
+<p>
+Let \(U=\{\zeta \mid \psi \}\). If \(\zeta =\xi \), the substitution does not change \(U\), so \((\mathrm {RT})\) follows by extended-term reflexivity as justified through representatives in Paragraph&nbsp;1. (Equivalently, both sides have the same contextual
+expansion.) Otherwise, choose an alphabetic variant with \(\zeta \) fresh for \(T\), \(\eta \), and the surrounding formulas. By the formula induction hypothesis,
+</p>
+
+<p>
+\[ \{\Real _T(\eta )\}\vdash \psi [T/\xi ]\leftrightarrow \psi [\eta /\xi ].            \]
+</p>
+
+<p>
+Since \(\zeta \) is not free in \(\Real _T(\eta )\), restricted universal introduction and propositional reasoning give
+</p>
+
+<p>
+\[ \{\Real _T(\eta )\}\vdash \forall _S\zeta \bigl ( \psi [T/\xi ]\leftrightarrow \psi [\eta /\xi ] \bigr ).                \]
+</p>
+
+<p>
+Class-Builder Congruence (Metatheorem&nbsp;<a href="Fundamental-Class-Builder-Laws.html#meta:class-builder-congruence">E.14</a>) then yields
+</p>
+
+<p>
+\[ \{\Real _T(\eta )\}\vdash \{\zeta \mid \psi [T/\xi ]\} = \{\zeta \mid \psi [\eta /\xi ]\}.               \]
+</p>
+
+<p>
+Both terms are admitted by the preservation theorem immediately above; thus the application of Congruence is legitimate. The case of bounded terms is handled through their defining expansions.
+</p>
+
+<p>
+For an atomic formula \(U\in V\) or \(U=V\), the term induction hypothesis gives the identities relating the two versions of each argument. Atomic replacement by equals, \((\mathrm {A})\) from Paragraph&nbsp;1, now yields the required biconditional between the
+atomic formulas. This invokes no extended-term identity-elimination rule. The propositional cases follow by ordinary reasoning. At quantifiers, rename the bound variable if necessary, use the induction hypothesis in its scope, and then apply the corresponding quantifier
+congruence; the freshness conditions ensure that no assumption is captured. Defined notation is handled through its expansion clauses. This completes the simultaneous induction.
+</p>
+
+<p>
+For the second assertion, existence gives \(\vdash \exists \eta \,\Real _T(\eta )\). Under an arbitrary realization assumption, \((\mathrm {RI})\) permits replacement of \(\varphi [T/\xi ]\) by \(\varphi [\eta /\xi ]\), and conversely. Applying existential
+introduction and elimination, with \(\eta \) fresh for the remaining assumptions and the conclusion, yields the displayed unconditional equivalence. <span class="theoremendmark">&#x25A1;</span>
+</p>
+
+</li>
+
+</ul>
+
+</div>
+
+<p>
+The conclusion is stronger than a mere correspondence between primitive expansions. It gives a derivable equivalence allowing any occurrence of a substituted class term to be handled through a fresh variable and its realization condition. The proof uses Class-Builder
+Congruence, but does not use any extended-term substitution rule of inference.
+</p>
+
+
+
+
+<p>
+<span class="nbg-section-start"><b>§5</b>&#x2003;<b>Admissible Rules and Generalized Laws.</b> </span>
+</p>
+<div class="amsthmbodymetastyle">
+
+<ul class="list" style="list-style-type:none">
+
+
+   <li>
+   <p>
+   <span class="listmarker"><a id="main-autopage-245"></a>
+   Metatheorem                              <span class="textup">E.21</span>.                                                                 (Admissibility                   of                   Extended-Term                     Rules)<br />
+   </span> <a id="autoid-131" ></a ><a id="meta:extended-term-rules"></a> Let \(S\) and \(T\) be admitted extended terms, \(\xi \) a variable, and \(\varphi \) an admitted extended formula. Whenever the indicated substitutions produce admitted
+   expressions and are capture-avoiding, the variable-based rules admit the following extended-term instances:
+   </p>
+
+   <p>
+   \[ \frac {\forall \xi \,\varphi }{\varphi [T/\xi ]} \quad \forall \text {-E}, \qquad \frac {\varphi [T/\xi ]}{\exists \xi \,\varphi } \quad \exists \text {-I}, \]
+   </p>
+
+   <p>
+   \[ \frac {}{T=T} \quad =\text {-I}, \qquad \frac {S=T\qquad \varphi [S/\xi ]} {\varphi [T/\xi ]} \quad =\text {-E}.        \]
+   </p>
+
+   <p>
+   These rules are admissible over the original variable-based deductive system; they add no new primitive inference rules.
+   </p>
+
+
+   </li>
+
+   </ul>
+
+   </div>
+<div class="amsthmproof">
+
+<a id="main-autopage-246"></a>
+
+<ul class="list" style="list-style-type:none">
+
+
+<li>
+<p>
+<span class="listmarker"> <span class="amsthmproofname">Proof.</span></span> We first observe that the original variable-based rules remain admissible when their formulas contain extended notation. Indeed, such formulas may be replaced by their primitive
+expansions. The substitution-compatibility result of Part I ensures that variable-for-variable substitution commutes with expansion up to alphabetic variation. The corresponding inference can therefore be performed in the primitive language and its result read in the
+extended notation. This observation does not presuppose any of the extended-term rules presently being justified.
+</p>
+
+<p>
+If the substituted term is a variable, the assertions follow immediately from this observation. Suppose instead that \(T\) is a class term. Choose a variable \(\eta \) fresh for \(T\), \(\varphi \), and all undischarged assumptions. Existence of realizations gives
+</p>
+
+<p>
+\[ \vdash \exists \eta \,\Real _T(\eta ).         \]
+</p>
+
+<p>
+For universal elimination, under \(\Real _T(\eta )\) the variable-based rule yields \(\varphi [\eta /\xi ]\) from \(\forall \xi \,\varphi \). Realization Invariance then yields \(\varphi [T/\xi ]\). Existential elimination discharges the realization assumption.
+</p>
+
+<p>
+For existential introduction, begin with \(\varphi [T/\xi ]\). Existence of a realization and Realization Invariance supply
+</p>
+
+<p>
+\[ \exists \eta \bigl ( \Real _T(\eta )\land \varphi [\eta /\xi ] \bigr ).             \]
+</p>
+
+<p>
+Under its witness, variable-based existential introduction applied to \(\varphi [\eta /\xi ]\) gives \(\exists \xi \,\varphi \). The auxiliary witness is then eliminated.
+</p>
+
+<p>
+For identity introduction, choose a fresh representative variable \(\eta \) for \(T\). Under \(\Real ^+_T(\eta )\), primitive identity introduction yields \(\eta =\eta \). The Atomic Representation Metatheorem then yields \(T=T\). Existence of representatives permits
+the representation assumption to be discharged.
+</p>
+
+<p>
+For identity elimination, take fresh representatives \(\alpha \) and \(\beta \) of \(S\) and \(T\). Under their representation assumptions, the Atomic Representation Metatheorem gives
+</p>
+
+<p>
+\[ S=T\leftrightarrow \alpha =\beta .       \]
+</p>
+
+<p>
+We first establish representation invariance for variable terms. Let \(x\) be a variable, and let \(\alpha \) be fresh. By \((\mathrm {R})\), the condition \(\Real _x^+(\alpha )\) is provably equivalent to \(\alpha =x\). Hence we have
+</p>
+
+<p>
+\[ \{\Real ^+_x(\alpha )\} \vdash \varphi [x/\xi ]\leftrightarrow \varphi [\alpha /\xi ].               \]
+</p>
+
+<p>
+To justify this without extended-term identity elimination, consider the primitive expansions of the displayed formulas. By substitution compatibility, these are alphabetic variants of
+</p>
+
+<p>
+\[ \varphi ^\circ [x/\xi ] \quad \text {and}\quad \varphi ^\circ [\alpha /\xi ], \]
+</p>
+
+<p>
+respectively. Primitive identity elimination establishes their equivalence under \(\alpha =x.\) Interpreting the extended formulas through their prescribed expansions gives the stated result.
+</p>
+
+<p>
+Together with Realization Invariance for class terms, this establishes representation invariance for arbitrary extended terms. Hence, under the representation assumptions,
+</p>
+
+<p>
+\[ \varphi [S/\xi ]\leftrightarrow \varphi [\alpha /\xi ] \]
+</p>
+
+<p>
+and
+</p>
+
+<p>
+\[ \varphi [T/\xi ]\leftrightarrow \varphi [\beta /\xi ].          \]
+</p>
+
+<p>
+Given \(S=T\) and \(\varphi [S/\xi ]\), we obtain \(\alpha =\beta \) and \(\varphi [\alpha /\xi ]\). Primitive identity elimination, applied after expansion, yields \(\varphi [\beta /\xi ]\), and representation invariance then yields \(\varphi [T/\xi ]\).
+</p>
+
+<p>
+Finally, existence of representatives permits the auxiliary representation assumptions to be discharged by existential elimination. This establishes the extended-term identity-elimination rule. <span class="theoremendmark">&#x25A1;</span>
+</p>
+
+</li>
+
+</ul>
+
+</div>
+
+<p>
+Consequently, previously derived rules may also be used with extended terms whenever their formation requirements are satisfied. For example, the derived Set-I rule permits
+</p>
+
+<p>
+\[ \frac {S\in T}{\Set (S)} \quad \mathrm {Set}\text {-I} \]
+</p>
+
+<p>
+with arbitrary admitted extended terms \(S\) and \(T\). The same applies to the previously derived subclasshood rules. All such uses abbreviate deductions involving variables and representatives.
+</p>
+<div class="amsthmbodymetastyle">
+
+<ul class="list" style="list-style-type:none">
+
+
+   <li>
+   <p>
+   <span class="listmarker"><a id="main-autopage-247"></a>
+   Metatheorem                          <span class="textup">E.22</span>.                                                            (Generalized                 Membership                   and                   Identity                 Laws)<br />
+   </span> <a id="autoid-132" ></a ><a id="meta:generalized-class-term-laws"></a> Let \(T=\{\xi \mid \varphi \}\) be an admitted general class term, and let \(S\) be an admitted extended term. Whenever the indicated substitutions are legitimate,
+   </p>
+
+   <p>
+   \[ \vdash S\in T \leftrightarrow \bigl (\Set (S)\land \varphi [S/\xi ]\bigr ) \]
+   </p>
+
+   <p>
+   and, for \(\alpha \) fresh for both terms,
+   </p>
+
+   <p>
+   \[ \vdash S=T \leftrightarrow \forall \alpha \bigl ( \alpha \in S \leftrightarrow \operatorname {Cond}_T(\alpha ) \bigr ).          \]
+   </p>
+
+   <p>
+
+
+   </p>
+
+
+   </li>
+
+   </ul>
+
+   </div>
+<div class="amsthmproof">
+
+<a id="main-autopage-248"></a>
+
+<ul class="list" style="list-style-type:none">
+
+
+<li>
+<p>
+<span class="listmarker"> <span class="amsthmproofname">Proof.</span></span> Choose a variable \(\zeta \) fresh for \(S\) and \(T\). The variable-argument Membership Law (Metatheorem&nbsp;<a
+href="Fundamental-Class-Builder-Laws.html#meta:membership-law-for-class-terms">E.12</a>) gives
+</p>
+
+<p>
+\[ \vdash \zeta \in T \leftrightarrow \bigl (\Set (\zeta )\land \varphi [\zeta /\xi ]\bigr ).              \]
+</p>
+
+<p>
+Universal introduction on \(\zeta \) is legitimate because the formula is a theorem and \(\zeta \) is fresh for its parameters. The admissible extended-term universal-elimination rule then yields the stated membership equivalence with \(S\) in place of \(\zeta \).
+</p>
+
+<p>
+For identity, the atomic identity reduction from Metatheorem&nbsp;<a href="The-Class-Term-Extension-Metatheorem.html#meta:class-term-extension">E.9</a> gives
+</p>
+
+<p>
+\[ \vdash S=T \leftrightarrow \forall _S\alpha \bigl (\Cond _S^+(\alpha )\leftrightarrow \Cond _T^{+}(\alpha )\bigr ).                 \]
+</p>
+
+<p>
+The variable-argument Membership Law identifies \(\Cond _S^+(\alpha )\) with \(\alpha \in S\), whether \(S\) is a variable or a class term. Moreover, \(\Cond _T^{+}(\alpha )\) is \(\operatorname {Cond}_T(\alpha )\) by definition.
+</p>
+
+<p>
+Both membership conditions imply \(\Set (\alpha )\). Consequently, their biconditional holds automatically when \(\alpha \) is not a set, and the restriction on the universal quantifier may be removed. This establishes the second law. Here the unrestricted
+formulation is an equivalent characterization of identity, not a different realization condition or an additional Class Formation principle. <span class="theoremendmark">&#x25A1;</span>
+</p>
+
+</li>
+
+</ul>
+
+</div>
+
+<p>
+We may now extend the realization abbreviation itself to admitted extended-term arguments.
+</p>
+<div class="amsthmbodydefstyle">
+
+<ul class="list" style="list-style-type:none">
+
+
+    <li>
+    <p>
+    <span class="listmarker"><a id="main-autopage-249"></a>
+    Definition                               <span class="textup">E.23</span>.                                                                                             (Extended-Term                            Realization                          Conditions)<br />
+    </span> <a id="autoid-133" ></a ><a id="def:extended-term-realization-conditions"></a> Let \(T\) be an admitted class term and \(S\) an admitted extended term. Whenever the indicated expression is admitted, define
+    </p>
+
+    <p>
+    \[ \Real _T(S) \defequiv \forall _S\alpha \bigl ( \alpha \in S\leftrightarrow \Cond _T(\alpha ) \bigr ), \]
+    </p>
+
+    <p>
+    where \(\alpha \) is chosen fresh for both terms. This agrees with the earlier abbreviation when \(S\) is a variable.
+    </p>
+
+
+    </li>
+
+    </ul>
+
+    </div>
+
+<p>
+The Generalized Identity Law, together with the equivalence of restricted and unrestricted membership specifications, now gives
+</p>
+
+<p>
+\[ \vdash S=T\leftrightarrow \Real _T(S). \]
+</p>
+
+<p>
+In the extended deductive system this is an instance of the defining Identity Principle. The present argument supplies its reconstruction through the original variable-based principles; the conservativity proof below makes the corresponding primitive deduction explicit.
+</p>
+
+<p>
+The generalized laws extend the familiar use of the four class-builder rules established in Metatheorem&nbsp;<a href="Fundamental-Class-Builder-Laws.html#meta:derived-class-builder-rules">E.15</a>. Those rules retain their original formulation with variable
+arguments. When the argument is an arbitrary extended term, the generalized laws provide the corresponding inferences directly. Thus class-builder notation may now be used with extended terms throughout, without introducing additional primitive inference rules.
+</p>
+
+</section>
+
+</main>
+
+<footer>
+
+
+<div class="book-pagination">
+
+<p>
+<a href="Fundamental-Class-Builder-Laws.html" class="linkhome" >
+Previous section</a><a href="Bounded-Class-Builder-Laws-Conservativity.html" class="linkhome" >
+Next section</a>
+</p>
+</div>
+
+</footer>
+
+
+<nav class="botnavigation"><a href="index.html" class="linkhome" >
+Home</a></nav>
+
+</div><!-- grid -->
+<script id="gentzen-reference-index" type="application/json">{"def:successor": ["2.1.1", "Arithmetic.html"], "def:von-neumann-numerals": ["2.1.3", "Arithmetic.html"], "prop:succ-are-sets": ["2.1.4", "Arithmetic.html"], "def:inductive-class": ["2.1.5", "Arithmetic.html"], "def:natural-numbers": ["2.1.6", "Arithmetic.html"], "prop:natural-numbers-form-set": ["2.1.7", "Arithmetic.html"], "th:peano1": ["2.1.8", "Arithmetic.html"], "th:peano2": ["2.1.9", "Arithmetic.html"], "prop:nat-ind-set": ["2.1.10", "Arithmetic.html"], "le:successor": ["2.1.11", "Arithmetic.html"], "cor:successor-membership": ["2.1.12", "Arithmetic.html"], "cor:successor-inclusion": ["2.1.13", "Arithmetic.html"], "prop:existence-uniqueness-class-formation": ["1.5.2", "Axiom-Class-Formation.html"], "rule:containment": ["1.8.1", "Axiom-Containment.html"], "def:transitive-class": ["1.8.2", "Axiom-Containment.html"], "rule:transitivity-intro": ["1.8.3", "Axiom-Containment.html"], "rule:transitivity-elim": ["1.8.4", "Axiom-Containment.html"], "def:downward-closed-class": ["1.8.5", "Axiom-Containment.html"], "rule:downward-closure-intro": ["1.8.6", "Axiom-Containment.html"], "rule:downward-closure-elim": ["1.8.7", "Axiom-Containment.html"], "prop:V-transitive": ["1.8.8", "Axiom-Containment.html"], "prop:V-downward-closed": ["1.8.9", "Axiom-Containment.html"], "prop:characterization-of-containment": ["1.8.10", "Axiom-Containment.html"], "def:downward-complete-class": ["1.8.11", "Axiom-Containment.html"], "prop:V-downward-complete": ["1.8.12", "Axiom-Containment.html"], "prop:characterization-of-containment-via-DC": ["1.8.13", "Axiom-Containment.html"], "prop:subclasshood-antisymmetric": ["1.4.1", "Axiom-Extensionality.html"], "prop:extensional-equality": ["1.4.2", "Axiom-Extensionality.html"], "rule:mutual-inclusion": ["1.4.3", "Axiom-Extensionality.html"], "rule:non-inclusion-intro": ["1.4.4", "Axiom-Extensionality.html"], "rule:membership-difference": ["1.4.5", "Axiom-Extensionality.html"], "def:restricted-universal-quantification": ["1.4.6", "Axiom-Extensionality.html"], "def:restricted-existential-quantification": ["1.4.7", "Axiom-Extensionality.html"], "rule:restricted-forall-i": ["1.4.8", "Axiom-Extensionality.html"], "rule:restricted-forall-e": ["1.4.9", "Axiom-Extensionality.html"], "rule:restricted-exists-i": ["1.4.10", "Axiom-Extensionality.html"], "rule:restricted-exists-e": ["1.4.11", "Axiom-Extensionality.html"], "prop:uniqueness-class-specification": ["1.4.12", "Axiom-Extensionality.html"], "meta:generalized-bounded-builder-laws": ["E.24", "Bounded-Class-Builder-Laws-Conservativity.html"], "meta:adequacy-of-primitive-expansion": ["E.25", "Bounded-Class-Builder-Laws-Conservativity.html"], "meta:conservativity-of-class-term-notation": ["E.26", "Bounded-Class-Builder-Laws-Conservativity.html"], "def:class-builder-notation": ["1.6.1", "Class-Builder-Notation.html"], "def:canonical-membership-condition": ["1.6.2", "Class-Builder-Notation.html"], "def:realization-of-class-term": ["1.6.3", "Class-Builder-Notation.html"], "def:class-builder-specification-principle": ["1.6.4", "Class-Builder-Notation.html"], "def:class-builder-identification-principle": ["1.6.5", "Class-Builder-Notation.html"], "prop:class-builder-identity-law": ["1.6.6", "Class-Builder-Notation.html"], "rule:class-builder-identity-intro": ["1.6.7", "Class-Builder-Notation.html"], "rule:class-builder-identity-elim": ["1.6.8", "Class-Builder-Notation.html"], "prop:class-builder-restricted-membership-specification": ["1.6.9", "Class-Builder-Notation.html"], "prop:class-builder-membership-law": ["1.6.10", "Class-Builder-Notation.html"], "rule:class-builder-membership-intro": ["1.6.11", "Class-Builder-Notation.html"], "rule:class-builder-membership-elim": ["1.6.12", "Class-Builder-Notation.html"], "def:bounded-class-builder-notation": ["1.6.13", "Class-Builder-Notation.html"], "rule:bounded-class-builder-membership-intro": ["1.6.14", "Class-Builder-Notation.html"], "rule:bounded-class-builder-membership-elim1": ["1.6.15", "Class-Builder-Notation.html"], "rule:bounded-class-builder-membership-elim2": ["1.6.16", "Class-Builder-Notation.html"], "prop:bounded-class-builder-subclass": ["1.6.17", "Class-Builder-Notation.html"], "def:core-predicative-formulas": ["D.1", "Class-Formation-Syntax.html"], "meta:restricted-unrestricted-class-formulation": ["D.2", "Class-Formation-Syntax.html"], "def:predicative-reduction": ["D.3", "Class-Formation-Syntax.html"], "def:justification-of-predicative-reduction": ["D.4", "Class-Formation-Syntax.html"], "def:predicative-extended-formula": ["D.5", "Class-Formation-Syntax.html"], "meta:equivalence-of-predicative-reductions": ["D.6", "Class-Formation-Syntax.html"], "meta:class-formation-by-predicative-reduction": ["D.7", "Class-Formation-Syntax.html"], "meta:predicative-reduction-of-subclasshood": ["D.8", "Class-Formation-Syntax.html"], "def:general-class-terms": ["E.1", "Class-Term-Syntax-Contextual-Elimination.html"], "def:bounded-class-terms": ["E.2", "Class-Term-Syntax-Contextual-Elimination.html"], "def:builder-rank": ["E.3", "Class-Term-Syntax-Contextual-Elimination.html"], "def:technical-canonical-membership-condition": ["E.4", "Class-Term-Syntax-Contextual-Elimination.html"], "def:technical-realization-of-class-term": ["E.5", "Class-Term-Syntax-Contextual-Elimination.html"], "def:contextual-elimination": ["E.6", "Class-Term-Syntax-Contextual-Elimination.html"], "def:primitive-expansion-with-class-terms": ["E.7", "Class-Term-Syntax-Contextual-Elimination.html"], "meta:syntactic-contextual-elimination": ["E.8", "Class-Term-Syntax-Contextual-Elimination.html"], "meta:representation-of-atomic-formulas": ["E.16", "Extended-Term-Substitution-Admissibility.html"], "meta:predicative-reduction-of-term-relations": ["E.17", "Extended-Term-Substitution-Admissibility.html"], "def:extended-term-substitution": ["E.18", "Extended-Term-Substitution-Admissibility.html"], "meta:predicativity-under-term-substitution": ["E.19", "Extended-Term-Substitution-Admissibility.html"], "meta:realization-invariance": ["E.20", "Extended-Term-Substitution-Admissibility.html"], "meta:extended-term-rules": ["E.21", "Extended-Term-Substitution-Admissibility.html"], "meta:generalized-class-term-laws": ["E.22", "Extended-Term-Substitution-Admissibility.html"], "def:extended-term-realization-conditions": ["E.23", "Extended-Term-Substitution-Admissibility.html"], "meta:membership-law-for-class-terms": ["E.12", "Fundamental-Class-Builder-Laws.html"], "meta:identity-law-for-class-terms": ["E.13", "Fundamental-Class-Builder-Laws.html"], "meta:class-builder-congruence": ["E.14", "Fundamental-Class-Builder-Laws.html"], "meta:derived-class-builder-rules": ["E.15", "Fundamental-Class-Builder-Laws.html"], "def:uniqueness": ["B.1", "Gentzen-ND.html"], "def:unique-existence": ["B.2", "Gentzen-ND.html"], "rule:uniqueness-intro": ["B.3", "Gentzen-ND.html"], "rule:unique-existence-intro": ["B.4", "Gentzen-ND.html"], "rule:unique-existence-elim": ["B.5", "Gentzen-ND.html"], "rule:iff-sym": ["B.6", "Gentzen-ND.html"], "rule:nc": ["B.7", "Gentzen-ND.html"], "def:set": ["1.2.1", "Sets-Proper-Classes.html"], "def:proper-class": ["1.2.2", "Sets-Proper-Classes.html"], "rule:set-I": ["1.2.3", "Sets-Proper-Classes.html"], "prop:proper-classes-are-never-members": ["1.2.4", "Sets-Proper-Classes.html"], "def:subclass": ["1.3.1", "Subclasses.html"], "prop:subclasshood-reflexive": ["1.3.2", "Subclasses.html"], "def:proper-subclass": ["1.3.3", "Subclasses.html"], "prop:proper-subclasshood-irreflexive": ["1.3.4", "Subclasses.html"], "rule:subset-i": ["1.3.5", "Subclasses.html"], "rule:subset-e": ["1.3.6", "Subclasses.html"], "prop:subclasshood-transitive": ["1.3.7", "Subclasses.html"], "rule:subset-trans": ["1.3.8", "Subclasses.html"], "prop:identity-implies-mutual-subclasshood": ["1.3.9", "Subclasses.html"], "meta:class-term-extension": ["E.9", "The-Class-Term-Extension-Metatheorem.html"], "meta:uniqueness-of-class-term-realizations": ["E.10", "The-Class-Term-Extension-Metatheorem.html"], "meta:predicative-admissibility-of-class-term-formulas": ["E.11", "The-Class-Term-Extension-Metatheorem.html"], "def:universe": ["1.7.1", "The-First-Classes.html"], "prop:every-set-in-V": ["1.7.2", "The-First-Classes.html"], "prop:membership-in-V": ["1.7.3", "The-First-Classes.html"], "rule:universe-membership-intro": ["1.7.4", "The-First-Classes.html"], "prop:proper-classes-outside-V": ["1.7.5", "The-First-Classes.html"], "prop:every-class-subclass-of-V": ["1.7.6", "The-First-Classes.html"], "def:empty-class": ["1.7.7", "The-First-Classes.html"], "prop:nothing-belongs-to-empty-class": ["1.7.8", "The-First-Classes.html"], "rule:empty-class-elim": ["1.7.9", "The-First-Classes.html"], "prop:empty-class-subclass-of-every-class": ["1.7.10", "The-First-Classes.html"], "def:russell-class": ["1.7.11", "The-First-Classes.html"], "prop:russell-not-self-membered": ["1.7.12", "The-First-Classes.html"], "prop:russell-class-proper": ["1.7.13", "The-First-Classes.html"], "def:russell-subclass": ["1.7.14", "The-First-Classes.html"], "prop:russell-subclasses-not-self-membered": ["1.7.15", "The-First-Classes.html"], "prop:diagonal-exclusion": ["1.7.16", "The-First-Classes.html"], "prop:missing-subclass": ["1.7.17", "The-First-Classes.html"]}</script>
+<script defer src="assets/gentzen.js?v=7a96abcc50d4"></script><span title="Experimental source revision 7a96abcc50d4" style="position:fixed;right:12px;bottom:10px;z-index:90;padding:4px 8px;border:1px solid #8887;border-radius:4px;background:#333;color:#eee;font:12px system-ui,sans-serif;opacity:.85;pointer-events:none">Development preview</span>
+</body>
+</html>

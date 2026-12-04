@@ -2055,8 +2055,14 @@ document.addEventListener('DOMContentLoaded', () => {
       tokens[0] === '\\forall' && tokens[1] === '_' && tokens[2] === 'S' ? 3 : 0;
     if (!prefix || !BINDER_VAR.test(tokens[prefix] || '')) return null;
     const binder = tokens[prefix];
-    if (builderTokens(identity.witness).includes(binder) ||
-        builderTokens(identity.term).includes(binder)) return null;
+    if (builderTokens(identity.witness).includes(binder)) return null;
+    // The specification variable is allowed to be the builder's own bound
+    // variable. In A={x|phi(x)}, the x inside that general builder is bound,
+    // not a free parameter that the specification quantifier can capture.
+    // For other variables (and bounded builders, whose domain may contain
+    // parameters) retain the conservative rejection of possible capture.
+    const general = parseGeneralBuilder(builderTokens(identity.term));
+    if (builderTokens(identity.term).includes(binder) && general?.binder!==binder) return null;
     const pair = builderSplitBiconditional(tokens.slice(prefix + 1));
     const membership = pair && builderSplitBinary(pair[0], '\\in');
     if (!membership || membership[0].length !== 1 ||
@@ -2866,6 +2872,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const discharge = pending?.match(/^(?:\\to-I|\\neg-I|CR|\\forall_S-I|\\subseteq-I),([1-9][0-9]*)$/);
         if (discharge) {
           dependencyLists[0] = dependencyLists[0].filter(leaf => leaf.tag !== discharge[1]);
+        } else {
+          const scoped=pending?.match(/^(?:Trans-I|\\Unique-I),([1-9][0-9]*),([1-9][0-9]*)$/);
+          const down=pending?.match(/^Down-I,([1-9][0-9]*)$/);
+          const tags=scoped?scoped.slice(1):down?down.slice(1):[];
+          if(tags.length)dependencyLists[0]=dependencyLists[0].filter(leaf=>!tags.includes(leaf.tag));
         }
       } else if (arity === 2) {
         const discharge = pending?.match(/^\\exists-E,([1-9][0-9]*)$/);
@@ -3024,6 +3035,15 @@ document.addEventListener('DOMContentLoaded', () => {
     if (rule.kind === 'restricted') return restrictedLabel(rule, actual);
     const expected = normalizeRuleLabel(rule.label);
     const observed = normalizeRuleLabel(actual);
+    if(rule.kind==='scoped'){
+      const count=rule.discharges.length;
+      const expectedParts=expected.split(','), observedParts=observed.split(',');
+      if(expectedParts.length!==count+1||observedParts.length!==count+1||
+          expectedParts[0]!==observedParts[0])return null;
+      const tags=observedParts.slice(1);
+      if(tags.some(tag=>!/^[1-9]\d*$/.test(tag))||new Set(tags).size!==count)return null;
+      return {tag:null,tags};
+    }
     if (rule.kind !== 'subproof') return expected === observed ? {tag: null} : null;
     const schematic = expected.match(/^(.*),([A-Za-z0-9]+)$/);
     const concrete = observed.match(/^(.*),([1-9]\d*)$/);
@@ -3106,6 +3126,41 @@ document.addEventListener('DOMContentLoaded', () => {
       if (normalizeRuleLabel(content.content).includes(',') && labelNumbers(content.content).includes(tag)) return false;
     }
     return true;
+  }
+
+  // Match a complete branch against one or more discharged assumptions.
+  // Eigenvariables may be determined by the assumptions, not by the root.
+  function matchScopedApplication(rule, branches, conclusion, labelInfo, source) {
+    if(branches.length!==1||labelInfo.tags.length!==rule.assumptions.length)return null;
+    const branch=source.slice(branches[0].start,branches[0].end);
+    if(/\\(?:vdots|cdots|ldots)\b/.test(branch))return null;
+    const matched=matchRule(rule,[branches[0].formula],conclusion);
+    if(!matched)return null;
+    const dependencies=forallStarDependencies(branch);
+    if(!dependencies)return null;
+    const bindings=Object.assign(Object.create(null),matched.bindings);
+    const tags=labelInfo.tags;
+    for(let i=0;i<tags.length;i++){
+      const tag=tags[i];
+      if(tagIsDischargedWithin(branch,tag))return null;
+      const leaves=dependencies.filter(leaf=>leaf.tag===tag);
+      if(!leaves.length)return null;
+      for(const leaf of leaves){
+        const copy=Object.assign(Object.create(null),bindings);
+        if(!unifyWithClassTerms(rule.assumptions[i],leaf.formula,rule.vars,copy))return null;
+        Object.assign(bindings,copy);
+      }
+    }
+    if(rule.vars.some(v=>!Object.hasOwn(bindings,v)))return null;
+    const eigen=rule.eigens.map(v=>bindings[v]);
+    if(eigen.some(v=>!v||!SIMPLE_VAR.test(v))||new Set(eigen).size!==eigen.length)return null;
+    for(const variable of eigen){
+      if(restrictedHasFreeVariable(conclusion,variable)!==false)return null;
+      for(const leaf of dependencies){
+        if(!tags.includes(leaf.tag)&&restrictedHasFreeVariable(leaf.formula,variable)!==false)return null;
+      }
+    }
+    return {bindings,order:[0],scopedTags:tags};
   }
 
   // Eqv-Rep is a theorem-based contextual rule, not token-for-token
@@ -3279,7 +3334,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     return info ? {bindings: {}, order: [0], uniquenessIntro: info} : null;
                   })()
                 : matchUniqueApplication(candidate, branches, arg.content)
-              : matchRule(candidate, branches.map(branch => branch.formula), arg.content);
+              : candidate.kind === 'scoped'
+                ? matchScopedApplication(candidate, branches, arg.content, candidateLabel, source)
+                : matchRule(candidate, branches.map(branch => branch.formula), arg.content);
           if (!candidateMatch) continue;
           if (candidate.kind === 'subproof' && !isSafeSubproof(
                 candidate, arg.content,
@@ -3295,6 +3352,7 @@ document.addEventListener('DOMContentLoaded', () => {
             id: hits.length, rule, bindings: matched.bindings,
             premiseOrder: matched.order,
             dischargeTag: matchedLabel.tag,
+            scopedTags: matched.scopedTags,
             restricted: matched.restricted,
             builder: matched.builder,
             andConSide: matched.andConSide,
@@ -3797,6 +3855,13 @@ ${equivSecond}
       }
       replacement = replacement.replaceAll('@@PE_DISCHARGE@@',
         hit.dischargeTag);
+    }
+    if(hit.rule.kind==='scoped'){
+      for(let i=0;i<hit.rule.discharges.length;i++){
+        const slot='@@PE_DISCHARGE_'+hit.rule.discharges[i]+'@@';
+        if(!hit.scopedTags?.[i]||!replacement.includes(slot))throw new Error('Missing scoped discharge marker');
+        replacement=replacement.replaceAll(slot,hit.scopedTags[i]);
+      }
     }
     replacement = freshenLocalDischarges(source, replacement, hit.rule.locals);
     if (hit.premiseOrder?.length === 2 && hit.premiseOrder[0] === 1) {

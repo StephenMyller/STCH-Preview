@@ -3206,36 +3206,39 @@ document.addEventListener('DOMContentLoaded', () => {
     return null;
   }
 
-  function findApplications(source, rules) {
-    const stack = [];
-    const hits = [];
-    let label = null;
-    const command = /\\(AxiomC|UnaryInfC|BinaryInfC|TrinaryInfC|QuaternaryInfC|QuinaryInfC|RightLabel|RL)\b/g;
+  // One source traversal shared by rules and propositions. Source spans
+  // are preserved because the transformer grafts authored TeX.
+  function scanProofInferences(source) {
+    const stack=[], inferences=[];
+    let label=null, malformed=false;
+    const command=/\\(AxiomC|UnaryInfC|BinaryInfC|TrinaryInfC|QuaternaryInfC|QuinaryInfC|RightLabel|RL)\b/g;
+    const arities={UnaryInfC:1,BinaryInfC:2,TrinaryInfC:3,QuaternaryInfC:4,QuinaryInfC:5};
     let match;
-    while ((match = command.exec(source))) {
-      const name = match[1];
-      const arg = braced(source, command.lastIndex);
-      if (!arg) continue;
-      command.lastIndex = arg.end;
-      if (name === 'RightLabel' || name === 'RL') {
-        label = {value: arg.content.trim(), start: match.index,
-                 end: arg.end, command: name};
+    while ((match=command.exec(source))) {
+      const name=match[1], arg=braced(source,command.lastIndex);
+      if(!arg){malformed=true;continue;}
+      command.lastIndex=arg.end;
+      if(name==='RightLabel'||name==='RL'){
+        label={value:arg.content.trim(),start:match.index,end:arg.end,command:name};
         continue;
       }
-      if (name === 'AxiomC') {
-        stack.push({formula: arg.content, start: match.index, end: arg.end});
-        label = null;
-        continue;
+      if(name==='AxiomC'){
+        stack.push({formula:arg.content,start:match.index,end:arg.end});
+        label=null;continue;
       }
-      const arity = {
-        UnaryInfC: 1, BinaryInfC: 2, TrinaryInfC: 3,
-        QuaternaryInfC: 4, QuinaryInfC: 5
-      }[name];
-      if (!arity || stack.length < arity) {
-        label = null;
-        continue;
-      }
-      const branches = stack.splice(-arity, arity);
+      const arity=arities[name];
+      if(!arity||stack.length<arity){malformed=true;label=null;continue;}
+      const branches=stack.splice(-arity,arity);
+      inferences.push({branches,label,arg,arity});
+      stack.push({formula:arg.content,start:branches[0].start,end:arg.end});
+      label=null;
+    }
+    return {inferences,roots:stack,malformed};
+  }
+
+  function findApplications(source, rules, scanned=scanProofInferences(source)) {
+    const hits=[];
+    for(const {branches,label,arg,arity} of scanned.inferences) {
       if (label) {
         let rule = null, matchedLabel = null, matched = null;
         if (arity === 1 && isForallIStarLabel(label.value)) {
@@ -3308,8 +3311,6 @@ document.addEventListener('DOMContentLoaded', () => {
           });
         }
       }
-      stack.push({formula: arg.content, start: branches[0].start, end: arg.end});
-      label = null;
     }
     return hits;
   }
@@ -3322,35 +3323,9 @@ document.addEventListener('DOMContentLoaded', () => {
     return match ? match[1] : null;
   }
 
-  function findPropositionApplications(source, propositions) {
-    const stack = [];
-    const hits = [];
-    let label = null;
-    const command = /\\(AxiomC|UnaryInfC|BinaryInfC|TrinaryInfC|QuaternaryInfC|QuinaryInfC|RightLabel|RL)\b/g;
-    const arities = {UnaryInfC: 1, BinaryInfC: 2, TrinaryInfC: 3,
-                     QuaternaryInfC: 4, QuinaryInfC: 5};
-    let match;
-    while ((match = command.exec(source))) {
-      const name = match[1];
-      const arg = braced(source, command.lastIndex);
-      if (!arg) continue;
-      command.lastIndex = arg.end;
-      if (name === 'RightLabel' || name === 'RL') {
-        label = {value: arg.content.trim(), start: match.index,
-                 end: arg.end, command: name};
-        continue;
-      }
-      if (name === 'AxiomC') {
-        stack.push({formula: arg.content, start: match.index, end: arg.end});
-        label = null;
-        continue;
-      }
-      const arity = arities[name];
-      if (!arity || stack.length < arity) {
-        label = null;
-        continue;
-      }
-      const branches = stack.splice(-arity, arity);
+  function findPropositionApplications(source, propositions, scanned=scanProofInferences(source)) {
+    const hits=[];
+    for(const {branches,label,arg,arity} of scanned.inferences) {
       const id = label && referencedProposition(label.value);
       const proposition = id && propositions[id];
       if (proposition && (arity === 1 || arity === 2)) {
@@ -3377,16 +3352,16 @@ document.addEventListener('DOMContentLoaded', () => {
           break;
         }
       }
-      stack.push({formula: arg.content, start: branches[0].start, end: arg.end});
-      label = null;
     }
     return hits;
   }
 
   function allApplications(source, rules, propositions) {
-    const ruleHits = findApplications(source, rules).map(hit =>
+    const scanned=scanProofInferences(source);
+    if(scanned.malformed||scanned.roots.length!==1) return [];
+    const ruleHits = findApplications(source, rules, scanned).map(hit =>
       ({...hit, type: 'rule'}));
-    const propositionHits = findPropositionApplications(source, propositions);
+    const propositionHits = findPropositionApplications(source, propositions, scanned);
     const hits = ruleHits.concat(propositionHits).sort((a, b) =>
       a.labelStart - b.labelStart);
     hits.forEach((hit, index) => { hit.id = index; });
@@ -3691,9 +3666,36 @@ ${equivSecond}
     return derivation;
   }
 
-  function expandOnce(source, id, rules, propositions) {
-    const hit = allApplications(source, rules, propositions).find(item => item.id === id);
+  // Structural contract, not a logical proof checker. Reject any rewrite
+  // that changes the surrounding source, leaves placeholders, disconnects
+  // the subtree or changes the conclusion of the selected inference.
+  function validateExpansion(source, hit, next) {
+    if(typeof next!=='string') throw new Error('Expansion returned no proof source');
+    const before=source.slice(0,hit.start), after=source.slice(hit.end);
+    if(!next.startsWith(before)||!next.endsWith(after)||next.length<before.length+after.length)
+      throw new Error('Expansion modified source outside the selected inference');
+    const replacement=next.slice(before.length,next.length-after.length);
+    if(/@@PE_(?:PREMISE|LOCAL|DISCHARGE)/.test(replacement))
+      throw new Error('Expansion contains an unresolved proof placeholder');
+    const parsed=scanProofInferences(replacement);
+    if(parsed.malformed||parsed.roots.length!==1)
+      throw new Error('Expansion did not produce one connected proof subtree');
+    if(formulaKey(parsed.roots[0].formula)!==formulaKey(hit.originalConclusion))
+      throw new Error('Expansion changed the conclusion of the selected inference');
+    return next;
+  }
+
+  function expandApplication(source, hit) {
     if (!hit) return null;
+    return validateExpansion(source, hit, transformApplication(source, hit));
+  }
+
+  function expandOnce(source, id, rules, propositions) {
+    return expandApplication(source,
+      allApplications(source,rules,propositions).find(item=>item.id===id));
+  }
+
+  function transformApplication(source, hit) {
     if (hit.type === 'proposition') {
       const substitutions = freshSubstitutions(source, hit);
       let replacement = hit.boundedSubclass
@@ -3828,7 +3830,7 @@ ${equivSecond}
     const application = allApplications(source, rules, propositions)
       .find(hit => hit.id === id);
     if (!application) return null;
-    let next = expandOnce(source, id, rules, propositions);
+    let next = expandApplication(source, application);
     if (!next) return null;
     const origins = application.type === 'proposition'
       ? [application.proposition] : [];
@@ -3840,7 +3842,7 @@ ${equivSecond}
         hit.proposition.id !== application.proposition.id
       );
       if (forwarded) {
-        const further = expandOnce(next, forwarded.id, rules, propositions);
+        const further = expandApplication(next, forwarded);
         if (further) {
           next = further;
           origins.push(forwarded.proposition);

@@ -2168,6 +2168,37 @@ document.addEventListener('DOMContentLoaded', () => {
   // their T argument denotes a whole admitted class term, not one letter.
   // Recognize only the two declared law shapes. This is not general formula
   // matching; every occurrence of the term must agree syntactically.
+  // Match current explicit builder-law schemata. The defining body is a
+  // formula, not a one-letter term binding. Check every occurrence.
+  function matchExplicitBuilderLaw(proposition, variant, premise, conclusion) {
+    if(variant.kind!=='theorem'||builderFormulaKey(premise))return null;
+    const membership=proposition.id==='prop:class-builder-membership-law';
+    const restricted=proposition.id==='prop:class-builder-restricted-membership-specification';
+    if(!membership&&!restricted)return null;
+    if(!variant.conclusion.includes('\\varphi')||!variant.template.includes('\\{\\xi\\mid\\varphi\\}'))return null;
+    let tokens=builderStripGrouping(builderTokens(conclusion)), binder=null;
+    if(restricted){
+      const offset=tokens[0]==='\\forall_S'?1:
+        tokens[0]==='\\forall'&&tokens[1]==='_'&&tokens[2]==='S'?3:0;
+      if(!offset||!BINDER_VAR.test(tokens[offset]||''))return null;
+      binder=tokens[offset];tokens=tokens.slice(offset+1);
+    }
+    const pair=builderSplitBiconditional(tokens);
+    if(!pair)return null;
+    const data=parseBuilderMembership(builderJoin(pair[0]));
+    if(!data)return null;
+    if(restricted&&(data.witness!==binder||
+       (builderTokens(data.term).includes(binder)&&data.binder!==binder)))return null;
+    const instance=instantiateBuilderBody(data.body,data.binder,data.witness);
+    if(instance===null)return null;
+    if(membership){
+      const rhs=builderSplitBinary(pair[1],'\\land');
+      if(!rhs||builderFormulaKey(builderJoin(rhs[0]))!==builderFormulaKey('\\Set('+data.witness+')')||
+         builderFormulaKey(builderJoin(rhs[1]))!==builderFormulaKey(instance))return null;
+    }else if(builderFormulaKey(builderJoin(pair[1]))!==builderFormulaKey(instance))return null;
+    return {bindings:membership?{a:data.witness}:{u:binder},order:[0],explicitBuilderLaw:data};
+  }
+
   function matchClassTermLawInstance(proposition, variant, premise, conclusion) {
     const kind = proposition.id === 'prop:class-builder-membership-law'
       ? {op: '\\in', condition: 'Cond', variable: 'a'}
@@ -3446,6 +3477,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const matched = (arity === 1 && (
             matchBoundedSubclassProposition(proposition, variant,
               branches[0].formula, arg.content) ||
+            matchExplicitBuilderLaw(proposition, variant, branches[0].formula, arg.content) ||
             matchClassTermLawInstance(proposition, variant,
               branches[0].formula, arg.content))) ||
             matchRule(schematic, branches.map(branch=>branch.formula), arg.content);
@@ -3453,6 +3485,7 @@ document.addEventListener('DOMContentLoaded', () => {
           hits.push({type: 'proposition', proposition, variant,
             rule: {fresh: proposition.fresh}, bindings: matched.bindings,
             boundedSubclass: matched.boundedSubclass,
+            explicitBuilderLaw: matched.explicitBuilderLaw,
             premiseSources: (arity === 1 ? [0] : matched.order)
               .map(i=>source.slice(branches[i].start,branches[i].end)),
             start: branches[0].start, end: arg.end,
@@ -3828,11 +3861,47 @@ ${equivSecond}
     return result;
   }
 
+  // Instantiate the registered authored derivation, retaining its citations.
+  // Replace placeholders in one pass so inserted formulas are not rewritten.
+  function explicitBuilderLawProof(hit, substitutions) {
+    const data=hit.explicitBuilderLaw;
+    const template=hit.variant.template;
+    const commands=/\\(?:AxiomC|UnaryInfC|BinaryInfC|TrinaryInfC|QuaternaryInfC|QuinaryInfC)\b/g;
+    const found=[];let match;
+    while((match=commands.exec(template))){
+      const arg=braced(template,commands.lastIndex);
+      if(!arg)throw Error('Malformed builder-law template');
+      found.push(arg);commands.lastIndex=arg.end;
+    }
+    let result=template;
+    const slots=/\\\{\\xi\\mid\\varphi\\\}|\\varphi\[([au])\/\\xi\]|(?<![A-Za-z\\])[au](?![A-Za-z])/g;
+    for(let i=found.length-1;i>=0;i--){
+      const arg=found[i];
+      let formula;
+      if(i===found.length-1)formula=hit.originalConclusion;
+      else formula=arg.content.replace(slots,(whole,at)=>{
+        if(whole==='\\{\\xi\\mid\\varphi\\}')return data.term;
+        if(at){
+          const witness=substitutions[at];
+          if(!witness)throw Error('Unbound builder-law formula argument');
+          const body=instantiateBuilderBody(data.body,data.binder,witness);
+          if(body===null)throw Error('Unsafe builder-law substitution');
+          // Preserve grouping of formula-valued substitution slots.
+          return ' ('+body+') ';
+        }
+        return substitutions[whole]||whole;
+      });
+      result=result.slice(0,arg.start+1)+formula+result.slice(arg.end-1);
+    }
+    return result;
+  }
+
   function transformApplication(source, hit) {
     if (hit.type === 'proposition') {
       const substitutions = freshSubstitutions(source, hit);
       let replacement = hit.boundedSubclass
         ? boundedSubclassProof(hit, substitutions)
+        : hit.explicitBuilderLaw ? explicitBuilderLawProof(hit,substitutions)
         : instantiateTemplate(hit.variant.template, substitutions, hit.originalConclusion);
       replacement = freshenLocalDischarges(source, replacement, hit.variant.locals);
       if (hit.variant.kind === 'theorem') {
@@ -4066,7 +4135,7 @@ ${equivSecond}
       const ruleId = ids.find(id => id.startsWith('rule:'));
       if (ruleId) {
         const registered = rules.find(rule => rule.id === ruleId);
-        const name = registered?.label?.replace(/\\\(|\\\)/g, '').trim() ||
+        const name = registered?.label?.trim() ||
           ruleId.slice('rule:'.length).replace(/-/g, ' ');
         return 'Derived Rule — ' + name;
       }
@@ -4325,7 +4394,26 @@ ${equivSecond}
       statusRow.append(strip);
     }
     renderFoundationStrip();
+    typesetExplorerText(title.querySelector('.pe-current-result'));
 
+    function typesetExplorerText(element) {
+      if(!element||!/\\\(|\\\[|\$/.test(element.textContent||''))return;
+      // Use the very same mixed-mode parser as inference labels. This also
+      // handles dollar-delimited math if the page's MathJax scan does not.
+      // Defer until the per-proof math cache has been initialized.
+      Promise.resolve().then(async()=>{
+        const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT);
+        const nodes=[];let node;
+        while((node=walker.nextNode())){
+          if(/\\\(|\\\[|\$/.test(node.nodeValue||''))nodes.push(node);
+        }
+        for(const node of nodes){
+          const original=node.nodeValue;
+          const rendered=await proofLabel(original);
+          if(node.isConnected&&node.nodeValue===original)node.replaceWith(rendered);
+        }
+      }).catch(error=>console.warn('Proof Explorer label typesetting:',error));
+    }
     function dependencyLink(node, text) {
       if (!node.url) return document.createTextNode(text);
       const link = document.createElement('a');
@@ -4481,6 +4569,7 @@ ${equivSecond}
     depsToggle.addEventListener('click', () => {
       if(!dependencyPanelReady){
         renderDependencies();
+        typesetExplorerText(sidebar);
         dependencyPanelReady=true;
       }
       sidebar.hidden = !sidebar.hidden;

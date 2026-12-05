@@ -5290,6 +5290,22 @@ ${equivSecond}
     .pe-commentary-progress { font-size: .75rem; opacity: .6; }
     .pe-commentary-inner { position: relative; }
     .pe-commentary-head { position: absolute; top: -.35rem; right: -.5rem; }
+    /* A small dedicated grip keeps prose selectable and never steals
+       dragging gestures from the proof canvas. */
+    .pe-commentary-panel .pe-commentary-grip {
+      position: absolute; top: -.78rem; left: 50%; transform: translateX(-50%);
+      width: 2.7rem; height: .85rem; padding: 0; border: 0;
+      background: transparent; cursor: grab; touch-action: none;
+      user-select: none; z-index: 1;
+    }
+    .pe-commentary-grip::before {
+      content: ''; display: block; width: 1.65rem; height: 3px;
+      border-radius: 2px; margin: auto; background: currentColor; opacity: .3;
+    }
+    .pe-commentary-grip:hover::before, .pe-commentary-grip:focus-visible::before { opacity: .8; }
+    .pe-commentary-panel.pe-commentary-dragging .pe-commentary-grip { cursor: grabbing; }
+    .pe-commentary-panel.pe-commentary-docked .pe-commentary-grip,
+    .pe-commentary-panel.pe-commentary-completion .pe-commentary-grip { display: none; }
     .pe-commentary-title { display: none; }
     .pe-commentary-body { line-height: 1.5; font-size: .94rem; padding-right: .9rem; }
     .pe-commentary-body p { margin: .15rem 0 .45rem; max-width: none; }
@@ -5445,7 +5461,8 @@ ${equivSecond}
     const status = document.createElement('p'); status.className = 'pe-commentary-status';
     status.setAttribute('role', 'status');
     let index = 0;
-    const visited = new Map(), placements = new Map();
+    const visited = new Map(), placements = new Map(), manualPositions = new Map();
+    let drag = null;
     let positionFrame = 0, allowUndock = false;
     let displayedIndex = -1, pendingReveal = false, fade = null, navigation = 0;
     let suppressDependencyRefresh = false;
@@ -5491,7 +5508,7 @@ ${equivSecond}
     // clear of the proof. Only relocate when necessary. In particular an
     // overview note is not a request to dock or recenter the proof.
     function position(reconsiderDock, makeRoom = false) {
-      if (panel.hidden) return;
+      if (panel.hidden || drag) return;
       const docked=panel.classList.contains('pe-commentary-docked');
       if (docked && !reconsiderDock) return;
       const m=meta[index], nodes=highlightTargets(m);
@@ -5530,6 +5547,15 @@ ${equivSecond}
         placements.set(index,{x:c.x-o.left,y:c.y-o.top});
         if(docked) stage.proofExplorerSyncLines?.();
       };
+      // A deliberately moved card is independent of proof pan/zoom.
+      // Keep it in the available canvas, even when it overlaps the proof.
+      // Per-note overrides preserve the author's default guide compositions.
+      const manual=manualPositions.get(index);
+      if(manual && v.width>=b.width+2*margin && v.height>=b.height+2*margin){
+        place({x:clamp(o.left+manual.x,v.left+margin,v.right-margin-b.width),
+               y:clamp(o.top+manual.y,v.top+margin,v.bottom-margin-b.height)});
+        return;
+      }
       if (m.action==='dependencies' && deps() && !dependenciesOpen()) {
         const t=deps().getBoundingClientRect(), bar=toolbar.getBoundingClientRect();
         const c={x:clamp(t.right-b.width,o.left+margin,o.right-margin-b.width),
@@ -5602,6 +5628,27 @@ ${equivSecond}
       candidates.sort((a,b)=>distance(a)-distance(b));
       place(candidates[0]);
     }
+    function setManualPosition(x,y){
+      const o=overlay.getBoundingClientRect(),v=viewport.getBoundingClientRect();
+      const b=panel.getBoundingClientRect(),margin=12;
+      if(v.width<b.width+2*margin||v.height<b.height+2*margin)return false;
+      x=Math.max(v.left+margin,Math.min(x,v.right-margin-b.width));
+      y=Math.max(v.top+margin,Math.min(y,v.bottom-margin-b.height));
+      const position={x:x-o.left,y:y-o.top};
+      manualPositions.set(index,position);
+      panel.style.left=position.x+'px';panel.style.top=position.y+'px';
+      return true;
+    }
+    function stopDrag(){
+      if(!drag)return;
+      const pointerId=drag.pointerId;drag=null;
+      panel.classList.remove('pe-commentary-dragging');
+      if(grip.hasPointerCapture(pointerId))grip.releasePointerCapture(pointerId);
+    }
+    function restoreAutomaticPlacement(){
+      stopDrag();manualPositions.delete(index);placements.delete(index);
+      position(true,true);
+    }
     function cancelFade() {
       if (fade) { fade.cancel(); fade = null; }
     }
@@ -5631,7 +5678,8 @@ ${equivSecond}
         reveal();
       });
     }
-    stage.addEventListener('stch:proof-view-changed', () => schedulePosition());
+    // Camera movements must not push an already positioned note around.
+    // Note transitions and viewport resize still run authored placement.
     // The old note disappears with the old proof. The new note is revealed
     // only after it has been positioned, avoiding a visible spatial jump.
     stage.addEventListener('stch:proof-will-render', () => {
@@ -5649,6 +5697,7 @@ ${equivSecond}
       observer.observe(viewport);
     }
     function setOpen(open) {
+      stopDrag();
       navigation++;
       cancelFade();
       pendingReveal = false;
@@ -5720,6 +5769,43 @@ ${equivSecond}
       const b = n.getBoundingClientRect(), v = viewport.getBoundingClientRect();
       stage.proofExplorerPanBy?.(v.left+v.width/2-(b.left+b.width/2), v.top+v.height/2-(b.top+b.height/2));
     });
+    const grip=button('',()=>{});
+    grip.className='pe-commentary-grip';
+    grip.setAttribute('aria-label','Move commentary');
+    grip.title='Drag commentary. Double-click or press Home to restore automatic placement.';
+    grip.addEventListener('pointerdown',event=>{
+      if(event.button!==0||drag)return;
+      if(panel.classList.contains('pe-commentary-docked')||panel.classList.contains('pe-commentary-completion'))return;
+      event.preventDefault();event.stopPropagation();
+      const rect=panel.getBoundingClientRect();
+      drag={pointerId:event.pointerId,x:event.clientX,y:event.clientY,left:rect.left,top:rect.top};
+      grip.setPointerCapture(event.pointerId);
+      panel.classList.add('pe-commentary-dragging');
+    });
+    grip.addEventListener('pointermove',event=>{
+      if(!drag||event.pointerId!==drag.pointerId)return;
+      event.preventDefault();event.stopPropagation();
+      setManualPosition(drag.left+event.clientX-drag.x,drag.top+event.clientY-drag.y);
+    });
+    for(const name of ['pointerup','pointercancel','lostpointercapture']){
+      grip.addEventListener(name,event=>{
+        if(!drag||event.pointerId!==drag.pointerId)return;
+        event.stopPropagation();stopDrag();
+      });
+    }
+    grip.addEventListener('dblclick',event=>{
+      event.preventDefault();event.stopPropagation();restoreAutomaticPlacement();
+    });
+    grip.addEventListener('keydown',event=>{
+      const offsets={ArrowLeft:[-16,0],ArrowRight:[16,0],ArrowUp:[0,-16],ArrowDown:[0,16]};
+      if(event.key==='Home'){
+        event.preventDefault();event.stopPropagation();restoreAutomaticPlacement();
+      }else if(offsets[event.key]){
+        event.preventDefault();event.stopPropagation();
+        const b=panel.getBoundingClientRect(),[dx,dy]=offsets[event.key];
+        setManualPosition(b.left+dx,b.top+dy);
+      }
+    });
     const close = button('×', () => setOpen(false));
     close.className = 'pe-commentary-close';
     close.setAttribute('aria-label','Close commentary');
@@ -5728,6 +5814,7 @@ ${equivSecond}
     toggle.setAttribute('aria-label', 'Toggle proof commentary');
 
     function refresh(redrawn) {
+      stopDrag();
       clearHighlights();
       if (panel.hidden) return;
       // Explicit Back restores a visited state; the next real redraw
@@ -5785,7 +5872,7 @@ ${equivSecond}
     notes.forEach(note => {note.hidden=true; content.append(note);});
     if (guided) controls.append(previous, progress, next);
     else controls.append(previous, select, next, locate);
-    inner.append(head, content, status, controls); panel.append(inner);
+    inner.append(grip, head, content, status, controls); panel.append(inner);
     overlay.append(panel);
     (toolbar.querySelector('.pe-toolbar-dependency-group') || toolbar).append(toggle);
     // The actual dependency panel is the last action in the guide.

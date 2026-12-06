@@ -172,8 +172,9 @@ function setupGentzenPanels() {
       isNote(r.item)?r.item.querySelector('blockquote, p'):r.item.querySelector('p mjx-container');
     const visualInset=(visual||r.header).getBoundingClientRect().top-cardRect.top;
     let y;
-    if(mode==='center' || (r.item===landingDemo&&mode==='auto')){
-      const target=r.item===landingDemo?anchor:(context.proof||context.theorem||anchor);
+    if(mode==='center' || ((r.item===landingDemo||isFigure(r.item))&&mode==='auto')){
+      const target=r.item===landingDemo?anchor:isFigure(r.item)?
+        (anchor.closest('p')||anchor):(context.proof||context.theorem||anchor);
       const b=target.getBoundingClientRect();
       y=(b.top+b.bottom)/2-origin-cardRect.height/2;
     }else if(mode==='proof'){
@@ -219,11 +220,17 @@ function setupGentzenPanels() {
     // moved cards retain their document-relative positions.
     for(const r of order){
       const natural=naturalPosition(r);
-      if(!r.manual && Number.isFinite(r.natural)) r.y+=natural-r.natural;
+      // Recompute the absolute target, not a delta from a previously
+      // clamped position. The latter can leave Home stuck at the page top
+      // when its stylesheet or fonts have not finished loading.
+      if(!r.manual) r.y=natural;
       r.natural=natural;
     }
     const rows=measure();
-    apply(gentzenSidebarLayout.pack(rows,workspaceHeight(rows),gap));
+    const packed=gentzenSidebarLayout.pack(rows,workspaceHeight(rows),gap);
+    // Keep the order and settled collision placements, but don't mark
+    // boundary-clamped automatic cards as manually positioned.
+    apply(packed);
   }
   function scheduleLayout(){if(!frame) frame=requestAnimationFrame(layout);}
   function updateControls(r,open){
@@ -345,8 +352,9 @@ function setupGentzenPanels() {
     });
   }
 
-  // Capture the immediately associated theorem or rule before moving any
-  // authored item. Do not select a distant theorem merely by its label.
+  // Capture contexts from the original manuscript before any derivation
+  // is moved. In particular a rule may be followed by explanatory prose
+  // before its sidebar justification.
   const theoremSelector='[class*="amsthmbody"]';
   const skipEmpty=node=>!node.textContent.trim() &&
     !node.querySelector('img, svg, mjx-container, button') &&
@@ -355,6 +363,26 @@ function setupGentzenPanels() {
     let previous=node.previousElementSibling;
     while(previous && skipEmpty(previous)) previous=previous.previousElementSibling;
     return previous?.matches(theoremSelector)?previous:null;
+  }
+  // Scan backwards through ordinary prose within the same paragraph
+  // section. A heading, numbered paragraph boundary, previous sidebar
+  // derivation or other substantive block ends this association.
+  // Compute this map before relocating any of the authored elements.
+  const ruleAfterProse=new Map();
+  for(const item of items){
+    if(!item.classList.contains('formalderivation')) continue;
+    let previous=item.previousElementSibling;
+    while(previous){
+      if(previous.matches(theoremSelector)){
+        const id=previous.querySelector('[id^="rule:"]');
+        if(id && id.id===item.dataset.peContextId) ruleAfterProse.set(item,previous);
+        break;
+      }
+      if(previous.matches('.formalderivation,.explorerderivation,.amsthmproof,h1,h2,h3,h4,h5,h6') ||
+        previous.querySelector('.nbg-section-start,.formalderivation,.explorerderivation')) break;
+      if(!previous.matches('p') && !skipEmpty(previous)) break;
+      previous=previous.previousElementSibling;
+    }
   }
   for (const item of items) {
     const derivation = item.classList.contains('formalderivation');
@@ -376,7 +404,7 @@ function setupGentzenPanels() {
       }
       if (!proof?.matches('.amsthmproof')) proof = null;
       const theorem=item.closest(theoremSelector) ||
-        (proof?precedingTheorem(proof):precedingTheorem(item));
+        (proof?precedingTheorem(proof):precedingTheorem(item)) || ruleAfterProse.get(item);
       placementContexts.set(item,{theorem,proof});
     } else {
       const previous = item.previousElementSibling;
@@ -409,7 +437,7 @@ function setupGentzenPanels() {
       button.setAttribute('aria-expanded', 'false');
       trigger.append(button);
       (derivation ? (proof || item) : item).before(trigger);
-      anchor ||= proof || trigger;
+      anchor ||= proof || placementContexts.get(item)?.theorem || trigger;
       buttons.set(item, button);
       button.addEventListener('click', () => toggleItem(item, anchors.get(item)));
     }
@@ -425,6 +453,18 @@ function setupGentzenPanels() {
     }
   }
 
+  // Automatically open illustrations only where a real side column
+  // exists. On smaller screens the drawer would obscure the manuscript.
+  // Remember initial openings so resizing cannot reopen a dismissed card.
+  let figuresInitialized=false;
+  function openDefaultFigures(){
+    if(!wide.matches||figuresInitialized||
+      new URLSearchParams(location.search).has('proof-explorer')) return;
+    figuresInitialized=true;
+    for(const item of items){
+      if(isFigure(item)&&!records.get(item).open) openRecord(records.get(item),anchors.get(item));
+    }
+  }
   function placePanel(){
     if(drag) finishDrag();
     if(landingDemo){
@@ -437,6 +477,7 @@ function setupGentzenPanels() {
       }
       order.sort((a,b)=>a.y-b.y||a.id-b.id);
     }
+    openDefaultFigures();
     scheduleLayout();
   }
   wide.addEventListener('change',placePanel);
@@ -449,6 +490,11 @@ function setupGentzenPanels() {
   });
   window.addEventListener('scroll',()=>{if(drag) dragTo(drag.clientY);},{passive:true});
   window.addEventListener('resize',scheduleLayout);
+  window.addEventListener('load',scheduleLayout,{once:true});
+  // Home's CSS is loaded dynamically by the navigation module; its
+  // arrival can change the origin even if the main box size is unchanged.
+  document.addEventListener('book-landing-layout-ready',scheduleLayout);
+  document.fonts?.ready.then(scheduleLayout);
   if('ResizeObserver' in window){
     observer=new ResizeObserver(scheduleLayout);observer.observe(main);
     for(const r of records.values()) observer.observe(r.card);
@@ -519,6 +565,9 @@ document.addEventListener('DOMContentLoaded',()=>{
     const css = document.createElement('link');
     css.rel = 'stylesheet';
     css.href = cssURL.href;
+    css.addEventListener('load',()=>{
+      document.dispatchEvent(new Event('book-landing-layout-ready'));
+    },{once:true});
     document.head.append(css);
 
     const narrow = window.matchMedia('(max-width: 800px)');

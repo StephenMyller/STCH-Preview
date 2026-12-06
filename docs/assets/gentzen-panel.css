@@ -1078,9 +1078,9 @@ html:not(.proof-explorer-mode) body {
 /* Enlarge TikZ illustrations while preserving proportions. */
 .gentzen-panel .sideillustration img.lateximage {
   display: block;
-  width: min(100%, 28rem);
+  width: min(100%, 21rem);
   height: auto;
-  max-height: 60vh;
+  max-height: 45vh;
   object-fit: contain;
   margin: 1rem auto;
   padding: 0;

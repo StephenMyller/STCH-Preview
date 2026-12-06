@@ -93,7 +93,11 @@ html.book-landing .book-landing-byline {
   font-size: 1.02rem;
 }
 html.book-landing .book-landing-lead {
-  margin: clamp(2.8rem, 5vw, 4.5rem) 0 0;
+  /* Match the restrained separator used beneath ordinary page titles,
+     but place it below the homepage byline, not between title and author. */
+  border-top: 1px solid var(--book-border);
+  margin: 1.5rem 0 0;
+  padding-top: 2rem;
   font-size: 1.07rem;
   font-style: italic;
 }
@@ -129,9 +133,28 @@ html.book-landing .book-landing-tree {
   font-size: 1rem;
   text-align: center;
 }
-html.book-landing main.bodycontainer section.textbody .book-landing-tree p {
+html.book-landing main.bodycontainer section.textbody .book-landing-tree > p {
+  /* MathJax proof SVGs have their own intrinsic width and alignment.
+     Center the whole rendered object, not just its surrounding text.
+     On small screens the proof retains its width and scrolls from the left. */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: max-content;
+  min-width: 100%;
+  max-width: none;
+  box-sizing: border-box;
   text-align: center !important;
   margin: 0;
+  padding: 0;
+}
+html.book-landing .book-landing-tree > p > mjx-container {
+  display: inline-block !important;
+  flex: 0 0 auto;
+  width: max-content !important;
+  max-width: none !important;
+  margin: 0 !important;
+  text-align: center !important;
 }
 html.book-landing .book-landing-tree-caption {
   font-size: .9rem;

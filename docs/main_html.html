@@ -5,7 +5,7 @@
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=22eca9d9f707" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=ba50e3442603" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -214,7 +214,7 @@ MathJax = {
     src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"
 ></script>
 
-<link rel="stylesheet" href="assets/gentzen-panel.css?v=22eca9d9f707"><script src="assets/theme.js?v=22eca9d9f707"></script><meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="assets/gentzen-panel.css?v=ba50e3442603"><script src="assets/theme.js?v=ba50e3442603"></script><meta name="robots" content="noindex, nofollow">
 </head>
 <body>
 <!--|Using lwarp|index-0.html|-->
@@ -476,7 +476,7 @@ Stephen Mu&#x0308;ller
 <div class="book-landing-lead">
 
 <p>
-A textbook on the foundations of mathematics, beginning with von Neumann–Bernays–Go&#x0308;del set theory.
+A textbook on the foundations of mathematics, beginning with von Neumann–Bernays–Go&#x0308;del set theory and developed within a Gentzen-style natural deduction system.
 </p>
 </div>
 
@@ -484,8 +484,23 @@ A textbook on the foundations of mathematics, beginning with von Neumann–Berna
 <div class="book-landing-overview">
 
 <p>
-Mathematical exposition necessarily suppresses much of the logical detail of an argument. In a digital textbook, however, there is no reason why the amount of detail made available to the reader should coincide with the amount actually presented. Here the reader can
-choose how closely to examine an argument, independently of the level of detail at which it is presented in the text.
+Two ideas underlie this textbook: <em>mathematical maximalism</em> and <em>mathematical modularity</em>. By the former I mean the ambition to make every logical detail of a mathematical argument available for inspection. As a principle of mathematical
+presentation, this would be a terrible idea were it not for the latter.
+</p>
+
+<p>
+Much of mathematical expertise consists in knowing which leaps of reasoning one may take. Each such leap can be thought of as a module with an internal logical structure, which may in turn consist of further modules. The hope is that one can reason comfortably at any
+given level of abstraction while retaining the possibility of looking beneath it. In a digital textbook, there is no reason why the amount of detail made available to the reader should coincide with the amount actually presented. How closely to examine an argument is left to
+the reader’s preference.
+</p>
+
+<p>
+The mathematical development is deliberately systematic and sparing in what it presupposes. Even familiar devices such as class-builder notation are earned rather than taken for granted. The presentation is perhaps of particular interest to someone who already knows a
+piece of mathematics and is curious about what, logically speaking, is going on in it.
+</p>
+
+<p>
+<a href="About.html#page:about-project">Read the Essay</a> for a fuller account of the ideas behind the textbook.
 </p>
 </div>
 
@@ -501,8 +516,8 @@ The Proof Explorer
 </div>
 
 <p>
-Gentzen-style proof trees are a central part of the mathematical presentation. They make explicit the logical structure of arguments given in the text. In the interactive Proof Explorer, the reader can unfold derived inference rules and applications of earlier propositions,
-and inspect the deductive dependencies of a particular proof.
+Gentzen-style proof trees are a central part of the mathematical presentation. Derived inference rules and applications of earlier propositions give concrete form to the idea of mathematical modularity. In the interactive Proof Explorer, these modules can be unfolded one
+inference at a time to reveal their justifications. One can also investigate not merely which axioms a result follows from, but which axioms enter into the particular argument by which it has been established here.
 </p>
 
 
@@ -562,33 +577,12 @@ The Textbook
 </div>
 
 <p>
+The mathematical prose can be read independently of its formal derivations. The <em>Show formal derivation</em> controls in the text open a contextual side panel, where one can inspect a compact Gentzen derivation alongside the ordinary mathematical argument. The
+panel also accommodates illustrations and supplementary notes, accessible from links or controls in the text. Where a proof is available for further exploration, <em>Open in Proof Explorer</em> opens it in a separate, interactive view.
+</p>
+
+<p>
 <a href="Foundations-NBG.html" target="_blank" >Begin with the Foundations of NBG</a>, or select a section from the table of contents.
-</p>
-</div>
-
-
-<div class="book-landing-reading-option">
-
-
-<div class="book-landing-heading">
-
-<p>
-About
-</p>
-</div>
-
-<p>
-Two ideas underlie the presentation: <em>mathematical maximalism</em> and <em>mathematical modularity</em>. Readers differ in how much detail they prefer, and a mathematical argument may be understood at several levels of abstraction. The ambition here is to
-make its logical details accessible without burdening the ordinary exposition, and to treat familiar leaps of reasoning as modules whose internal structure remains open to inspection.
-</p>
-
-<p>
-The development is deliberately systematic and sparing in what it presupposes. Even familiar devices such as class-builder notation are introduced and justified rather than taken for granted. The book may be of particular interest to readers who already know some of the
-mathematics and are curious about what is going on in it, logically speaking.
-</p>
-
-<p>
-<a href="About.html#page:about-project">Read the Essay</a>.
 </p>
 </div>
 
@@ -777,7 +771,7 @@ Next section</a>
 </footer>
 
 </div><!-- grid -->
-<script defer src="assets/gentzen.js?v=22eca9d9f707"></script><span title="Experimental source revision 22eca9d9f707" style="position:fixed;right:12px;bottom:10px;z-index:90;padding:4px 8px;border:1px solid #8887;border-radius:4px;background:#333;color:#eee;font:12px system-ui,sans-serif;opacity:.85;pointer-events:none">Development preview</span>
+<script defer src="assets/gentzen.js?v=ba50e3442603"></script><span title="Experimental source revision ba50e3442603" style="position:fixed;right:12px;bottom:10px;z-index:90;padding:4px 8px;border:1px solid #8887;border-radius:4px;background:#333;color:#eee;font:12px system-ui,sans-serif;opacity:.85;pointer-events:none">Development preview</span>
 </body>
 </html>
 <!--|Start file|About.html|-->
@@ -789,7 +783,7 @@ Next section</a>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — About</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=22eca9d9f707" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=ba50e3442603" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -1496,10 +1490,6 @@ more general desire to be sparing in what is presupposed in the set-theoretic de
 with Gentzen-style natural deduction. The particular logical system employed here is laid out in the technical appendix.
 </p>
 
-<p>
-<a href="index.html" target="_blank" >Return to the homepage</a>
-</p>
-
 </section>
 
 </main>
@@ -1533,7 +1523,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — Foundations of NBG</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=22eca9d9f707" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=ba50e3442603" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -2390,7 +2380,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — Sets and Proper Classes</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=22eca9d9f707" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=ba50e3442603" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -3412,7 +3402,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — Subclasses</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=22eca9d9f707" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=ba50e3442603" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -4946,7 +4936,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — Axiom of Extensionality</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=22eca9d9f707" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=ba50e3442603" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -6756,7 +6746,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — Axiom of Class Formation</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=22eca9d9f707" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=ba50e3442603" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -7703,7 +7693,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — Class-Builder Notation</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=22eca9d9f707" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=ba50e3442603" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -9542,7 +9532,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — The First Classes</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=22eca9d9f707" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=ba50e3442603" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -11693,7 +11683,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — Axiom of Containment</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=22eca9d9f707" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=ba50e3442603" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -13298,7 +13288,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — Arithmetic</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=22eca9d9f707" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=ba50e3442603" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -14672,7 +14662,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — Technical Appendix</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=22eca9d9f707" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=ba50e3442603" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -15320,7 +15310,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — The Language of NBG</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=22eca9d9f707" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=ba50e3442603" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -16310,7 +16300,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — Gentzen ND</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=22eca9d9f707" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=ba50e3442603" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -18574,7 +18564,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — Definitions as Extended Syntax</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=22eca9d9f707" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=ba50e3442603" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -19372,7 +19362,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — Class Formation Syntax</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=22eca9d9f707" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=ba50e3442603" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -20555,7 +20545,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — Class Term Extension</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=22eca9d9f707" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=ba50e3442603" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -21240,7 +21230,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — Class-Term Syntax and Contextual Elimination</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=22eca9d9f707" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=ba50e3442603" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -22451,7 +22441,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — The Class-Term Extension Metatheorem</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=22eca9d9f707" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=ba50e3442603" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -23592,7 +23582,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — Fundamental Class-Builder Laws</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=22eca9d9f707" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=ba50e3442603" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -24555,7 +24545,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — Extended-Term Substitution and Admissibility</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=22eca9d9f707" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=ba50e3442603" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -25985,7 +25975,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — Bounded Class-Builder Laws and Conservativity</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=22eca9d9f707" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=ba50e3442603" />
 
 <script>
 // Lwarp MathJax emulation code

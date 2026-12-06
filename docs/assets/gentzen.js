@@ -88,7 +88,37 @@ function setupGentzenPanels() {
     if (item && links.has(item)) links.get(item).push(link);
   }
 
+  // MathJax bussproofs can reserve asymmetric space inside its SVG.
+  // Center the visible ink, including inference labels, not the SVG box.
+  // Limit this normalization to the homepage demonstration.
+  function centerLandingProof() {
+    if (active !== landingDemo || !landingDemo) return;
+    const math = landingDemo.querySelector('p > mjx-container');
+    const svg = math?.querySelector(':scope > svg');
+    if (!math || !svg || !svg.clientWidth) return;
+    // Freeze the intrinsic width before altering the outer box. Clear the
+    // old offset before measuring; repeated calls are idempotent.
+    const originalWidth = svg.getBoundingClientRect().width;
+    if (!(originalWidth > 0)) return;
+    math.style.setProperty('--landing-proof-svg-width', originalWidth + 'px');
+    math.style.setProperty('--landing-proof-ink-offset', '0px');
+    const svgRect = svg.getBoundingClientRect();
+    const parts = [...svg.querySelectorAll('path, use, rect, line, polyline, polygon, circle, ellipse, text')]
+      .filter(el => !el.closest('defs, clipPath, mask, symbol') &&
+        getComputedStyle(el).visibility !== 'hidden')
+      .map(el => el.getBoundingClientRect())
+      .filter(r => r.width > 0 || r.height > 0);
+    if (!parts.length) return;
+    const left = Math.min(...parts.map(r => r.left));
+    const right = Math.max(...parts.map(r => r.right));
+    const pad = 5;
+    if (!Number.isFinite(left + right) || right <= left) return;
+    math.style.setProperty('--landing-proof-ink-width', (right - left + 2 * pad) + 'px');
+    math.style.setProperty('--landing-proof-ink-offset', (svgRect.left - left + pad) + 'px');
+  }
+
   function alignWithContext() {
+    centerLandingProof();
     if (!active || window.innerWidth < 1360) return;
 
     const anchor = anchors.get(active);
@@ -138,7 +168,7 @@ function setupGentzenPanels() {
     active = item;
     item.hidden = false;
     if (anchor) anchors.set(item, anchor);
-    if (item.classList.contains('formalderivation')) {
+    if (item.classList.contains('formalderivation') && item !== landingDemo) {
       anchors.get(item)?.classList.add('gentzen-linked-proof');
     }
 
@@ -247,7 +277,9 @@ function setupGentzenPanels() {
   });
   window.addEventListener('resize', alignWithContext);
   if ('ResizeObserver' in window) {
-    new ResizeObserver(alignWithContext).observe(main);
+    const observer = new ResizeObserver(alignWithContext);
+    observer.observe(main);
+    if (landingDemo) observer.observe(content);
   }
 }
 

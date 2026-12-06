@@ -147,14 +147,6 @@ html.book-landing .book-landing-lead {
 html.book-landing .book-landing-overview {
   margin: 1.75rem 0 0;
 }
-html.book-landing .book-landing-reading {
-  border-top: 1px solid var(--book-border);
-  margin: 2.4rem 0 0;
-  padding-top: 1.65rem;
-}
-html.book-landing .book-landing-reading-option {
-  margin: 0 0 1.45rem;
-}
 html.book-landing .book-landing-heading {
   font-size: 1.42rem;
   font-weight: 500;
@@ -175,18 +167,49 @@ html.book-landing .book-landing-explorer-heading {
   font-weight: 500;
   line-height: 1.3;
 }
-html.book-landing .book-landing-panel-explanation {
-  padding-inline-start: .65rem;
-}
 html.book-landing .book-landing-demo {
   margin: .3rem 0 1.2rem;
 }
+/* Equal side tracks center the launcher independently of the title
+   and Close button widths. */
 html.book-landing .gentzen-panel-header {
-  flex-wrap: wrap;
-  gap: .55rem .85rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: .45rem .65rem;
+}
+html.book-landing .gentzen-panel-header > strong {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+  min-width: 0;
+}
+html.book-landing .gentzen-panel-header .proof-explorer-launch {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  text-align: center;
+  /* The shared launcher has a .65rem right margin for flex layouts.
+     Grid centers the margin box, so reset it for symmetric alignment. */
+  margin: 0;
 }
 html.book-landing .gentzen-panel-header .gentzen-close {
-  margin-inline-start: auto;
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  margin: 0;
+}
+@media (max-width: 480px) {
+  html.book-landing .gentzen-panel-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  html.book-landing .gentzen-panel-header .gentzen-close {
+    grid-column: 2;
+  }
+  html.book-landing .gentzen-panel-header .proof-explorer-launch {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
 }
 html.book-landing .gentzen-panel .formalderivation {
   font-size: .94rem;
@@ -205,11 +228,19 @@ html.book-landing .gentzen-panel .formalderivation > p {
 }
 html.book-landing .gentzen-panel .formalderivation > p > mjx-container {
   display: inline-block !important;
-  width: max-content !important;
+  width: var(--landing-proof-ink-width, max-content) !important;
   max-width: none !important;
   flex: 0 0 auto;
   margin: 0 !important;
-  text-align: center !important;
+  text-align: left !important;
+  overflow: clip;
+}
+html.book-landing .gentzen-panel .formalderivation > p > mjx-container > svg {
+  display: block;
+  width: var(--landing-proof-svg-width);
+  max-width: none !important;
+  margin: 0 !important;
+  transform: translateX(var(--landing-proof-ink-offset, 0px));
 }
 html.book-landing .book-landing-primary {
   margin-top: 1.5rem;

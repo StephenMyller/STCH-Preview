@@ -88,6 +88,7 @@ function setupGentzenPanels() {
   panel.append(workspace);shell.append(panel);
 
   const buttons=new Map(),anchors=new Map(),records=new Map();
+  const placementContexts=new Map();
   const links=new Map(items.map(item=>[item,[]]));
   const wide=window.matchMedia('(min-width: 1360px)');
   const gap=16;
@@ -145,13 +146,44 @@ function setupGentzenPanels() {
     panel.classList.toggle('is-open',any);
     panel.setAttribute('aria-hidden',String(!any));
   }
+  // Resolve a signed CSS length in the card's font context. Use the browser
+  // rather than duplicating rem/em/pt/cm conversion in JavaScript.
+  function verticalOffset(r){
+    const value=r.item.style.getPropertyValue('--gentzen-vertical-offset').trim();
+    if(!value || /^[-+]?0(?:[a-z]+)?$/i.test(value)) return 0;
+    if(!/^[-+]?(?:\d+(?:\.\d+)?|\.\d+)(?:px|rem|em|pt|cm|mm|in)$/i.test(value)) return 0;
+    const probe=document.createElement('span');
+    probe.style.cssText='position:absolute;visibility:hidden;pointer-events:none;top:'+value;
+    r.item.append(probe);
+    const px=parseFloat(getComputedStyle(probe).top);
+    probe.remove();
+    return Number.isFinite(px)?px:0;
+  }
   function naturalPosition(r){
     const anchor=anchors.get(r.item);
     if(!anchor) return 0;
+    const context=placementContexts.get(r.item)||{};
+    const authored=r.item.style.getPropertyValue('--gentzen-placement').trim()||'auto';
+    const mode=['auto','top','proof','center','visual'].includes(authored)?authored:'auto';
+    const origin=workspace.getBoundingClientRect().top;
+    const cardRect=r.card.getBoundingClientRect();
+    const headerInset=r.header.getBoundingClientRect().bottom-cardRect.top;
     const visual=isFigure(r.item)?r.item.querySelector('img, svg'):
       isNote(r.item)?r.item.querySelector('blockquote, p'):r.item.querySelector('p mjx-container');
-    const inset=(visual||r.header).getBoundingClientRect().top-r.card.getBoundingClientRect().top;
-    return Math.max(0,anchor.getBoundingClientRect().top-workspace.getBoundingClientRect().top-inset);
+    const visualInset=(visual||r.header).getBoundingClientRect().top-cardRect.top;
+    let y;
+    if(mode==='center' || (r.item===landingDemo&&mode==='auto')){
+      const target=r.item===landingDemo?anchor:(context.proof||context.theorem||anchor);
+      const b=target.getBoundingClientRect();
+      y=(b.top+b.bottom)/2-origin-cardRect.height/2;
+    }else if(mode==='proof'){
+      y=(context.proof||context.theorem||anchor).getBoundingClientRect().top-origin-headerInset;
+    }else if(mode==='top'||(mode==='auto'&&r.item.classList.contains('formalderivation')&&(context.theorem||context.proof))){
+      y=(context.theorem||context.proof||anchor).getBoundingClientRect().top-origin-headerInset;
+    }else{
+      y=anchor.getBoundingClientRect().top-origin-visualInset;
+    }
+    return Math.max(0,y+verticalOffset(r));
   }
   function measure(){
     return order.map(r=>{
@@ -313,6 +345,17 @@ function setupGentzenPanels() {
     });
   }
 
+  // Capture the immediately associated theorem or rule before moving any
+  // authored item. Do not select a distant theorem merely by its label.
+  const theoremSelector='[class*="amsthmbody"]';
+  const skipEmpty=node=>!node.textContent.trim() &&
+    !node.querySelector('img, svg, mjx-container, button') &&
+    !node.matches('h1,h2,h3,h4,h5,h6, .amsthmproof, '+theoremSelector);
+  function precedingTheorem(node){
+    let previous=node.previousElementSibling;
+    while(previous && skipEmpty(previous)) previous=previous.previousElementSibling;
+    return previous?.matches(theoremSelector)?previous:null;
+  }
   for (const item of items) {
     const derivation = item.classList.contains('formalderivation');
     let anchor = null;
@@ -332,6 +375,9 @@ function setupGentzenPanels() {
         proof = proof.previousElementSibling;
       }
       if (!proof?.matches('.amsthmproof')) proof = null;
+      const theorem=item.closest(theoremSelector) ||
+        (proof?precedingTheorem(proof):precedingTheorem(item));
+      placementContexts.set(item,{theorem,proof});
     } else {
       const previous = item.previousElementSibling;
       if (previous?.matches('p')) anchor = previous;
@@ -365,7 +411,7 @@ function setupGentzenPanels() {
       (derivation ? (proof || item) : item).before(trigger);
       anchor ||= proof || trigger;
       buttons.set(item, button);
-      button.addEventListener('click', () => toggleItem(item, anchor));
+      button.addEventListener('click', () => toggleItem(item, anchors.get(item)));
     }
 
     if (item === landingDemo && landingExplanation) anchor = landingExplanation;
@@ -1215,9 +1261,11 @@ document.addEventListener('DOMContentLoaded', () => {
       launch.className='proof-explorer-launch';
       launch.target='_blank';launch.rel='noopener';
       if(proof.dataset.landingDemo==='true'){
-        const guide=document.querySelector('.book-landing-primary a[href]');
-        if(!guide) return;
-        launch.href=guide.href;
+        // The normal contextual launcher is the sole guided entry on Home.
+        const url=new URL('Axiom-Extensionality.html',originalPageURL());
+        url.searchParams.set(PARAM,'mutual-inclusion');
+        url.searchParams.set('proof-guide','1');
+        launch.href=url.href;
       }else{
         const url=originalPageURL();
         url.searchParams.set(PARAM,String(index+1));url.hash='';launch.href=url.href;

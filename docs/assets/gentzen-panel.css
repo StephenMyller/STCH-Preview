@@ -1430,11 +1430,20 @@ main.bodycontainer .gentzen-derivation-controls {
   align-items: center;
   gap: .15rem;
 }
-main.bodycontainer .gentzen-derivation-prose-controls {
-  float: right;
-  margin-inline-start: .55rem;
+/* Reserve a consistent control rail within only the affected paragraphs.
+   It never floats through lines or changes where the prose starts. */
+main.bodycontainer .gentzen-prose-control-host {
+  position: relative;
+  box-sizing: border-box;
+  padding-inline-end: var(--gentzen-prose-controls-width, 2.1rem);
 }
-html main.bodycontainer button.gentzen-derivation-toggle {
+main.bodycontainer .gentzen-derivation-prose-controls {
+  position: absolute;
+  inset-inline-end: 0;
+  top: .05em;
+  margin: 0;
+}
+html main.bodycontainer button:is(.gentzen-derivation-toggle,.gentzen-illustration-toggle) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1454,22 +1463,22 @@ html main.bodycontainer button.gentzen-derivation-toggle {
   vertical-align: middle;
   transition: opacity 120ms ease, color 120ms ease;
 }
-html main.bodycontainer button.gentzen-derivation-toggle > svg {
+html main.bodycontainer button:is(.gentzen-derivation-toggle,.gentzen-illustration-toggle) > svg {
   display: block;
   width: 1.25rem;
   height: 1.05rem;
   overflow: visible;
 }
-html main.bodycontainer button.gentzen-derivation-toggle:hover,
-html main.bodycontainer button.gentzen-derivation-toggle:focus-visible {
+html main.bodycontainer button:is(.gentzen-derivation-toggle,.gentzen-illustration-toggle):hover,
+html main.bodycontainer button:is(.gentzen-derivation-toggle,.gentzen-illustration-toggle):focus-visible {
   opacity: 1;
   background: transparent;
 }
-html main.bodycontainer button.gentzen-derivation-toggle[aria-expanded="true"] {
+html main.bodycontainer button:is(.gentzen-derivation-toggle,.gentzen-illustration-toggle)[aria-expanded="true"] {
   opacity: 1;
   color: var(--statement-accent, var(--book-link, currentColor));
 }
-html main.bodycontainer button.gentzen-derivation-toggle:focus-visible {
+html main.bodycontainer button:is(.gentzen-derivation-toggle,.gentzen-illustration-toggle):focus-visible {
   outline: 1px solid var(--book-link, currentColor);
   outline-offset: 2px;
 }
@@ -1477,5 +1486,5 @@ main.bodycontainer .derivation-trigger.gentzen-symbol-fallback {
   margin-block: 0;
 }
 @media (prefers-reduced-motion: reduce) {
-  html main.bodycontainer button.gentzen-derivation-toggle {transition: none;}
+  html main.bodycontainer button:is(.gentzen-derivation-toggle,.gentzen-illustration-toggle) {transition: none;}
 }

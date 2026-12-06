@@ -89,6 +89,7 @@ function setupGentzenPanels() {
 
   const buttons=new Map(),anchors=new Map(),records=new Map();
   const controlHosts=new Map();
+  const extraButtons=new Map();
   const placementContexts=new Map();
   const links=new Map(items.map(item=>[item,[]]));
   const wide=window.matchMedia('(min-width: 1360px)');
@@ -173,7 +174,7 @@ function setupGentzenPanels() {
       isNote(r.item)?r.item.querySelector('blockquote, p'):r.item.querySelector('p mjx-container');
     const visualInset=(visual||r.header).getBoundingClientRect().top-cardRect.top;
     let y;
-    if(mode==='center' || ((r.item===landingDemo||isFigure(r.item))&&mode==='auto')){
+    if(mode==='center' || (r.item===landingDemo&&mode==='auto')){
       const target=r.item===landingDemo?anchor:isFigure(r.item)?
         (anchor.closest('p')||anchor):(context.proof||context.theorem||anchor);
       const b=target.getBoundingClientRect();
@@ -182,9 +183,12 @@ function setupGentzenPanels() {
       y=(context.proof||context.theorem||anchor).getBoundingClientRect().top-origin-headerInset;
     }else if(mode==='top'||(mode==='auto'&&r.item.classList.contains('formalderivation')&&(context.theorem||context.proof))){
       y=(context.theorem||context.proof||anchor).getBoundingClientRect().top-origin-headerInset;
-    }else if(mode==='auto'&&r.item.classList.contains('formalderivation')&&controlHosts.has(r.item)){
-      // For ordinary prose use the same location that carries the control.
-      y=controlHosts.get(r.item).getBoundingClientRect().top-origin-headerInset;
+    }else if(mode==='auto'&&(r.item.classList.contains('formalderivation')||isFigure(r.item))&&controlHosts.has(r.item)){
+      // For ordinary prose align the card's upper delimiter with the
+      // paragraph carrying its control. Tall figures should not extend
+      // upwards over the preceding discussion merely to center them.
+      const host=isFigure(r.item)?anchor:controlHosts.get(r.item);
+      y=host.getBoundingClientRect().top-origin-headerInset;
     }else{
       y=anchor.getBoundingClientRect().top-origin-visualInset;
     }
@@ -239,17 +243,19 @@ function setupGentzenPanels() {
   function scheduleLayout(){if(!frame) frame=requestAnimationFrame(layout);}
   function setButtonState(button,item,open){
     const name=(open?'Hide ':'Show ')+label(item);
-    if(button.classList.contains('gentzen-derivation-toggle')){
+    if(button.matches('.gentzen-derivation-toggle,.gentzen-illustration-toggle')){
       // Keep the visual symbol constant; its accessible name and tooltip
       // communicate the current action.
       button.setAttribute('aria-label',name);
-      button.title=open?'Hide Formal Derivation':'Show Formal Derivation';
+      button.title=isFigure(item)?(open?'Hide Illustration':'Show Illustration'):
+        (open?'Hide Formal Derivation':'Show Formal Derivation');
     }else button.textContent=name;
     button.setAttribute('aria-expanded',String(open));
   }
   function updateControls(r,open){
     const item=r.item,button=buttons.get(item);
     if(button) setButtonState(button,item,open);
+    for(const extra of extraButtons.get(item)||[]) setButtonState(extra,item,open);
     for(const link of links.get(item)){
       link.classList.toggle('side-panel-link-active',open);
       link.setAttribute('aria-expanded',String(open));
@@ -323,6 +329,7 @@ function setupGentzenPanels() {
     const r={id,item,card,header,content,grip,open:false,y:0,h:0,natural:NaN,manual:false};
     records.set(item,r);
     buttons.get(item)?.setAttribute('aria-controls',card.id);
+    for(const extra of extraButtons.get(item)||[]) extra.setAttribute('aria-controls',card.id);
     for(const link of links.get(item)) link.setAttribute('aria-controls',card.id);
     close.addEventListener('click',()=>closeRecord(r));
     header.addEventListener('pointerdown',e=>{
@@ -397,6 +404,22 @@ function setupGentzenPanels() {
     if(previous?.matches('p')) proseBefore.set(item,previous);
   }
 
+  function addProseSymbol(host,button){
+    if(!host || host.closest('.formalderivation,.explorerderivation,.sideillustration,.sidecommentary')) return false;
+    let group=host.querySelector(':scope > .gentzen-derivation-prose-controls');
+    if(!group){
+      group=document.createElement('span');
+      group.className='gentzen-derivation-controls gentzen-derivation-prose-controls';
+      host.classList.add('gentzen-prose-control-host');
+      host.prepend(group);
+    }
+    group.append(button);
+    // Reserve room for multiple contextual controls on the same paragraph.
+    host.style.setProperty('--gentzen-prose-controls-width',
+      (group.children.length*1.65+Math.max(0,group.children.length-1)*.15+.45)+'rem');
+    return true;
+  }
+
   function addDerivationSymbol(item,button,proof){
     const context=placementContexts.get(item)||{};
     const theorem=context.theorem;
@@ -416,23 +439,16 @@ function setupGentzenPanels() {
     }
     if(!group){
       host=item===landingDemo
-        ? main.querySelector('.book-landing-heading > p')
+        ? landingExplanation?.querySelector('p')
         : proof?.querySelector('p') || proseBefore.get(item);
-      if(!host || host.closest('.formalderivation,.explorerderivation')) return null;
-      group=host.querySelector(':scope > .gentzen-derivation-controls');
-      if(!group){
-        group=document.createElement('span');
-        group.className='gentzen-derivation-controls gentzen-derivation-prose-controls';
-        host.prepend(group);
-      }
-    }
-    group.append(button);
+      if(!addProseSymbol(host,button)) return null;
+    }else group.append(button);
     controlHosts.set(item,theorem||host);
     return theorem||host;
   }
 
-  function makeDerivationSymbol(button){
-    button.classList.add('gentzen-derivation-toggle');
+  function makeContextSymbol(button,figure=false){
+    button.classList.add(figure?'gentzen-illustration-toggle':'gentzen-derivation-toggle');
     const ns='http://www.w3.org/2000/svg';
     const svg=document.createElementNS(ns,'svg');
     svg.setAttribute('viewBox','0 0 24 20');
@@ -440,7 +456,10 @@ function setupGentzenPanels() {
     svg.setAttribute('focusable','false');
     const strokes=document.createElementNS(ns,'path');
     // Two premises, an inference bar, then the conclusion.
-    strokes.setAttribute('d','M3 5H9 M15 5H21 M2 10H22 M8 15H16');
+    // The picture outline uses the same stroke weight and optical size.
+    strokes.setAttribute('d',figure
+      ? 'M3 3H21V17H3Z M4 14L9 9L13 13L16 10L20 14 M15 6H17'
+      : 'M3 5H9 M15 5H21 M2 10H22 M8 15H16');
     strokes.setAttribute('fill','none');
     strokes.setAttribute('stroke','currentColor');
     strokes.setAttribute('stroke-width','1.45');
@@ -476,7 +495,47 @@ function setupGentzenPanels() {
     }
 
     const itemLinks = links.get(item);
-    if (!derivation && itemLinks.length) {
+    if(isFigure(item)){
+      // The authored links identify the image and its prose anchors. On
+      // the web, render their words normally and put one image control in
+      // each referring paragraph (including genuine figure references).
+      const hosts=[];
+      for(const link of itemLinks){
+        const host=link.closest('p')||proseBefore.get(item);
+        if(host&&!hosts.includes(host)) hosts.push(host);
+        const plain=document.createElement('span');
+        plain.className='gentzen-illustration-reference';
+        plain.append(...link.childNodes);
+        link.replaceWith(plain);
+      }
+      links.set(item,[]);
+      if(!hosts.length&&proseBefore.has(item)) hosts.push(proseBefore.get(item));
+      const controls=[];
+      for(const host of hosts){
+        const button=document.createElement('button');
+        button.type='button';
+        makeContextSymbol(button,true);
+        setButtonState(button,item,false);
+        if(!addProseSymbol(host,button)) continue;
+        controls.push({button,host});
+      }
+      if(!controls.length){
+        const trigger=document.createElement('div');
+        trigger.className='derivation-trigger gentzen-symbol-fallback';
+        const button=document.createElement('button');
+        button.type='button';
+        makeContextSymbol(button,true);
+        setButtonState(button,item,false);
+        trigger.append(button);item.before(trigger);
+        controls.push({button,host:trigger});
+      }
+      anchor=controls[0].host;
+      controlHosts.set(item,anchor);
+      buttons.set(item,controls[0].button);
+      extraButtons.set(item,controls.slice(1).map(c=>c.button));
+      for(const {button,host} of controls)
+        button.addEventListener('click',()=>toggleItem(item,host));
+    }else if (!derivation && itemLinks.length) {
       // Inline references take the place of the illustration/note button.
       anchor = itemLinks[0];
       for (const link of itemLinks) {
@@ -496,7 +555,7 @@ function setupGentzenPanels() {
       const button=document.createElement('button');
       button.type='button';
       button.setAttribute('aria-controls',panel.id);
-      if(derivation) makeDerivationSymbol(button);
+      if(derivation) makeContextSymbol(button);
       setButtonState(button,item,false);
       const host=derivation?addDerivationSymbol(item,button,proof):null;
       if(!host){

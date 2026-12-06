@@ -147,25 +147,19 @@ html.book-landing .book-landing-lead {
 html.book-landing .book-landing-overview {
   margin: 1.75rem 0 0;
 }
-html.book-landing .book-landing-heading {
+html.book-landing :is(.book-landing-heading,.book-landing-explorer-heading) {
   font-size: 1.42rem;
   font-weight: 500;
   line-height: 1.3;
 }
-html.book-landing main.bodycontainer section.textbody .book-landing-heading p {
+html.book-landing main.bodycontainer section.textbody :is(.book-landing-heading,.book-landing-explorer-heading) p {
   margin-bottom: .7rem;
 }
 html.book-landing .book-landing-explorer {
   margin-top: 2.3rem;
 }
-html.book-landing .book-landing-explorer .book-landing-heading {
-  font-size: 1.42rem;
-}
 html.book-landing .book-landing-explorer-heading {
   margin-top: 2rem;
-  font-size: 1.7rem;
-  font-weight: 500;
-  line-height: 1.3;
 }
 html.book-landing .book-landing-demo {
   margin: .3rem 0 1.2rem;
@@ -250,10 +244,6 @@ html.book-landing main.bodycontainer .book-landing-intro a {
 html.book-landing main.bodycontainer .book-landing-intro a:focus-visible {
   outline: 2px solid var(--book-link);
   outline-offset: 3px;
-}
-html.book-landing .book-landing-prerequisites {
-  margin-top: 1.85rem;
-  font-size: .92rem;
 }
 html.book-landing .book-landing-meta {
   border-top: 1px solid var(--book-border);

@@ -124,12 +124,21 @@ html.book-landing main.bodycontainer .book-landing-intro {
   line-height: 1.7;
 }
 html.book-landing main.bodycontainer section.textbody .book-landing-intro p {
-  text-align: left !important;
+  text-align: justify !important;
   font-size: inherit;
   line-height: inherit;
   margin: 0 0 .85em;
-  hyphens: none;
+  hyphens: auto;
   text-indent: 0;
+}
+/* Only running prose is justified. Preserve the alignment and typography
+   of the author, subtitle, headings and publication metadata. */
+html.book-landing main.bodycontainer section.textbody .book-landing-intro :is(
+  .book-landing-byline, .book-landing-lead, .book-landing-heading,
+  .book-landing-explorer-heading, .book-landing-meta
+) p {
+  text-align: left !important;
+  hyphens: none;
 }
 html.book-landing .book-landing-byline {
   margin: .85rem 0 0;
@@ -155,11 +164,17 @@ html.book-landing :is(.book-landing-heading,.book-landing-explorer-heading) {
 html.book-landing main.bodycontainer section.textbody :is(.book-landing-heading,.book-landing-explorer-heading) p {
   margin-bottom: .7rem;
 }
+/* Quiet separators between the introduction, Gentzen Derivations,
+   and Proof Explorer. Reuse the theme's neutral border color. */
 html.book-landing .book-landing-explorer {
-  margin-top: 2.3rem;
+  margin-top: 2.15rem;
+  padding-top: 1.65rem;
+  border-top: 1px solid var(--book-border);
 }
 html.book-landing .book-landing-explorer-heading {
-  margin-top: 2rem;
+  margin-top: 2.15rem;
+  padding-top: 1.65rem;
+  border-top: 1px solid var(--book-border);
 }
 html.book-landing .book-landing-demo {
   margin: .3rem 0 1.2rem;

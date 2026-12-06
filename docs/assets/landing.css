@@ -62,9 +62,6 @@ html.book-landing .book-landing-layout > main.bodycontainer {
     border-left: 1px solid var(--book-border);
     padding-inline: clamp(.85rem, 1.4vw, 1.4rem);
   }
-  html.book-landing main.bodycontainer .titlepage h1 {
-    font-size: clamp(1.85rem, 2.2vw, 2.6rem);
-  }
 }
 
 /* A default-open overlay would obstruct the introduction on narrower
@@ -93,15 +90,39 @@ html.book-landing .book-landing-layout > main.bodycontainer {
   }
 }
 
+/* A quiet title ornament: an open arc around the upper-left corner
+   and a fine rule in the available space after the title. No image,
+   extra markup, or change to the actual heading's accessible name. */
 html.book-landing main.bodycontainer .titlepage {
+  position: relative;
   max-width: var(--landing-measure);
   text-align: left;
   margin: 0 auto;
   padding: 0;
 }
+html.book-landing main.bodycontainer .titlepage::before {
+  content: "";
+  position: absolute;
+  inset-block-start: -1.15rem;
+  inset-inline-start: -1.15rem;
+  width: 5.7rem;
+  height: 5.7rem;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-top-color: var(--book-link);
+  border-left-color: var(--book-link);
+  border-radius: 50%;
+  transform: rotate(12deg);
+  opacity: .48;
+  pointer-events: none;
+}
 html.book-landing main.bodycontainer .titlepage h1 {
-  font-size: clamp(1.9rem, 2.5vw, 2.65rem);
-  line-height: 1.2;
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: .75rem;
+  font-size: clamp(1.95rem, 2.5vw, 2.85rem);
+  line-height: 1.22;
   font-weight: 500;
   text-align: left;
   margin: 0;
@@ -109,6 +130,28 @@ html.book-landing main.bodycontainer .titlepage h1 {
   border: 0;
   hyphens: none;
   text-wrap: balance;
+}
+html.book-landing main.bodycontainer .titlepage h1::after {
+  content: "";
+  flex: 1 1 0;
+  min-width: 0;
+  height: 0;
+  border-top: 1px solid var(--book-border);
+  align-self: baseline;
+  transform: translateY(-.22em);
+  pointer-events: none;
+}
+/* Retain a readable title and a smaller arc on compact displays. */
+@media (max-width: 800px) {
+  html.book-landing main.bodycontainer .titlepage::before {
+    inset-inline-start: -.75rem;
+    inset-block-start: -.8rem;
+    width: 4.2rem;
+    height: 4.2rem;
+  }
+  html.book-landing main.bodycontainer .titlepage h1 {
+    gap: .4rem;
+  }
 }
 html.book-landing .titlepage .author,
 html.book-landing .titlepage .titledate {

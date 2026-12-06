@@ -5867,16 +5867,21 @@ ${equivSecond}
     const ax=(target.left+target.right)/2-tree.left;
     const ay=(target.top+target.bottom)/2-tree.top;
     let tx,ty,x,y;
-    if (preference==='left-of-anchor' || preference==='right-of-anchor') {
+    if (['left-of-anchor','right-of-anchor','left-of-tree','right-of-tree'].includes(preference)) {
       const total=w+gap+cw;
       if(total>R-L || Math.max(h,ch)>B-T) return null;
       const left=L+(R-L-total)/2;
-      tx=left+(preference==='left-of-anchor'?cw+gap:0);
-      x=preference==='left-of-anchor'?left:tx+w+gap;
-      ty=clamp(tree.top,T,B-h);
-      y=clamp(ty+ay-ch/2,T,B-ch);
-      // Align the target and the card vertically when possible, while
-      // keeping the proof's existing vertical position otherwise.
+      const onLeft=preference.startsWith('left-');
+      tx=left+(onLeft?cw+gap:0);
+      x=onLeft?left:tx+w+gap;
+      if(preference.endsWith('-of-tree')){
+        const overhang=Math.max(0,(ch-h)/2);
+        ty=clamp(tree.top,T+overhang,B-h-overhang);
+        y=ty+(h-ch)/2;
+      }else{
+        ty=clamp(tree.top,T,B-h);
+        y=clamp(ty+ay-ch/2,T,B-ch);
+      }
     } else if (preference==='below-tree' || preference==='above-tree') {
       const total=h+gap+ch;
       if(total>B-T || Math.max(w,cw)>R-L) return null;
@@ -6098,9 +6103,10 @@ ${equivSecond}
         const adjacent = side => {
           const horizontal=guided&&index===0&&(side==='below-tree'||side==='above-tree')?p:t;
           const cx=clamp((horizontal.left+horizontal.right-b.width)/2,v.left+margin,v.right-margin-b.width);
-          const cy=clamp((t.top+t.bottom-b.height)/2,v.top+margin,v.bottom-margin-b.height);
-          if(side==='left-of-anchor') return {x:p.left-28-b.width,y:cy};
-          if(side==='right-of-anchor') return {x:p.right+28,y:cy};
+          const vertical=side.endsWith('-of-tree')?p:t;
+          const cy=clamp((vertical.top+vertical.bottom-b.height)/2,v.top+margin,v.bottom-margin-b.height);
+          if(side==='left-of-anchor'||side==='left-of-tree') return {x:p.left-28-b.width,y:cy};
+          if(side==='right-of-anchor'||side==='right-of-tree') return {x:p.right+28,y:cy};
           if(side==='below-tree') return {x:cx,y:p.bottom+28};
           if(side==='above-tree') return {x:cx,y:p.top-28-b.height};
           return null;

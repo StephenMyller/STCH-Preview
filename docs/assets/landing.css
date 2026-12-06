@@ -134,7 +134,7 @@ html.book-landing main.bodycontainer section.textbody .book-landing-intro p {
 /* Only running prose is justified. Preserve the alignment and typography
    of the author, subtitle, headings and publication metadata. */
 html.book-landing main.bodycontainer section.textbody .book-landing-intro :is(
-  .book-landing-byline, .book-landing-lead, .book-landing-heading,
+  .book-landing-byline, .book-landing-heading,
   .book-landing-explorer-heading, .book-landing-meta
 ) p {
   text-align: left !important;
@@ -153,6 +153,13 @@ html.book-landing .book-landing-lead {
   font-size: 1.07rem;
   font-style: italic;
 }
+html.book-landing main.bodycontainer section.textbody .book-landing-intro .book-landing-lead p {
+  max-width: 35rem;
+  margin-inline: auto;
+  text-align: center !important;
+  text-wrap: balance;
+  hyphens: none;
+}
 html.book-landing .book-landing-overview {
   margin: 1.75rem 0 0;
 }
@@ -163,6 +170,30 @@ html.book-landing :is(.book-landing-heading,.book-landing-explorer-heading) {
 }
 html.book-landing main.bodycontainer section.textbody :is(.book-landing-heading,.book-landing-explorer-heading) p {
   margin-bottom: .7rem;
+}
+/* Conventional typographic bullets and controls adjacent to titles. */
+html.book-landing .book-landing-principles {
+  margin: .85rem 0 1.15rem;
+}
+html.book-landing .book-landing-principles ul {
+  padding-inline-start: 1.45em;
+  margin-block: 0;
+  list-style-type: disc;
+}
+html.book-landing .book-landing-principles li {
+  margin-block: .6em;
+  padding-inline-start: .2em;
+}
+html.book-landing .book-landing-principles li::marker {
+  font-size: .75em;
+}
+html.book-landing main.bodycontainer section.textbody .book-landing-principles li p {
+  margin: 0;
+}
+html.book-landing .book-landing-heading-control {
+  display: inline-flex;
+  margin-inline-start: .65rem;
+  vertical-align: middle;
 }
 /* Quiet separators between the introduction, Gentzen Derivations,
    and Proof Explorer. Reuse the theme's neutral border color. */

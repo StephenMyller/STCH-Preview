@@ -1488,3 +1488,38 @@ main.bodycontainer .derivation-trigger.gentzen-symbol-fallback {
 @media (prefers-reduced-motion: reduce) {
   html main.bodycontainer button:is(.gentzen-derivation-toggle,.gentzen-illustration-toggle) {transition: none;}
 }
+
+
+/* Direct Explorer entry points use the same understated dimensions as the
+   contextual symbols. The sidepanel's ordinary text launcher is unchanged. */
+html main.bodycontainer a.gentzen-microscope-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 1.65rem;
+  height: 1.4rem;
+  padding: .12rem;
+  margin: 0;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--book-ink, currentColor) !important;
+  text-decoration: none !important;
+  vertical-align: middle;
+  opacity: .7;
+}
+html main.bodycontainer a.gentzen-microscope-link > svg {
+  display: block;
+  width: 1.25rem;
+  height: 1.15rem;
+}
+html main.bodycontainer a.gentzen-microscope-link:hover,
+html main.bodycontainer a.gentzen-microscope-link:focus-visible {
+  opacity: 1;
+  background: transparent;
+}
+html main.bodycontainer a.gentzen-microscope-link:focus-visible {
+  outline: 1px solid var(--book-link, currentColor);
+  outline-offset: 2px;
+}

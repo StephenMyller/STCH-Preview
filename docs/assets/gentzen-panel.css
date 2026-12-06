@@ -1523,3 +1523,25 @@ html main.bodycontainer a.gentzen-microscope-link:focus-visible {
   outline: 1px solid var(--book-link, currentColor);
   outline-offset: 2px;
 }
+
+/* About is supplementary front matter rather than a numbered chapter.
+   Keep it at the end of the scrollable outline, not fixed to the viewport. */
+nav.sidetoc .sidetoccontents > p.gentzen-toc-about {
+  display: block;
+  margin: .95rem .6rem .5rem;
+  padding: .8rem 0 0;
+  border-top: 1px solid var(--book-border, #d6d2cb);
+  text-align: left;
+}
+nav.sidetoc .sidetoccontents > p.gentzen-toc-about > a {
+  display: inline !important;
+  margin-inline: 0 !important;
+  padding-inline: 0 !important;
+  text-indent: 0 !important;
+  font-weight: normal;
+  opacity: .8;
+}
+nav.sidetoc .sidetoccontents > p.gentzen-toc-about > a:hover,
+nav.sidetoc .sidetoccontents > p.gentzen-toc-about > a[aria-current="page"] {
+  opacity: 1;
+}

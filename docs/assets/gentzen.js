@@ -786,6 +786,34 @@ document.addEventListener('DOMContentLoaded', () => {
   const nav = document.querySelector('nav.sidetoc');
   if (!nav) return;
 
+  // Front matter is navigation, not part of the mathematical hierarchy.
+  // Keep the original About destination and place it after the outline.
+  const contents=nav.querySelector('.sidetoccontents') || nav;
+  const about=[...contents.querySelectorAll('a[href]')].find(link =>
+    link.textContent.trim()==='About' && /\/About\.html$/i.test(new URL(link.href).pathname));
+  if(about){
+    const row=about.closest('p');
+    if(row){
+      row.classList.add('gentzen-toc-about');
+      contents.append(row);
+      if(new URL(about.href).pathname===location.pathname)
+        about.setAttribute('aria-current','page');
+    }
+  }
+  // Lwarp's homepage TOC omits its own Home link. Use the same
+  // navigation structure on every page, without duplicating existing links.
+  if(!contents.querySelector('a.linkhome')){
+    const row=document.createElement('p');
+    const home=document.createElement('a');
+    home.className='linkhome';
+    home.href='index.html';
+    home.textContent='Home';
+    if(document.documentElement.classList.contains('book-landing'))
+      home.setAttribute('aria-current','page');
+    row.append(home);
+    contents.prepend(row);
+  }
+
   const levels = [
     'tocpart', 'tocchapter', 'tocsection',
     'tocsubsection', 'tocsubsubsection',
@@ -798,7 +826,8 @@ document.addEventListener('DOMContentLoaded', () => {
       level: levels.findIndex(name =>
         link.classList.contains(name))
     }))
-    .filter(entry => entry.row && entry.level >= 0);
+    .filter(entry => entry.row && entry.level >= 0 &&
+      !entry.row.classList.contains('gentzen-toc-about'));
 
   const stack = [];
 

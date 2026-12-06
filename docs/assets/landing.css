@@ -93,7 +93,7 @@ html.book-landing .book-landing-byline {
   font-size: 1.02rem;
 }
 html.book-landing .book-landing-lead {
-  margin: 1.5rem 0 0;
+  margin: clamp(2.8rem, 5vw, 4.5rem) 0 0;
   font-size: 1.07rem;
   font-style: italic;
 }
@@ -102,18 +102,48 @@ html.book-landing .book-landing-overview {
 }
 html.book-landing .book-landing-reading {
   border-top: 1px solid var(--book-border);
-  margin: 2rem 0 0;
-  padding-top: 1.5rem;
+  margin: 2.4rem 0 0;
+  padding-top: 1.65rem;
 }
 html.book-landing .book-landing-reading-option {
   margin: 0 0 1.45rem;
 }
-html.book-landing main.bodycontainer section.textbody .book-landing-reading-option > p:first-child {
-  font-size: 1.12rem;
-  margin-bottom: .28rem;
+html.book-landing .book-landing-heading {
+  font-size: 1.42rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+html.book-landing main.bodycontainer section.textbody .book-landing-heading p {
+  margin-bottom: .7rem;
+}
+html.book-landing .book-landing-explorer {
+  margin-top: 2.3rem;
+}
+html.book-landing .book-landing-explorer .book-landing-heading {
+  font-size: 1.7rem;
+}
+html.book-landing .book-landing-tree {
+  margin: 1.8rem 0 .65rem;
+  overflow-x: auto;
+  padding: .35rem 0;
+  font-size: 1rem;
+  text-align: center;
+}
+html.book-landing main.bodycontainer section.textbody .book-landing-tree p {
+  text-align: center !important;
+  margin: 0;
+}
+html.book-landing .book-landing-tree-caption {
+  font-size: .9rem;
+  font-style: italic;
+}
+html.book-landing main.bodycontainer section.textbody .book-landing-tree-caption p {
+  text-align: center !important;
 }
 html.book-landing .book-landing-primary {
-  margin-top: -.25rem;
+  margin-top: 1.5rem;
+  font-size: 1.12rem;
+  font-weight: 600;
 }
 html.book-landing main.bodycontainer .book-landing-intro a {
   text-decoration: underline;

@@ -161,7 +161,13 @@ html.book-landing main.bodycontainer section.textbody .book-landing-intro .book-
   hyphens: none;
 }
 html.book-landing .book-landing-overview {
-  margin: 1.75rem 0 0;
+  margin: 2.4rem 0 0;
+}
+html.book-landing main.bodycontainer section.textbody .book-landing-overview > p {
+  margin-bottom: 1.15em;
+}
+html.book-landing main.bodycontainer section.textbody .book-landing-overview > p:last-child {
+  margin-bottom: 0;
 }
 html.book-landing :is(.book-landing-heading,.book-landing-explorer-heading) {
   font-size: 1.42rem;
@@ -171,24 +177,41 @@ html.book-landing :is(.book-landing-heading,.book-landing-explorer-heading) {
 html.book-landing main.bodycontainer section.textbody :is(.book-landing-heading,.book-landing-explorer-heading) p {
   margin-bottom: .7rem;
 }
-/* Conventional typographic bullets and controls adjacent to titles. */
+/* Lwarp emits an inline bullet and a tight list paragraph. Replace
+   that marker with a native hanging bullet for a clean left edge. */
 html.book-landing .book-landing-principles {
-  margin: .85rem 0 1.15rem;
+  margin: 1.4rem 0 1.8rem;
 }
-html.book-landing .book-landing-principles ul {
-  padding-inline-start: 1.45em;
+html.book-landing .book-landing-principles ul.itemize {
+  padding-inline-start: 1.65em;
+  padding-inline-end: .4em;
   margin-block: 0;
-  list-style-type: disc;
+  list-style-type: disc !important;
+  list-style-position: outside;
 }
-html.book-landing .book-landing-principles li {
-  margin-block: .6em;
-  padding-inline-start: .2em;
+html.book-landing .book-landing-principles ul.itemize > li {
+  display: list-item;
+  margin: 0 0 1.15rem;
+  padding-inline-start: .25em;
+  line-height: 1.7;
+}
+html.book-landing .book-landing-principles ul.itemize > li:last-child {
+  margin-bottom: 0;
 }
 html.book-landing .book-landing-principles li::marker {
   font-size: .75em;
 }
+html.book-landing .book-landing-principles .listmarker {
+  display: none;
+}
 html.book-landing main.bodycontainer section.textbody .book-landing-principles li p {
   margin: 0;
+  line-height: 1.7;
+}
+html.book-landing .book-landing-principles li p > b:first-of-type {
+  display: block;
+  margin-bottom: .15em;
+  font-weight: 600;
 }
 html.book-landing .book-landing-heading-control {
   display: inline-flex;

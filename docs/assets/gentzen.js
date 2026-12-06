@@ -5916,6 +5916,27 @@ ${equivSecond}
     return {x:cx-cw/2,y:ty+h+gap,dx:cx-w/2-tree.left,dy:ty-tree.top};
   }
 
+  // The dependency instruction belongs near its toolbar control. Reserve
+  // a right-hand region for it and fit the entire proof into the remaining
+  // canvas, never increasing the reader's existing zoom.
+  function composeDependencyCommentary(view, tree, card, button) {
+    const margin=20, gap=28;
+    const w=tree.right-tree.left,h=tree.bottom-tree.top;
+    const cw=card.width,ch=card.height;
+    const L=view.left+margin,R=view.right-margin,T=view.top+margin,B=view.bottom-margin;
+    if(![L,R,T,B,w,h,cw,ch,button.right,button.bottom].every(Number.isFinite) ||
+      Math.min(w,h,cw,ch)<=0 || cw>R-L || ch>B-T) return null;
+    const x=Math.max(L,Math.min(R-cw,button.right-cw));
+    const y=Math.max(T,button.bottom+8);
+    if(y+ch>B) return null;
+    const proofRight=x-gap,available=proofRight-L;
+    if(available<240 || B-T<120) return null;
+    const ratio=Math.min(1,available/w,(B-T)/h);
+    if(!Number.isFinite(ratio)||ratio<=0) return null;
+    return {x,y,ratio,treeX:L+(available-w*ratio)/2,
+      treeY:T+(B-T-h*ratio)/2};
+  }
+
   // Guided steps describe visible proof states, not a history of button clicks.
   // Choose the latest authored state whose witness is present in the tree.
   // Undo, contraction, expansion of either symmetric branch, and Expand All
@@ -6057,6 +6078,23 @@ ${equivSecond}
       }
       if (m.action==='dependencies' && deps() && !dependenciesOpen()) {
         const t=deps().getBoundingClientRect(), bar=toolbar.getBoundingClientRect();
+        if(guided && p){
+          const plan=composeDependencyCommentary(v,p,b,t);
+          if(!plan){dock();return;}
+          if(makeRoom){
+            const saved=stage.proofExplorerGetView?.();
+            if(!saved || !stage.proofExplorerSetView || !stage.proofExplorerPanBy ||
+                saved.scale*plan.ratio<.5){dock();return;}
+            if(plan.ratio<.99999)
+              stage.proofExplorerSetView({...saved,scale:saved.scale*plan.ratio});
+            p=tree.getBoundingClientRect();
+            // The camera is adjusted while the old note is fading out.
+            // Re-measure after scaling; proof coordinates are in screen pixels.
+            stage.proofExplorerPanBy(plan.treeX-p.left,plan.treeY-p.top);
+          }
+          // Subsequent deliberate camera movement is not overridden.
+          place(plan);return;
+        }
         const c={x:clamp(t.right-b.width,o.left+margin,o.right-margin-b.width),
                  y:Math.max(t.bottom,bar.bottom)+8};
         if(c.y+b.height<=o.bottom-margin){place(c);return;}
@@ -6197,8 +6235,10 @@ ${equivSecond}
       positionFrame = requestAnimationFrame(() => {
         positionFrame = 0;
         const reconsider = allowUndock;
-        const recompose = recomposeOpening && guided && index===0 &&
-          meta[index].placement==='below-tree' && !manualPositions.has(index) &&
+        const recompose = recomposeOpening && guided &&
+          ((index===0 && meta[index].placement==='below-tree') ||
+           (meta[index].action==='dependencies' && !dependenciesOpen())) &&
+          !manualPositions.has(index) &&
           !panel.classList.contains('pe-commentary-docked');
         allowUndock = false;
         recomposeOpening = false;

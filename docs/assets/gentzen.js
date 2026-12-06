@@ -826,8 +826,7 @@ document.addEventListener('DOMContentLoaded', () => {
       level: levels.findIndex(name =>
         link.classList.contains(name))
     }))
-    .filter(entry => entry.row && entry.level >= 0 &&
-      !entry.row.classList.contains('gentzen-toc-about'));
+    .filter(entry => entry.row && entry.level >= 0);
 
   const stack = [];
 
@@ -5904,9 +5903,10 @@ ${equivSecond}
       tx=left+(onLeft?cw+gap:0);
       x=onLeft?left:tx+w+gap;
       if(preference.endsWith('-of-tree')){
-        const overhang=Math.max(0,(ch-h)/2);
-        ty=clamp(tree.top,T+overhang,B-h-overhang);
-        y=ty+(h-ch)/2;
+        // Both boxes share the canvas's vertical centerline, instead
+        // of inheriting the height of the previously expanded tree.
+        ty=(T+B-h)/2;
+        y=(T+B-ch)/2;
       }else{
         ty=clamp(tree.top,T,B-h);
         y=clamp(ty+ay-ch/2,T,B-ch);
@@ -5929,17 +5929,18 @@ ${equivSecond}
   }
 
   // The opening is intentionally symmetrical rather than anchored to the
-  // eccentric MI expansion glyph. Center the proof in the canvas on both
-  // axes if there is room below it; otherwise center the vertical group.
+  // eccentric MI expansion glyph. Raise the tree slightly and leave a
+  // more generous gap above the note; center the pair on shorter screens.
+  const openingGap=44;
   function composeOpeningCommentary(view, tree, card) {
-    const margin=20, gap=28;
+    const margin=20, gap=openingGap;
     const w=tree.right-tree.left,h=tree.bottom-tree.top,cw=card.width,ch=card.height;
     const vw=view.right-view.left,vh=view.bottom-view.top;
     if(![w,h,cw,ch,vw,vh].every(Number.isFinite) ||
         Math.min(w,h,cw,ch)<=0 || Math.max(w,cw)>vw-2*margin ||
         h+gap+ch>vh-2*margin) return null;
     const cx=(view.left+view.right)/2;
-    const centeredTop=(view.top+view.bottom-h)/2;
+    const centeredTop=Math.max(view.top+margin,(view.top+view.bottom-h)/2-16);
     const ty=centeredTop+h+gap+ch<=view.bottom-margin
       ? centeredTop : (view.top+view.bottom-h-gap-ch)/2;
     return {x:cx-cw/2,y:ty+h+gap,dx:cx-w/2-tree.left,dy:ty-tree.top};
@@ -6156,7 +6157,7 @@ ${equivSecond}
         const saved=stage.proofExplorerGetView?.();
         if(saved && typeof stage.proofExplorerSetView==='function'){
           const ratio=Math.min(1.45/saved.scale,(v.width-40)/p.width,
-            (v.height-40-28-b.height)/p.height);
+            (v.height-40-openingGap-b.height)/p.height);
           if(Number.isFinite(ratio)&&ratio>0){
             if(Math.abs(ratio-1)>.0001){
               stage.proofExplorerSetView({...saved,scale:saved.scale*ratio});
@@ -6193,7 +6194,7 @@ ${equivSecond}
           const cy=clamp((vertical.top+vertical.bottom-b.height)/2,v.top+margin,v.bottom-margin-b.height);
           if(side==='left-of-anchor'||side==='left-of-tree') return {x:p.left-28-b.width,y:cy};
           if(side==='right-of-anchor'||side==='right-of-tree') return {x:p.right+28,y:cy};
-          if(side==='below-tree') return {x:cx,y:p.bottom+28};
+          if(side==='below-tree') return {x:cx,y:p.bottom+(guided&&index===0?openingGap:28)};
           if(side==='above-tree') return {x:cx,y:p.top-28-b.height};
           return null;
         };

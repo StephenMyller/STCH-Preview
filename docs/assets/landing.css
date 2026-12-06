@@ -86,8 +86,8 @@ html.book-landing .book-landing-layout > main.bodycontainer {
   html.book-landing .book-landing-demo > .gentzen-panel:not(.is-open) {
     display: none;
   }
-  html.book-landing .book-landing-demo .gentzen-panel-card {
-    position: static;
+  html.book-landing .book-landing-demo .gentzen-context-card {
+    position: relative;
     margin: 0;
     max-height: none;
   }

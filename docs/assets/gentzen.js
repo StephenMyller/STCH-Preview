@@ -1,6 +1,44 @@
-/* Contextual side panel: formal derivations, figures, and supplementary notes.
-   Figures and notes can be opened from inline LaTeX hyperlinks.
-   Derivations retain their original button controls. */
+/* Pure, document-relative one-dimensional sidebar layout. */
+const gentzenSidebarLayout = (() => {
+  const clamp = (x,lo,hi) => Math.max(lo,Math.min(hi,x));
+  const required = (rows,gap) => rows.reduce((s,r)=>s+r.h,0)+Math.max(0,rows.length-1)*gap;
+  // Preserve order; clamp the selected card before propagating collisions.
+  function move(rows,index,target,height,gap) {
+    if(!rows.length) return [];
+    height=Math.max(height,required(rows,gap));
+    const result=rows.map(r=>({...r}));
+    const before=required(rows.slice(0,index),gap)+(index?gap:0);
+    const after=required(rows.slice(index+1),gap)+(index+1<rows.length?gap:0);
+    result[index].y=clamp(target,before,height-after-rows[index].h);
+    for(let i=index-1;i>=0;i--)
+      result[i].y=Math.min(rows[i].y,result[i+1].y-gap-result[i].h);
+    for(let i=index+1;i<rows.length;i++)
+      result[i].y=Math.max(rows[i].y,result[i-1].y+result[i-1].h+gap);
+    // Repair boundaries when heights or available space change.
+    let cursor=0;
+    for(const r of result){r.y=Math.max(cursor,r.y);cursor=r.y+r.h+gap;}
+    cursor=height;
+    for(let i=result.length-1;i>=0;i--){const r=result[i];r.y=Math.min(r.y,cursor-r.h);cursor=r.y-gap;}
+    return result;
+  }
+  // Prefer the new card's anchor; among equally good placements, minimize
+  // total displacement of existing cards. Existing relative order survives.
+  function insert(rows,row,target,height,gap) {
+    let best=null,bestCost=null;
+    for(let i=0;i<=rows.length;i++){
+      const candidate=move([...rows.slice(0,i),{...row,y:target},...rows.slice(i)],i,target,height,gap);
+      const distance=Math.abs(candidate[i].y-target);
+      const displacement=candidate.reduce((s,r,j)=>s+(j===i?0:Math.abs(r.y-rows[j<i?j:j-1].y)),0);
+      if(!best || distance<bestCost[0]-0.001 ||
+          (Math.abs(distance-bestCost[0])<0.001 && displacement<bestCost[1]-0.001)){
+        best=candidate;bestCost=[distance,displacement];
+      }
+    }
+    return best;
+  }
+  const pack=(rows,height,gap)=>rows.length?move(rows,0,rows[0].y,height,gap):[];
+  return {move,insert,pack,required};
+})();
 
 function setupGentzenPanels() {
   const main = document.querySelector('main.bodycontainer');
@@ -40,39 +78,24 @@ function setupGentzenPanels() {
     }
   }
 
-  const panel = document.createElement('aside');
-  panel.className = 'gentzen-panel';
-  panel.id = 'gentzen-panel';
-  panel.setAttribute('aria-label', 'Contextual derivations, illustrations, and notes');
-  panel.setAttribute('aria-hidden', 'true');
+  const panel=document.createElement('aside');
+  panel.className='gentzen-panel gentzen-multi-panel';
+  panel.id='gentzen-panel';
+  panel.setAttribute('aria-label','Contextual derivations, illustrations, and notes');
+  panel.setAttribute('aria-hidden','true');
+  const workspace=document.createElement('div');
+  workspace.className='gentzen-panel-workspace';
+  panel.append(workspace);shell.append(panel);
 
-  const card = document.createElement('div');
-  card.className = 'gentzen-panel-card';
-  const header = document.createElement('div');
-  header.className = 'gentzen-panel-header';
-  const title = document.createElement('strong');
-  const close = document.createElement('button');
-  close.className = 'gentzen-close';
-  close.type = 'button';
-  close.textContent = 'Close';
-  header.append(title, close);
-
-  const content = document.createElement('div');
-  content.className = 'gentzen-panel-content';
-  card.append(header, content);
-  panel.append(card);
-  shell.append(panel);
-
-  const buttons = new Map();
-  const anchors = new Map();
-  const links = new Map(items.map(item => [item, []]));
-  let active = null;
-
-  const isFigure = item => item.classList.contains('sideillustration');
-  const isNote = item => item.classList.contains('sidecommentary');
-  const label = item => isFigure(item)
-    ? 'illustration'
-    : isNote(item) ? 'supplementary note' : 'formal derivation';
+  const buttons=new Map(),anchors=new Map(),records=new Map();
+  const links=new Map(items.map(item=>[item,[]]));
+  const wide=window.matchMedia('(min-width: 1360px)');
+  const gap=16;
+  let order=[],latest=[],drag=null,frame=0,height=0;
+  let observer=null;
+  const isFigure=item=>item.classList.contains('sideillustration');
+  const isNote=item=>item.classList.contains('sidecommentary');
+  const label=item=>isFigure(item)?'illustration':isNote(item)?'supplementary note':'formal derivation';
 
   // Lwarp's \hyperlink{side:ID}{...} creates a real HTML anchor.
   // Find its target rather than guessing the exact URL or Lwarp ID prefix.
@@ -92,7 +115,7 @@ function setupGentzenPanels() {
   // Center the visible ink, including inference labels, not the SVG box.
   // Limit this normalization to the homepage demonstration.
   function centerLandingProof() {
-    if (active !== landingDemo || !landingDemo) return;
+    if (!landingDemo || !records.get(landingDemo)?.open) return;
     const math = landingDemo.querySelector('p > mjx-container');
     const svg = math?.querySelector(':scope > svg');
     if (!math || !svg || !svg.clientWidth) return;
@@ -117,76 +140,177 @@ function setupGentzenPanels() {
     math.style.setProperty('--landing-proof-ink-offset', (svgRect.left - left + pad) + 'px');
   }
 
-  function alignWithContext() {
+  function updatePanel(){
+    const any=order.length>0;
+    panel.classList.toggle('is-open',any);
+    panel.setAttribute('aria-hidden',String(!any));
+  }
+  function naturalPosition(r){
+    const anchor=anchors.get(r.item);
+    if(!anchor) return 0;
+    const visual=isFigure(r.item)?r.item.querySelector('img, svg'):
+      isNote(r.item)?r.item.querySelector('blockquote, p'):r.item.querySelector('p mjx-container');
+    const inset=(visual||r.header).getBoundingClientRect().top-r.card.getBoundingClientRect().top;
+    return Math.max(0,anchor.getBoundingClientRect().top-workspace.getBoundingClientRect().top-inset);
+  }
+  function measure(){
+    return order.map(r=>{
+      r.h=Math.max(1,r.card.offsetHeight);
+      return {id:r.id,h:r.h,y:r.y};
+    });
+  }
+  function workspaceHeight(rows){
+    // If even tightly packed cards cannot fit, extend the document; do not
+    // silently close or overlap them. Dragging then respects this boundary.
+    height=Math.ceil(Math.max(window.innerHeight-24,main.offsetHeight-18,
+      gentzenSidebarLayout.required(rows,gap)));
+    workspace.style.height=height+'px';
+    return height;
+  }
+  function apply(rows,markMoved=false,selected=null){
+    const byId=new Map(order.map(r=>[r.id,r]));
+    order=rows.map(p=>{
+      const r=byId.get(p.id);
+      if(markMoved && (r===selected||Math.abs(r.y-p.y)>0.1)) r.manual=true;
+      r.y=p.y;r.h=p.h;
+      r.card.style.setProperty('--gentzen-card-y',p.y+'px');
+      return r;
+    });
+  }
+  function layout(){
+    frame=0;
+    if(document.documentElement.classList.contains('proof-explorer-mode')) return;
     centerLandingProof();
-    if (!active || window.innerWidth < 1360) return;
-
-    const anchor = anchors.get(active);
-    if (!anchor) return;
-
-    const visual = isFigure(active)
-      ? (active.querySelector('img, svg') || active)
-      : isNote(active)
-        ? (active.querySelector('blockquote, p') || active)
-        : (active.querySelector('p mjx-container') || active);
-
-    // Reset before measuring to avoid inheriting the previous item's position.
-    panel.style.setProperty('--gentzen-anchor', '0px');
-    const inset = visual.getBoundingClientRect().top - card.getBoundingClientRect().top;
-    const panelY = panel.getBoundingClientRect().top + window.scrollY;
-    const anchorY = anchor.getBoundingClientRect().top + window.scrollY;
-    const padding = parseFloat(getComputedStyle(panel).paddingTop) || 0;
-    const offset = Math.max(0, anchorY - panelY - padding - inset);
-    panel.style.setProperty('--gentzen-anchor', `${Math.round(offset)}px`);
+    if(!wide.matches){workspace.style.removeProperty('height');return;}
+    if(drag) return;
+    // Untouched cards follow their text on reflow, displaced and manually
+    // moved cards retain their document-relative positions.
+    for(const r of order){
+      const natural=naturalPosition(r);
+      if(!r.manual && Number.isFinite(r.natural)) r.y+=natural-r.natural;
+      r.natural=natural;
+    }
+    const rows=measure();
+    apply(gentzenSidebarLayout.pack(rows,workspaceHeight(rows),gap));
   }
-
-  function hidePanel() {
-    if (active) {
-      active.hidden = true;
-      const button = buttons.get(active);
-      if (button) {
-        button.textContent = `Show ${label(active)}`;
-        button.setAttribute('aria-expanded', 'false');
-      }
-      for (const link of links.get(active)) {
-        link.classList.remove('side-panel-link-active');
-        link.setAttribute('aria-expanded', 'false');
-      }
-      anchors.get(active)?.classList.remove('gentzen-linked-proof');
+  function scheduleLayout(){if(!frame) frame=requestAnimationFrame(layout);}
+  function updateControls(r,open){
+    const item=r.item,button=buttons.get(item);
+    if(button){
+      button.textContent=(open?'Hide ':'Show ')+label(item);
+      button.setAttribute('aria-expanded',String(open));
     }
-    active = null;
-    panel.classList.remove('is-open');
-    panel.setAttribute('aria-hidden', 'true');
-    panel.style.removeProperty('--gentzen-anchor');
+    for(const link of links.get(item)){
+      link.classList.toggle('side-panel-link-active',open);
+      link.setAttribute('aria-expanded',String(open));
+    }
+    const anchor=anchors.get(item);
+    if(item.classList.contains('formalderivation') && item!==landingDemo && anchor){
+      const linked=order.some(x=>x.open && x.item.classList.contains('formalderivation') &&
+        x.item!==landingDemo && anchors.get(x.item)===anchor);
+      anchor.classList.toggle('gentzen-linked-proof',linked);
+    }
   }
-
-  function toggleItem(item, anchor) {
-    const wasOpen = active === item;
-    hidePanel();
-    if (wasOpen) return;
-
-    active = item;
-    item.hidden = false;
-    if (anchor) anchors.set(item, anchor);
-    if (item.classList.contains('formalderivation') && item !== landingDemo) {
-      anchors.get(item)?.classList.add('gentzen-linked-proof');
+  function closeRecord(r){
+    if(!r.open) return;
+    if(drag?.record===r) finishDrag();
+    r.open=false;r.card.hidden=true;r.item.hidden=true;
+    order=order.filter(x=>x!==r);latest=latest.filter(x=>x!==r);
+    updateControls(r,false);updatePanel();
+    // Closing leaves the remaining positions alone.
+    scheduleLayout();
+  }
+  function openRecord(r,anchor){
+    if(anchor) anchors.set(r.item,anchor);
+    r.open=true;r.manual=false;
+    r.card.hidden=false;r.item.hidden=false;
+    if(wide.matches) r.card.classList.add('gentzen-card-entering','gentzen-card-instant');
+    order.push(r);latest.push(r);updatePanel();
+    centerLandingProof();
+    if(wide.matches){
+      r.h=Math.max(1,r.card.offsetHeight);r.natural=naturalPosition(r);r.y=r.natural;
+      const rows=measure(),existing=rows.filter(x=>x.id!==r.id);
+      const result=gentzenSidebarLayout.insert(existing,{id:r.id,h:r.h,y:r.y},r.y,workspaceHeight(rows),gap);
+      apply(result,true);r.manual=false;
+      // Commit the starting position before revealing the new card.
+      void r.card.offsetWidth;
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        r.card.classList.remove('gentzen-card-instant','gentzen-card-entering');
+      }));
+    }else{r.natural=0;r.y=0;}
+    updateControls(r,true);scheduleLayout();
+  }
+  function toggleItem(item,anchor){
+    const r=records.get(item);
+    if(r){if(r.open) closeRecord(r);else openRecord(r,anchor);}
+  }
+  function moveRecord(r,target){
+    if(!r.open||!wide.matches) return;
+    const rows=measure();
+    apply(gentzenSidebarLayout.move(rows,order.indexOf(r),target,workspaceHeight(rows),gap),true,r);
+  }
+  function finishDrag(){
+    if(!drag) return;
+    const {record,pointerId,header}=drag;drag=null;
+    if(header.hasPointerCapture(pointerId)) header.releasePointerCapture(pointerId);
+    panel.classList.remove('gentzen-is-dragging');
+    record.card.classList.remove('gentzen-card-dragged');scheduleLayout();
+  }
+  function dragTo(clientY){
+    if(!drag) return;
+    drag.clientY=clientY;
+    moveRecord(drag.record,clientY-workspace.getBoundingClientRect().top-drag.grab);
+  }
+  function createRecord(item){
+    const card=document.createElement('div');
+    card.className='gentzen-panel-card gentzen-context-card';card.hidden=true;
+    const id=items.indexOf(item)+1;card.id='gentzen-context-'+id;
+    const header=document.createElement('div');header.className='gentzen-panel-header';
+    const title=document.createElement('strong');
+    title.textContent=label(item).replace(/^./,letter=>letter.toUpperCase());
+    const grip=document.createElement('button');grip.type='button';grip.className='gentzen-card-grip';
+    grip.setAttribute('aria-label','Move '+label(item));
+    grip.title='Drag vertically; arrow keys to move; Home to reset';
+    grip.textContent='⋮⋮';title.prepend(grip);
+    const close=document.createElement('button');close.type='button';close.className='gentzen-close';close.textContent='Close';
+    header.append(title,close);
+    const content=document.createElement('div');content.className='gentzen-panel-content';
+    content.append(item);card.append(header,content);workspace.append(card);item.hidden=true;
+    const r={id,item,card,header,content,grip,open:false,y:0,h:0,natural:NaN,manual:false};
+    records.set(item,r);
+    buttons.get(item)?.setAttribute('aria-controls',card.id);
+    for(const link of links.get(item)) link.setAttribute('aria-controls',card.id);
+    close.addEventListener('click',()=>closeRecord(r));
+    header.addEventListener('pointerdown',e=>{
+      if(!wide.matches||!r.open||e.button!==0||!e.isPrimary||
+          (e.target.closest('a,button')&&!e.target.closest('.gentzen-card-grip'))) return;
+      e.preventDefault();if(drag) finishDrag();
+      // Freeze any in-flight positions before taking over the pointer.
+      const base=workspace.getBoundingClientRect().top;
+      const positions=order.map(row=>row.card.getBoundingClientRect().top-base);
+      panel.classList.add('gentzen-is-dragging');
+      for(let i=0;i<order.length;i++){
+        order[i].y=positions[i];
+        order[i].card.style.setProperty('--gentzen-card-y',positions[i]+'px');
+      }
+      r.card.classList.add('gentzen-card-dragged');
+      const grab=e.clientY-r.card.getBoundingClientRect().top;
+      drag={record:r,header,pointerId:e.pointerId,grab,clientY:e.clientY};
+      header.setPointerCapture(e.pointerId);
+    });
+    header.addEventListener('pointermove',e=>{if(drag?.pointerId===e.pointerId) dragTo(e.clientY);});
+    for(const type of ['pointerup','pointercancel','lostpointercapture']){
+      header.addEventListener(type,e=>{if(drag?.pointerId===e.pointerId) finishDrag();});
     }
-
-    const button = buttons.get(item);
-    if (button) {
-      button.textContent = `Hide ${label(item)}`;
-      button.setAttribute('aria-expanded', 'true');
-    }
-    for (const link of links.get(item)) {
-      link.classList.add('side-panel-link-active');
-      link.setAttribute('aria-expanded', 'true');
-    }
-
-    title.textContent = label(item).replace(/^./, letter => letter.toUpperCase());
-    panel.classList.add('is-open');
-    panel.setAttribute('aria-hidden', 'false');
-    content.scrollTop = 0;
-    requestAnimationFrame(alignWithContext);
+    grip.addEventListener('keydown',e=>{
+      if(!wide.matches||!r.open) return;
+      const step=e.shiftKey?96:24;
+      const target={ArrowUp:r.y-step,ArrowDown:r.y+step,PageUp:r.y-window.innerHeight,
+        PageDown:r.y+window.innerHeight,Home:naturalPosition(r),End:height}[e.key];
+      if(target===undefined) return;
+      e.preventDefault();moveRecord(r,target);
+      if(e.key==='Home') r.manual=false;
+    });
   }
 
   for (const item of items) {
@@ -246,50 +370,48 @@ function setupGentzenPanels() {
 
     if (item === landingDemo && landingExplanation) anchor = landingExplanation;
     anchors.set(item, anchor || item);
-    content.append(item);
-    item.hidden = true;
+    createRecord(item);
 
     if (isFigure(item)) {
       for (const img of item.querySelectorAll('img')) {
-        img.addEventListener('load', alignWithContext);
+        img.addEventListener('load', scheduleLayout);
       }
     }
   }
 
-  if (landingDemo) {
-    // At desktop widths retain the regular third-column panel. On narrow
-    // screens move the same live panel into the demonstration, so opening
-    // it by default never obscures the introduction. Preserve open state.
-    const wide = window.matchMedia('(min-width: 1360px)');
-    const placeLandingPanel = () => {
-      const host = wide.matches ? shell : landingSlot;
-      if (panel.parentElement !== host) host.append(panel);
-      requestAnimationFrame(alignWithContext);
-    };
-    placeLandingPanel();
-    wide.addEventListener('change', placeLandingPanel);
-    toggleItem(landingDemo, anchors.get(landingDemo));
+  function placePanel(){
+    if(drag) finishDrag();
+    if(landingDemo){
+      const host=wide.matches?shell:landingSlot;
+      if(panel.parentElement!==host) host.append(panel);
+    }
+    if(wide.matches){
+      for(const r of order){
+        if(!r.manual){r.natural=naturalPosition(r);r.y=r.natural;}
+      }
+      order.sort((a,b)=>a.y-b.y||a.id-b.id);
+    }
+    scheduleLayout();
   }
-
-  close.addEventListener('click', hidePanel);
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') hidePanel();
+  wide.addEventListener('change',placePanel);
+  placePanel();
+  if(landingDemo) toggleItem(landingDemo,anchors.get(landingDemo));
+  document.addEventListener('keydown',event=>{
+    if(event.key!=='Escape'||document.documentElement.classList.contains('proof-explorer-mode')) return;
+    if(drag){finishDrag();return;}
+    const r=latest[latest.length-1];if(r) closeRecord(r);
   });
-  window.addEventListener('resize', alignWithContext);
-  if ('ResizeObserver' in window) {
-    const observer = new ResizeObserver(alignWithContext);
-    observer.observe(main);
-    if (landingDemo) observer.observe(content);
+  window.addEventListener('scroll',()=>{if(drag) dragTo(drag.clientY);},{passive:true});
+  window.addEventListener('resize',scheduleLayout);
+  if('ResizeObserver' in window){
+    observer=new ResizeObserver(scheduleLayout);observer.observe(main);
+    for(const r of records.values()) observer.observe(r.card);
   }
 }
-
-document.addEventListener('DOMContentLoaded', () => {
-  const promise = window.MathJax?.startup?.promise;
-  if (promise && typeof promise.then === 'function') {
-    promise.then(setupGentzenPanels, setupGentzenPanels);
-  } else {
-    setupGentzenPanels();
-  }
+document.addEventListener('DOMContentLoaded',()=>{
+  const promise=window.MathJax?.startup?.promise;
+  if(promise&&typeof promise.then==='function') promise.then(setupGentzenPanels,setupGentzenPanels);
+  else setupGentzenPanels();
 });
 
 /* Home-page layout. Move the actual Lwarp TOC into the standard navigation
@@ -1081,40 +1203,28 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (!panel || !proofs.length) return;
 
-    const header = panel.querySelector('.gentzen-panel-header');
-    const close = header?.querySelector('.gentzen-close');
-    if (!header || !close) return;
-    const launch = document.createElement('a');
-    launch.textContent = 'Open in Proof Explorer';
-    launch.className = 'proof-explorer-launch';
-    launch.target = '_blank';
-    launch.rel = 'noopener';
-    launch.hidden = true;
-    header.insertBefore(launch, close);
-
-    const refresh = () => {
-      const active = proofs.find(proof => !proof.hidden);
-      const show = Boolean(active && panel.classList.contains('is-open'));
-      if (launch.hidden === show) launch.hidden = !show;
-      if (!show) return;
-      // The homepage snippet illustrates an authored proof on another page.
-      // Route its ordinary panel launcher to the same guided entry as the
-      // manuscript link, rather than inventing a second Explorer proof.
-      if (active.dataset.landingDemo === 'true') {
-        const guide = document.querySelector('.book-landing-primary a[href]');
-        if (guide) launch.href = guide.href;
-        else launch.hidden = true;
-        return;
+    // Each card has its own launcher; its ordinal remains the authored
+    // DOM order, independent of the current vertical placement.
+    proofs.forEach((proof,index)=>{
+      const card=proof.closest('.gentzen-panel-card');
+      const header=card?.querySelector('.gentzen-panel-header');
+      const close=header?.querySelector('.gentzen-close');
+      if(!header||!close) return;
+      const launch=document.createElement('a');
+      launch.textContent='Open in Proof Explorer';
+      launch.className='proof-explorer-launch';
+      launch.target='_blank';launch.rel='noopener';
+      if(proof.dataset.landingDemo==='true'){
+        const guide=document.querySelector('.book-landing-primary a[href]');
+        if(!guide) return;
+        launch.href=guide.href;
+      }else{
+        const url=originalPageURL();
+        url.searchParams.set(PARAM,String(index+1));url.hash='';launch.href=url.href;
       }
-      const url = originalPageURL();
-      url.searchParams.set(PARAM, String(proofs.indexOf(active) + 1));
-      url.hash = '';
-      launch.href = url.href;
-    };
-    new MutationObserver(refresh).observe(panel, {
-      attributes: true, subtree: true, attributeFilter: ['hidden', 'class']
+      header.insertBefore(launch,close);
     });
-    refresh();
+
   }
 
   const start = () => {

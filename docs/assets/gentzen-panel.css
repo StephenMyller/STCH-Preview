@@ -1349,3 +1349,64 @@ html[data-book-theme="dark"]
     margin-left: auto;
   }
 }
+
+
+/* Independent contextual cards, in document coordinates on wide screens. */
+.gentzen-multi-panel .gentzen-panel-workspace {
+  position: relative; min-width: 0;
+}
+.gentzen-multi-panel .gentzen-context-card {
+  position: relative; top: auto; margin: 0 0 1rem; max-height: none;
+  border-bottom: 1px solid var(--book-border, #d6d2cb);
+  padding-bottom: .45rem; min-width: 0;
+}
+.gentzen-multi-panel .gentzen-context-card[hidden] {display: none !important;}
+.gentzen-multi-panel .gentzen-panel-header {
+  display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  align-items: center; gap: .45rem .65rem;
+}
+.gentzen-multi-panel .gentzen-panel-header > strong {
+  grid-column: 1; grid-row: 1; min-width: 0; justify-self: start;
+}
+.gentzen-multi-panel .gentzen-panel-header .proof-explorer-launch {
+  grid-column: 2; grid-row: 1; justify-self: center; text-align: center; margin: 0;
+}
+.gentzen-multi-panel .gentzen-panel-header .gentzen-close {
+  grid-column: 3; grid-row: 1; justify-self: end; margin: 0;
+}
+.gentzen-multi-panel .gentzen-card-grip {display: none;}
+.gentzen-multi-panel .gentzen-panel-content {
+  max-height: max(180px, calc(100vh - 9rem));
+}
+@media screen and (min-width: 1360px) {
+  .gentzen-multi-panel .gentzen-context-card {
+    position: absolute; inset-inline: 0; top: 0; margin: 0;
+    transform: translateY(var(--gentzen-card-y, 0px));
+    transition: transform 180ms cubic-bezier(.2,.7,.25,1), opacity 120ms ease 100ms;
+  }
+  .gentzen-multi-panel .gentzen-context-card.gentzen-card-entering {opacity: 0;}
+  .gentzen-multi-panel .gentzen-context-card.gentzen-card-instant,
+  .gentzen-multi-panel.gentzen-is-dragging .gentzen-context-card {transition: none;}
+  .gentzen-multi-panel .gentzen-panel-header {cursor: grab;touch-action: none;}
+  .gentzen-multi-panel .gentzen-panel-header a,
+  .gentzen-multi-panel .gentzen-panel-header .gentzen-close {cursor: pointer;}
+  .gentzen-multi-panel .gentzen-card-grip {
+    display: inline-block; padding: .05rem .3rem; margin-inline-end: .25rem;
+    border: 0; background: transparent; color: inherit; opacity: .55;
+    font: inherit; cursor: grab; touch-action: none;
+  }
+  .gentzen-multi-panel .gentzen-card-grip:focus-visible {
+    opacity: 1; outline: 1px solid var(--book-link); outline-offset: 2px;
+  }
+  .gentzen-multi-panel.gentzen-is-dragging .gentzen-panel-header,
+  .gentzen-multi-panel.gentzen-is-dragging .gentzen-card-grip {cursor: grabbing;user-select: none;}
+  .gentzen-multi-panel .gentzen-card-dragged {z-index: 1;}
+}
+@media screen and (max-width: 480px) {
+  .gentzen-multi-panel .gentzen-panel-header {grid-template-columns: minmax(0,1fr) auto;}
+  .gentzen-multi-panel .gentzen-panel-header .gentzen-close {grid-column: 2;}
+  .gentzen-multi-panel .gentzen-panel-header .proof-explorer-launch {grid-column: 1 / -1;grid-row: 2;}
+}
+@media (prefers-reduced-motion: reduce) {
+  .gentzen-multi-panel .gentzen-context-card {transition: none !important;}
+}

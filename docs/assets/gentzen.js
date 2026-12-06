@@ -88,6 +88,7 @@ function setupGentzenPanels() {
   panel.append(workspace);shell.append(panel);
 
   const buttons=new Map(),anchors=new Map(),records=new Map();
+  const controlHosts=new Map();
   const placementContexts=new Map();
   const links=new Map(items.map(item=>[item,[]]));
   const wide=window.matchMedia('(min-width: 1360px)');
@@ -181,6 +182,9 @@ function setupGentzenPanels() {
       y=(context.proof||context.theorem||anchor).getBoundingClientRect().top-origin-headerInset;
     }else if(mode==='top'||(mode==='auto'&&r.item.classList.contains('formalderivation')&&(context.theorem||context.proof))){
       y=(context.theorem||context.proof||anchor).getBoundingClientRect().top-origin-headerInset;
+    }else if(mode==='auto'&&r.item.classList.contains('formalderivation')&&controlHosts.has(r.item)){
+      // For ordinary prose use the same location that carries the control.
+      y=controlHosts.get(r.item).getBoundingClientRect().top-origin-headerInset;
     }else{
       y=anchor.getBoundingClientRect().top-origin-visualInset;
     }
@@ -233,21 +237,22 @@ function setupGentzenPanels() {
     apply(packed);
   }
   function scheduleLayout(){if(!frame) frame=requestAnimationFrame(layout);}
+  function setButtonState(button,item,open){
+    const name=(open?'Hide ':'Show ')+label(item);
+    if(button.classList.contains('gentzen-derivation-toggle')){
+      // Keep the visual symbol constant; its accessible name and tooltip
+      // communicate the current action.
+      button.setAttribute('aria-label',name);
+      button.title=open?'Hide Formal Derivation':'Show Formal Derivation';
+    }else button.textContent=name;
+    button.setAttribute('aria-expanded',String(open));
+  }
   function updateControls(r,open){
     const item=r.item,button=buttons.get(item);
-    if(button){
-      button.textContent=(open?'Hide ':'Show ')+label(item);
-      button.setAttribute('aria-expanded',String(open));
-    }
+    if(button) setButtonState(button,item,open);
     for(const link of links.get(item)){
       link.classList.toggle('side-panel-link-active',open);
       link.setAttribute('aria-expanded',String(open));
-    }
-    const anchor=anchors.get(item);
-    if(item.classList.contains('formalderivation') && item!==landingDemo && anchor){
-      const linked=order.some(x=>x.open && x.item.classList.contains('formalderivation') &&
-        x.item!==landingDemo && anchors.get(x.item)===anchor);
-      anchor.classList.toggle('gentzen-linked-proof',linked);
     }
   }
   function closeRecord(r){
@@ -384,6 +389,65 @@ function setupGentzenPanels() {
       previous=previous.previousElementSibling;
     }
   }
+  // Capture prose fallback locations before moving the original blocks.
+  const proseBefore=new Map();
+  for(const item of items){
+    let previous=item.previousElementSibling;
+    while(previous && skipEmpty(previous)) previous=previous.previousElementSibling;
+    if(previous?.matches('p')) proseBefore.set(item,previous);
+  }
+
+  function addDerivationSymbol(item,button,proof){
+    const context=placementContexts.get(item)||{};
+    const theorem=context.theorem;
+    // The title is an existing Lwarp span. Wrapping its existing nodes
+    // preserves anchors, inline MathJax and the authored heading text.
+    const marker=theorem?.querySelector(':scope > ul.list > li > p:first-child > .listmarker');
+    let host=marker?.parentElement;
+    let group=marker?.querySelector(':scope > .gentzen-derivation-controls');
+    if(marker&&!group){
+      const text=document.createElement('span');
+      text.className='gentzen-derivation-heading-text';
+      text.append(...marker.childNodes);
+      group=document.createElement('span');
+      group.className='gentzen-derivation-controls';
+      marker.classList.add('gentzen-derivation-heading');
+      marker.append(text,group);
+    }
+    if(!group){
+      host=item===landingDemo
+        ? main.querySelector('.book-landing-heading > p')
+        : proof?.querySelector('p') || proseBefore.get(item);
+      if(!host || host.closest('.formalderivation,.explorerderivation')) return null;
+      group=host.querySelector(':scope > .gentzen-derivation-controls');
+      if(!group){
+        group=document.createElement('span');
+        group.className='gentzen-derivation-controls gentzen-derivation-prose-controls';
+        host.prepend(group);
+      }
+    }
+    group.append(button);
+    controlHosts.set(item,theorem||host);
+    return theorem||host;
+  }
+
+  function makeDerivationSymbol(button){
+    button.classList.add('gentzen-derivation-toggle');
+    const ns='http://www.w3.org/2000/svg';
+    const svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('viewBox','0 0 24 20');
+    svg.setAttribute('aria-hidden','true');
+    svg.setAttribute('focusable','false');
+    const strokes=document.createElementNS(ns,'path');
+    // Two premises, an inference bar, then the conclusion.
+    strokes.setAttribute('d','M3 5H9 M15 5H21 M2 10H22 M8 15H16');
+    strokes.setAttribute('fill','none');
+    strokes.setAttribute('stroke','currentColor');
+    strokes.setAttribute('stroke-width','1.45');
+    strokes.setAttribute('stroke-linecap','round');
+    svg.append(strokes);button.append(svg);
+  }
+
   for (const item of items) {
     const derivation = item.classList.contains('formalderivation');
     let anchor = null;
@@ -427,19 +491,26 @@ function setupGentzenPanels() {
         });
       }
     } else {
-      // Derivations always have buttons; figures/notes without inline links do too.
-      const trigger = document.createElement('div');
-      trigger.className = 'derivation-trigger';
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = `Show ${label(item)}`;
-      button.setAttribute('aria-controls', panel.id);
-      button.setAttribute('aria-expanded', 'false');
-      trigger.append(button);
-      (derivation ? (proof || item) : item).before(trigger);
-      anchor ||= proof || placementContexts.get(item)?.theorem || trigger;
-      buttons.set(item, button);
-      button.addEventListener('click', () => toggleItem(item, anchors.get(item)));
+      // Derivations use a small symbol in the associated heading or prose.
+      // Other contextual content retains its existing button/link treatment.
+      const button=document.createElement('button');
+      button.type='button';
+      button.setAttribute('aria-controls',panel.id);
+      if(derivation) makeDerivationSymbol(button);
+      setButtonState(button,item,false);
+      const host=derivation?addDerivationSymbol(item,button,proof):null;
+      if(!host){
+        // Rare fallback when there is no suitable paragraph or heading.
+        const trigger=document.createElement('div');
+        trigger.className='derivation-trigger';
+        if(derivation) trigger.classList.add('gentzen-symbol-fallback');
+        trigger.append(button);
+        (derivation?(proof||item):item).before(trigger);
+        if(derivation) controlHosts.set(item,trigger);
+        anchor ||= proof||placementContexts.get(item)?.theorem||trigger;
+      }else anchor ||= proof||placementContexts.get(item)?.theorem||host;
+      buttons.set(item,button);
+      button.addEventListener('click',()=>toggleItem(item,anchors.get(item)));
     }
 
     if (item === landingDemo && landingExplanation) anchor = landingExplanation;

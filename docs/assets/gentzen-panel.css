@@ -1410,3 +1410,72 @@ html[data-book-theme="dark"]
 @media (prefers-reduced-motion: reduce) {
   .gentzen-multi-panel .gentzen-context-card {transition: none !important;}
 }
+
+
+/* Compact Gentzen controls are part of the mathematical typesetting, not
+   separate button rows. Keep theorem heading typography and proof content. */
+main.bodycontainer .gentzen-derivation-heading {
+  display: flex !important;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .55rem;
+}
+main.bodycontainer .gentzen-derivation-heading-text {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+main.bodycontainer .gentzen-derivation-controls {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: .15rem;
+}
+main.bodycontainer .gentzen-derivation-prose-controls {
+  float: right;
+  margin-inline-start: .55rem;
+}
+html main.bodycontainer button.gentzen-derivation-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: 1.65rem;
+  height: 1.4rem;
+  padding: .12rem;
+  margin: 0;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--book-ink, currentColor);
+  font: inherit;
+  opacity: .62;
+  cursor: pointer;
+  vertical-align: middle;
+  transition: opacity 120ms ease, color 120ms ease;
+}
+html main.bodycontainer button.gentzen-derivation-toggle > svg {
+  display: block;
+  width: 1.25rem;
+  height: 1.05rem;
+  overflow: visible;
+}
+html main.bodycontainer button.gentzen-derivation-toggle:hover,
+html main.bodycontainer button.gentzen-derivation-toggle:focus-visible {
+  opacity: 1;
+  background: transparent;
+}
+html main.bodycontainer button.gentzen-derivation-toggle[aria-expanded="true"] {
+  opacity: 1;
+  color: var(--statement-accent, var(--book-link, currentColor));
+}
+html main.bodycontainer button.gentzen-derivation-toggle:focus-visible {
+  outline: 1px solid var(--book-link, currentColor);
+  outline-offset: 2px;
+}
+main.bodycontainer .derivation-trigger.gentzen-symbol-fallback {
+  margin-block: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  html main.bodycontainer button.gentzen-derivation-toggle {transition: none;}
+}

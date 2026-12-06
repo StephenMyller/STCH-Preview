@@ -5702,9 +5702,9 @@ ${equivSecond}
     .pe-commentary-panel[hidden], .pe-commentary-step[hidden],
     .pe-commentary-controls[hidden], .pe-commentary-status[hidden] { display: none !important; }
     .pe-commentary-guide {
-      width: min(410px, calc(100% - 24px));
+      width: min(440px, calc(100% - 24px));
       max-height: min(54vh, 480px);
-      padding: 1.5rem 1.35rem 1rem;
+      padding: 2.45rem 1.5rem 1rem;
     }
     .pe-commentary-guide.pe-commentary-docked { width: min(560px, calc(100% - 24px)); max-height: 36vh; }
     .pe-dependency-panel > .pe-commentary-completion {
@@ -5729,11 +5729,9 @@ ${equivSecond}
       text-indent: 0;
       hyphens: auto;
       line-height: 1.65;
-      margin: 0 0 .85em;
+      margin: 0 0 .7em;
     }
     .pe-commentary-guide .pe-commentary-body p:last-child { margin-bottom: .15rem; }
-    .pe-commentary-guide .pe-commentary-head { top: -1.15rem; right: -.8rem; }
-    .pe-commentary-guide .pe-commentary-grip { top: -1.4rem; }
     .proof-explorer-toolbar button.pe-commentary-deps {
       color: #825709 !important; border-color: #ad873f;
       text-shadow: 0 0 6px #b58b2830;
@@ -5791,6 +5789,15 @@ ${equivSecond}
     .pe-commentary-panel .pe-commentary-close {
       border: 0; font-size: 1.15rem; line-height: 1; padding: .2rem .35rem; opacity: .75;
     }
+    /* Keep the grip and close control in their own quiet upper band.
+       These declarations follow the shared button rules intentionally. */
+    .pe-commentary-panel.pe-commentary-guide .pe-commentary-head {
+      top: -1.95rem; right: -.9rem;
+    }
+    .pe-commentary-panel.pe-commentary-guide .pe-commentary-grip {
+      top: -1.95rem; width: 3rem; height: .85rem;
+      border: 0; padding: 0; background: transparent;
+    }
     .pe-commentary-panel select { max-width: 100%; min-width: 0; flex: 1 1 8rem; }
     html[data-book-theme="dark"] .pe-commentary-panel select option { background: #282d35; color: #e8e9ed; }
     .pe-commentary-panel .pe-commentary-action {
@@ -5834,7 +5841,8 @@ ${equivSecond}
     }
     @media(max-width: 760px) {
       .pe-commentary-panel.pe-commentary-docked { max-height: 36vh; padding: 1.3rem 1rem .75rem; }
-      .pe-commentary-guide.pe-commentary-docked .pe-commentary-head { top: -1rem; right: -.55rem; }
+      .pe-commentary-guide.pe-commentary-docked { padding: 2.15rem 1.1rem .85rem; }
+      .pe-commentary-panel.pe-commentary-guide.pe-commentary-docked .pe-commentary-head { top: -1.65rem; right: -.55rem; }
     }
   `;
   document.head.append(style);

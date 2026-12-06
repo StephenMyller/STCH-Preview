@@ -5945,9 +5945,8 @@ ${equivSecond}
     return {x:cx-cw/2,y:ty+h+gap,dx:cx-w/2-tree.left,dy:ty-tree.top};
   }
 
-  // The dependency instruction belongs near its toolbar control. Reserve
-  // a right-hand region for it and fit the entire proof into the remaining
-  // canvas, never increasing the reader's existing zoom.
+  // The dependency instruction belongs near its toolbar control. Fit the
+  // proof around the note, prioritizing zoom and full-canvas centering.
   function composeDependencyCommentary(view, tree, card, button) {
     const margin=20, gap=28;
     const w=tree.right-tree.left,h=tree.bottom-tree.top;
@@ -5958,12 +5957,32 @@ ${equivSecond}
     const x=Math.max(L,Math.min(R-cw,button.right-cw));
     const y=Math.max(T,button.bottom+8);
     if(y+ch>B) return null;
-    const proofRight=x-gap,available=proofRight-L;
-    if(available<240 || B-T<120) return null;
-    const ratio=Math.min(1,available/w,(B-T)/h);
-    if(!Number.isFinite(ratio)||ratio<=0) return null;
-    return {x,y,ratio,treeX:L+(available-w*ratio)/2,
-      treeY:T+(B-T-h*ratio)/2};
+    // Exclude the card's rectangle, not its entire column. Keep the
+    // current zoom first, then prefer the full canvas horizontal center.
+    const cx=(L+R)/2,cy=(T+B)/2;
+    const regions=[
+      {l:L,r:x-gap,t:T,b:B},
+      {l:L,r:R,t:y+ch+gap,b:B},
+      {l:L,r:R,t:T,b:y-gap},
+      {l:x+cw+gap,r:R,t:T,b:B}
+    ];
+    const clamp=(n,lo,hi)=>Math.max(lo,Math.min(n,hi));
+    let best=null;
+    for(const a of regions){
+      const aw=a.r-a.l,ah=a.b-a.t;
+      if(aw<240||ah<120) continue;
+      const ratio=Math.min(1,aw/w,ah/h);
+      if(!Number.isFinite(ratio)||ratio<=0) continue;
+      const pw=w*ratio,ph=h*ratio;
+      const treeX=clamp(cx-pw/2,a.l,a.r-pw);
+      const treeY=clamp(cy-ph/2,a.t,a.b-ph);
+      const dx=Math.abs(treeX+pw/2-cx),dy=Math.abs(treeY+ph/2-cy);
+      if(!best||ratio>best.ratio+1e-8||
+          (Math.abs(ratio-best.ratio)<=1e-8&&
+            (dx<best.dx-1e-8||(Math.abs(dx-best.dx)<=1e-8&&dy<best.dy-1e-8))))
+        best={x,y,ratio,treeX,treeY,dx,dy};
+    }
+    return best;
   }
 
   // Guided steps describe visible proof states, not a history of button clicks.

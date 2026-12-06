@@ -148,8 +148,10 @@ html.book-landing .book-landing-lead {
   /* Match the restrained separator used beneath ordinary page titles,
      but place it below the homepage byline, not between title and author. */
   border-top: 1px solid var(--book-border);
+  border-bottom: 1px solid var(--book-border);
   margin: 1.5rem 0 0;
   padding-top: 2rem;
+  padding-bottom: 1.15rem;
   font-size: 1.07rem;
   font-style: italic;
 }
@@ -161,7 +163,7 @@ html.book-landing main.bodycontainer section.textbody .book-landing-intro .book-
   hyphens: none;
 }
 html.book-landing .book-landing-overview {
-  margin: 2.4rem 0 0;
+  margin: 1.65rem 0 0;
 }
 html.book-landing main.bodycontainer section.textbody .book-landing-overview > p {
   margin-bottom: 1.15em;

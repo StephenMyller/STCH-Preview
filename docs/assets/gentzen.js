@@ -925,6 +925,15 @@ document.addEventListener('DOMContentLoaded', () => {
   for (const link of pager.querySelectorAll('a')) {
     if (link.textContent.trim().toLowerCase().startsWith('next')) {
       link.classList.add('book-pagination-next');
+      // About is supplementary front matter, not the beginning of the
+      // mathematical exposition. Only the homepage gets this label.
+      if(main.querySelector('.book-landing-intro')){
+        const start=document.querySelector('nav.sidetoc a.tocsection[href^="Foundations-NBG.html"]');
+        if(start){
+          link.href=new URL(start.href).pathname;
+          link.textContent='Begin Reading';
+        }
+      }
     }
   }
   // Remove Lwarp's now-empty full-width footer.

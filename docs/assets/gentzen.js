@@ -3959,8 +3959,16 @@ document.addEventListener('DOMContentLoaded', () => {
   function allApplications(source, rules, propositions) {
     const scanned=scanProofInferences(source);
     if(scanned.malformed||scanned.roots.length!==1) return [];
-    const ruleHits = findApplications(source, rules, scanned).map(hit =>
-      ({...hit, type: 'rule'}));
+    const ruleHits = findApplications(source, rules, scanned).flatMap(hit => {
+      if (!hit.rule.aliasOf) return [{...hit, type: 'rule'}];
+      const prop = propositions[hit.rule.aliasOf];
+      const variant = prop?.variants?.[hit.rule.aliasVariant];
+      if (!variant?.template) return [];
+      // Resolve the shared template only for this application. The registry
+      // itself stores a pointer, and the original rule identity is preserved.
+      return [{...hit, type:'rule', aliasProposition:prop,
+        rule:{...hit.rule,template:variant.template,locals:variant.locals}}];
+    });
     const propositionHits = findPropositionApplications(source, propositions, scanned);
     const hits = ruleHits.concat(propositionHits).sort((a, b) =>
       a.labelStart - b.labelStart);
@@ -4470,7 +4478,8 @@ ${equivSecond}
     let next = expandApplication(source, application);
     if (!next) return null;
     const origins = application.type === 'proposition'
-      ? [application.proposition] : [];
+      ? [application.proposition] : application.aliasProposition
+        ? [application.aliasProposition] : [];
 
     if (isPropositionForwarder(application)) {
       const forwarded = allApplications(next, rules, propositions).find(hit =>

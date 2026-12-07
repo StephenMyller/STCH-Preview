@@ -186,23 +186,6 @@
       "kind": "ordinary",
       "locals": []
     },
-    "rule:mutual-inclusion": {
-      "id": "rule:mutual-inclusion",
-      "label": "\\(\\mathrm{MI}\\)",
-      "vars": [
-        "A",
-        "B"
-      ],
-      "fresh": [],
-      "premises": [
-        "\\(A\\subseteq B\\)",
-        "\\(B\\subseteq A\\)"
-      ],
-      "conclusion": "\\(A=B\\)",
-      "template": "\n    @@PE_PREMISE_0@@\n    @@PE_PREMISE_1@@\n    \\exploreranchor{mi-antisymmetry}\n    \\RightLabel{P\\href{Axiom-Extensionality.html#prop:subclasshood-antisymmetric}{1.4.1}}\n    \\BinaryInfC{\\(A=B\\)}\n",
-      "kind": "ordinary",
-      "locals": []
-    },
     "rule:non-inclusion-intro": {
       "id": "rule:non-inclusion-intro",
       "label": "\\(\\nsubseteq\\)-I",
@@ -592,6 +575,29 @@
       "template": "\n    @@PE_PREMISE_0@@\n    \\RightLabel{D\\href{Axiom-Containment.html#def:downward-closed-class}{1.8.5}}\n    \\dashedLine\n    \\UnaryInfC{\\(\\forall u\\forall v((u\\subseteq v\\land v\\in A)\\to u\\in A)\\)}\n    \\RightLabel{\\(\\forall\\)-E}\n    \\UnaryInfC{\\(\\forall v((x\\subseteq v\\land v\\in A)\\to x\\in A)\\)}\n    \\RightLabel{\\(\\forall\\)-E}\n    \\UnaryInfC{\\((x\\subseteq y\\land y\\in A)\\to x\\in A\\)}\n%\n    @@PE_PREMISE_1@@\n    @@PE_PREMISE_2@@\n    \\RightLabel{\\(\\land\\)-I}\n    \\BinaryInfC{\\(x\\subseteq y\\land y\\in A\\)}\n    \\RightLabel{\\(\\to\\)-E}\n    \\BinaryInfC{\\(x\\in A\\)}\n",
       "kind": "ordinary",
       "locals": []
+    },
+    "rule:mutual-inclusion": {
+      "id": "rule:mutual-inclusion",
+      "label": "\\(\\mathrm{MI}\\)",
+      "vars": [
+        "A",
+        "B"
+      ],
+      "fresh": [
+        "a"
+      ],
+      "premises": [
+        "\\(A\\subseteq B\\)",
+        "\\(B\\subseteq A\\)"
+      ],
+      "conclusion": "\\(A=B\\)",
+      "kind": "ordinary",
+      "locals": [
+        "1",
+        "2"
+      ],
+      "aliasOf": "prop:subclasshood-antisymmetric",
+      "aliasVariant": 2
     },
     "rule:and-con": {
       "id": "rule:and-con",
@@ -2229,9 +2235,6 @@
       "\\subseteq-Trans": [
         "rule:subset-trans"
       ],
-      "MI": [
-        "rule:mutual-inclusion"
-      ],
       "\\nsubseteq-I": [
         "rule:non-inclusion-intro"
       ],
@@ -2291,6 +2294,9 @@
       ],
       "Down-E": [
         "rule:downward-closure-elim"
+      ],
+      "MI": [
+        "rule:mutual-inclusion"
       ],
       "\\land-Con": [
         "rule:and-con"

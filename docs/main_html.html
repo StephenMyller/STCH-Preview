@@ -5,7 +5,7 @@
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=26afe637df66" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=2ee3a14e92e8" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -214,7 +214,7 @@ MathJax = {
     src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"
 ></script>
 
-<link rel="stylesheet" href="assets/gentzen-panel.css?v=26afe637df66"><script src="assets/theme.js?v=26afe637df66"></script><meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="assets/gentzen-panel.css?v=2ee3a14e92e8"><script src="assets/theme.js?v=2ee3a14e92e8"></script><meta name="robots" content="noindex, nofollow">
 </head>
 <body>
 <!--|Using lwarp|index-0.html|-->
@@ -538,8 +538,8 @@ alongside the text.
 </p>
 
 <p>
-The derivation shown here establishes the identity of two classes from their mutual inclusion. It already draws on several modules of reasoning: for instance, the two applications of Subclass Elimination (\(\subseteq \)-E) are themselves abbreviations of more elementary
-inferences.
+The derivation shown here establishes the identity of two classes from their mutual inclusion. It draws on an earlier proposition, Antisymmetry of Subclasshood. The proposition citation abbreviates an entire argument, whose internal structure can be inspected in the
+Proof Explorer.
 </p>
 </div>
 
@@ -561,9 +561,7 @@ inferences.
 <p>
 
 \begin{prooftree}
-\AxiomC {\(A\subseteq B\)} \AxiomC {} \RightLabel {1} \UnaryInfC {\(a\in A\)} \RightLabel {\(\subseteq \)-E} \BinaryInfC {\(a\in B\)} \RightLabel {\(\to \)-I, 1} \UnaryInfC {\(a\in A\to a\in B\)} \AxiomC {\(B\subseteq A\)} \AxiomC {}
-\RightLabel {2} \UnaryInfC {\(a\in B\)} \RightLabel {\(\subseteq \)-E} \BinaryInfC {\(a\in A\)} \RightLabel {\(\to \)-I, 2} \UnaryInfC {\(a\in B\to a\in A\)} \RightLabel {\(\leftrightarrow \)-I} \BinaryInfC {\(a\in A\leftrightarrow a\in
-B\)} \RightLabel {\(\forall \)-I} \UnaryInfC {\(\forall x(x\in A\leftrightarrow x\in B)\)} \RightLabel {\(\mathrm {Ext}\)} \UnaryInfC {\(A=B\)}
+\AxiomC {\(A\subseteq B\)} \AxiomC {\(B\subseteq A\)} \RightLabel {\(\land \)-I} \BinaryInfC {\(A\subseteq B\land B\subseteq A\)} \RightLabel {P\ref {prop:subclasshood-antisymmetric}} \UnaryInfC {\(A=B\)}
 \end{prooftree}
 
 </p>
@@ -766,7 +764,7 @@ Next section</a>
 </footer>
 
 </div><!-- grid -->
-<script defer src="assets/gentzen.js?v=26afe637df66"></script><span title="Experimental source revision 26afe637df66" style="position:fixed;right:12px;bottom:10px;z-index:90;padding:4px 8px;border:1px solid #8887;border-radius:4px;background:#333;color:#eee;font:12px system-ui,sans-serif;opacity:.85;pointer-events:none">Development preview</span>
+<script defer src="assets/gentzen.js?v=2ee3a14e92e8"></script><span title="Experimental source revision 2ee3a14e92e8" style="position:fixed;right:12px;bottom:10px;z-index:90;padding:4px 8px;border:1px solid #8887;border-radius:4px;background:#333;color:#eee;font:12px system-ui,sans-serif;opacity:.85;pointer-events:none">Development preview</span>
 </body>
 </html>
 <!--|Start file|About.html|-->
@@ -778,7 +776,7 @@ Next section</a>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — About</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=26afe637df66" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=2ee3a14e92e8" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -1518,7 +1516,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — Foundations of NBG</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=26afe637df66" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=2ee3a14e92e8" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -2375,7 +2373,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — Sets and Proper Classes</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=26afe637df66" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=2ee3a14e92e8" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -3397,7 +3395,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — Subclasses</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=26afe637df66" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=2ee3a14e92e8" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -4931,7 +4929,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — Axiom of Extensionality</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=26afe637df66" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=2ee3a14e92e8" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -5689,9 +5687,10 @@ Since \(x\) was arbitrary, the two classes have exactly the same members. By the
 <p>
 
 \begin{prooftree}
-\AxiomC {\(A\subseteq B\)} \AxiomC {} \RightLabel {1} \UnaryInfC {\(a\in A\)} \RightLabel {\(\subseteq \)-E} \BinaryInfC {\(a\in B\)} \RightLabel {\(\to \)-I, 1} \UnaryInfC {\(a\in A\to a\in B\)} \AxiomC {\(B\subseteq A\)} \AxiomC {}
-\RightLabel {2} \UnaryInfC {\(a\in B\)} \RightLabel {\(\subseteq \)-E} \BinaryInfC {\(a\in A\)} \RightLabel {\(\to \)-I, 2} \UnaryInfC {\(a\in B\to a\in A\)} \RightLabel {\(\leftrightarrow \)-I} \BinaryInfC {\(a\in A\leftrightarrow a\in
-B\)} \RightLabel {\(\forall \)-I} \UnaryInfC {\(\forall x(x\in A\leftrightarrow x\in B)\)} \RightLabel {\(\mathrm {Ext}\)} \UnaryInfC {\(A=B\)}
+\AxiomC {\(A\subseteq B\)} \AxiomC {} \RightLabel {1} \UnaryInfC {\(a\in A\)} \exploreranchor {mi-subclass-left} \RightLabel {\(\subseteq \)-E} \BinaryInfC {\(a\in B\)} \RightLabel {\(\to \)-I, 1} \UnaryInfC {\(a\in A\to a\in B\)} \AxiomC
+{\(B\subseteq A\)} \AxiomC {} \RightLabel {2} \UnaryInfC {\(a\in B\)} \exploreranchor {mi-subclass-right} \RightLabel {\(\subseteq \)-E} \BinaryInfC {\(a\in A\)} \RightLabel {\(\to \)-I, 2} \UnaryInfC {\(a\in B\to a\in A\)} \RightLabel
+{\(\leftrightarrow \)-I} \BinaryInfC {\(a\in A\leftrightarrow a\in B\)} \RightLabel {\(\forall \)-I} \UnaryInfC {\(\forall x(x\in A\leftrightarrow x\in B)\)} \exploreranchor {mi-extensionality} \RightLabel {\(\mathrm {Ext}\)} \UnaryInfC
+{\(A=B\)}
 \end{prooftree}
 
 </p>
@@ -5775,7 +5774,7 @@ class="theoremendmark">&#x25A1;</span>
 
 <div
        class="formalderivation"
-       style="--gentzen-offset:   0rem; --explorer-id:   extensional-equality; --gentzen-placement:     auto; --gentzen-vertical-offset:     0pt;"
+       style="--gentzen-offset:   0rem; --explorer-id:    extensional-equality; --gentzen-placement:       auto; --gentzen-vertical-offset:      0pt;"
 >
 
 <span class="hidden"> \(\seteqnumber{0}{}{0}\)</span>
@@ -5808,8 +5807,8 @@ A=B\)} \RightLabel {\(\leftrightarrow \)-I} \BinaryInfC {\(A=B\leftrightarrow (A
 
 
 <p>
-<span class="nbg-section-start"><b>§5</b>&#x2003;</span>This criterion gives us a fundamental proof strategy, called <em>proof by double inclusion</em> or <em>proof by mutual inclusion</em>: to establish \(A=B\), prove \(A\subseteq B\) and \(B\subseteq A\)
-separately. We record the strategy as a derived rule.
+<span class="nbg-section-start"><b>§5</b>&#x2003;</span>Of the two directions of this criterion, we need a derived rule only for the implication from mutual inclusion to identity. To establish \(A=B\), it suffices to establish \(A\subseteq B\) and \(B\subseteq A\)
+separately. This strategy is known as <em>proof by double inclusion</em> or <em>proof by mutual inclusion</em>. The following rule is justified directly by Proposition&nbsp;<a href="Axiom-Extensionality.html#prop:subclasshood-antisymmetric">1.4.1</a>.
 </p>
 <div class="amsthmbodymetastyle">
 
@@ -5819,7 +5818,7 @@ separately. We record the strategy as a derived rule.
       <li>
       <p>
       <span class="listmarker"><a id="main-autopage-49"></a>
-      Derived                                  Rule                                  <span class="textup">1.4.3</span>.                                                                                              (Mutual                           Inclusion)<br />
+      Derived                                  Rule                                  <span class="textup">1.4.3</span>.                                                                                             (Mutual                            Inclusion)<br />
       </span> <a id="autoid-22" ></a ><a id="rule:mutual-inclusion"></a>
       </p>
 
@@ -5866,10 +5865,7 @@ separately. We record the strategy as a derived rule.
 <p>
 
 \begin{prooftree}
-\AxiomC {\(A\subseteq B\)} \AxiomC {} \RightLabel {1} \UnaryInfC {\(a\in A\)} \exploreranchor {mi-subclass-left} \RightLabel {\(\subseteq \)-E} \BinaryInfC {\(a\in B\)} \RightLabel {\(\to \)-I, 1} \UnaryInfC {\(a\in A\to a\in B\)} \AxiomC
-{\(B\subseteq A\)} \AxiomC {} \RightLabel {2} \UnaryInfC {\(a\in B\)} \exploreranchor {mi-subclass-right} \RightLabel {\(\subseteq \)-E} \BinaryInfC {\(a\in A\)} \RightLabel {\(\to \)-I, 2} \UnaryInfC {\(a\in B\to a\in A\)} \RightLabel
-{\(\leftrightarrow \)-I} \BinaryInfC {\(a\in A\leftrightarrow a\in B\)} \RightLabel {\(\forall \)-I} \UnaryInfC {\(\forall x(x\in A\leftrightarrow x\in B)\)} \exploreranchor {mi-extensionality} \RightLabel {\(\mathrm {Ext}\)} \UnaryInfC
-{\(A=B\)}
+\AxiomC {\(A\subseteq B\)} \AxiomC {\(B\subseteq A\)} \RightLabel {\(\land \)-I} \BinaryInfC {\(A\subseteq B\land B\subseteq A\)} \exploreranchor {mi-antisymmetry} \RightLabel {P\ref {prop:subclasshood-antisymmetric}} \UnaryInfC {\(A=B\)}
 \end{prooftree}
 
 </p>
@@ -5921,14 +5917,14 @@ You can explore the proof at your own pace, zooming and moving the tree as you w
 
 <div
        class="pe-commentary-step"
-       style="--pe-note-action: expand; --pe-note-anchor:          mi-subclass-left; --pe-note-placement:          left-of-tree;"
+       style="--pe-note-action: expand; --pe-note-anchor:          mi-antisymmetry; --pe-note-placement:         left-of-tree;"
 >
 
 
 <div class="pe-commentary-title">
 
 <p>
-Further expansion
+An Earlier Proposition
 </p>
 </div>
 
@@ -5936,11 +5932,39 @@ Further expansion
 <div class="pe-commentary-body">
 
 <p>
-Expanding MI reveals two symmetrical branches. To show that \(A\) is a subset of \(B\), we ordinarily take an arbitrary element of \(A\) and show that it belongs to \(B\).
+The justification of MI is remarkably short. We combine the premises by Conjunction Introduction and apply the earlier proposition establishing Antisymmetry of Subclasshood.
 </p>
 
 <p>
-Here the inclusions are already given, and each branch makes use of one to pass from membership in one class to membership in the other. This is Subclass Elimination, labelled \(\subseteq \)-E. Like MI, it can be expanded. Try the highlighted \(\oplus \).
+The citation is itself a module of reasoning. You can follow its proposition number to the text, or click the highlighted \(\oplus \) to unfold its justification here.
+</p>
+</div>
+
+</div>
+
+
+<div
+       class="pe-commentary-step"
+       style="--pe-note-action: expand; --pe-note-anchor:          mi-subclass-left; --pe-note-placement:          left-of-tree;"
+>
+
+
+<div class="pe-commentary-title">
+
+<p>
+Further Expansion
+</p>
+</div>
+
+
+<div class="pe-commentary-body">
+
+<p>
+Expanding the proposition reveals two symmetrical branches. Each uses one of the given inclusions to pass from membership in one class to membership in the other.
+</p>
+
+<p>
+This inference is Subclass Elimination, labelled \(\subseteq \)-E. Like the preceding proposition, it can be expanded to reveal its own justification. Try the highlighted \(\oplus \).
 </p>
 </div>
 
@@ -5992,7 +6016,7 @@ Deductive dependencies
 <div class="pe-commentary-body">
 
 <p>
-The dependency hierarchy shows which earlier results a proof draws upon, and what those results in turn depend upon. Here the hierarchy is particularly simple: the only non-logical axiom used is Extensionality.
+The dependency hierarchy shows which earlier results a proof draws upon, and what those results in turn depend upon. Here MI draws on Antisymmetry of Subclasshood, whose proof uses Extensionality. This is the only non-logical axiom used in the argument.
 </p>
 
 <p>
@@ -6741,7 +6765,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — Axiom of Class Formation</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=26afe637df66" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=2ee3a14e92e8" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -7688,7 +7712,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — Class-Builder Notation</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=26afe637df66" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=2ee3a14e92e8" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -9527,7 +9551,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — The First Classes</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=26afe637df66" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=2ee3a14e92e8" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -11678,7 +11702,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — Axiom of Containment</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=26afe637df66" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=2ee3a14e92e8" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -13283,7 +13307,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — Arithmetic</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=26afe637df66" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=2ee3a14e92e8" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -14657,7 +14681,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — Technical Appendix</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=26afe637df66" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=2ee3a14e92e8" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -15305,7 +15329,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — The Language of NBG</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=26afe637df66" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=2ee3a14e92e8" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -16295,7 +16319,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — Gentzen ND</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=26afe637df66" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=2ee3a14e92e8" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -18559,7 +18583,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — Definitions as Extended Syntax</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=26afe637df66" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=2ee3a14e92e8" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -19357,7 +19381,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — Class Formation Syntax</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=26afe637df66" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=2ee3a14e92e8" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -20540,7 +20564,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — Class Term Extension</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=26afe637df66" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=2ee3a14e92e8" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -21225,7 +21249,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — Class-Term Syntax and Contextual Elimination</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=26afe637df66" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=2ee3a14e92e8" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -22436,7 +22460,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — The Class-Term Extension Metatheorem</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=26afe637df66" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=2ee3a14e92e8" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -23577,7 +23601,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — Fundamental Class-Builder Laws</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=26afe637df66" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=2ee3a14e92e8" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -24540,7 +24564,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — Extended-Term Substitution and Admissibility</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=26afe637df66" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=2ee3a14e92e8" />
 
 <script>
 // Lwarp MathJax emulation code
@@ -25970,7 +25994,7 @@ Home</a></nav>
 <meta name="generator" content="LaTeX Lwarp package" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title> Math Through a Logical Microscope — Bounded Class-Builder Laws and Conservativity</title>
-<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=26afe637df66" />
+<link rel="stylesheet" type="text/css" href="assets/textbook.css?v=2ee3a14e92e8" />
 
 <script>
 // Lwarp MathJax emulation code

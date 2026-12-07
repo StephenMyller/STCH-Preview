@@ -193,21 +193,15 @@
         "A",
         "B"
       ],
-      "fresh": [
-        "a",
-        "x"
-      ],
+      "fresh": [],
       "premises": [
         "\\(A\\subseteq B\\)",
         "\\(B\\subseteq A\\)"
       ],
       "conclusion": "\\(A=B\\)",
-      "template": "\n    @@PE_PREMISE_0@@\n    %\n    \\AxiomC{}\n    \\RightLabel{@@PE_LOCAL_1@@}\n    \\UnaryInfC{\\(a\\in A\\)}\n    %\n    \\exploreranchor{mi-subclass-left}\n    \\RightLabel{\\(\\subseteq\\)-E}\n    \\BinaryInfC{\\(a\\in B\\)}\n    \\RightLabel{\\(\\to\\)-I, @@PE_LOCAL_1@@}\n    \\UnaryInfC{\\(a\\in A\\to a\\in B\\)}\n    %\n    @@PE_PREMISE_1@@\n    %\n    \\AxiomC{}\n    \\RightLabel{@@PE_LOCAL_2@@}\n    \\UnaryInfC{\\(a\\in B\\)}\n    %\n    \\exploreranchor{mi-subclass-right}\n    \\RightLabel{\\(\\subseteq\\)-E}\n    \\BinaryInfC{\\(a\\in A\\)}\n    \\RightLabel{\\(\\to\\)-I, @@PE_LOCAL_2@@}\n    \\UnaryInfC{\\(a\\in B\\to a\\in A\\)}\n    %\n    \\RightLabel{\\(\\leftrightarrow\\)-I}\n    \\BinaryInfC{\\(a\\in A\\leftrightarrow a\\in B\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall x(x\\in A\\leftrightarrow x\\in B)\\)}\n    \\exploreranchor{mi-extensionality}\n    \\RightLabel{\\(\\mathrm{Ext}\\)}\n    \\UnaryInfC{\\(A=B\\)}\n",
+      "template": "\n    @@PE_PREMISE_0@@\n    @@PE_PREMISE_1@@\n    \\RightLabel{\\(\\land\\)-I}\n    \\BinaryInfC{\\(A\\subseteq B\\land B\\subseteq A\\)}\n    \\exploreranchor{mi-antisymmetry}\n    \\RightLabel{P\\href{Axiom-Extensionality.html#prop:subclasshood-antisymmetric}{1.4.1}}\n    \\UnaryInfC{\\(A=B\\)}\n",
       "kind": "ordinary",
-      "locals": [
-        "1",
-        "2"
-      ]
+      "locals": []
     },
     "rule:non-inclusion-intro": {
       "id": "rule:non-inclusion-intro",
@@ -731,7 +725,7 @@
             "\\(A\\subseteq B\\land B\\subseteq A\\)"
           ],
           "conclusion": "\\(A=B\\)",
-          "template": "\n    @@PE_PREMISE_0@@\n\\RightLabel{\\(\\land\\)-E}\n\\UnaryInfC{\\(A\\subseteq B\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{@@PE_LOCAL_1@@}\n    \\UnaryInfC{\\(a\\in A\\)}\n%\n    \\RightLabel{\\(\\subseteq\\)-E}\n    \\BinaryInfC{\\(a\\in B\\)}\n    \\RightLabel{\\(\\to\\)-I, @@PE_LOCAL_1@@}\n    \\UnaryInfC{\\(a\\in A\\to a\\in B\\)}\n%\n    @@PE_PREMISE_0@@\n\\RightLabel{\\(\\land\\)-E}\n\\UnaryInfC{\\(B\\subseteq A\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{@@PE_LOCAL_2@@}\n    \\UnaryInfC{\\(a\\in B\\)}\n%\n    \\RightLabel{\\(\\subseteq\\)-E}\n    \\BinaryInfC{\\(a\\in A\\)}\n    \\RightLabel{\\(\\to\\)-I, @@PE_LOCAL_2@@}\n    \\UnaryInfC{\\(a\\in B\\to a\\in A\\)}\n%\n    \\RightLabel{\\(\\leftrightarrow\\)-I}\n    \\BinaryInfC{\\(a\\in A\\leftrightarrow a\\in B\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall x(x\\in A\\leftrightarrow x\\in B)\\)}\n    \\RightLabel{\\(\\mathrm{Ext}\\)}\n    \\UnaryInfC{\\(A=B\\)}\n",
+          "template": "\n    @@PE_PREMISE_0@@\n\\RightLabel{\\(\\land\\)-E}\n\\UnaryInfC{\\(A\\subseteq B\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{@@PE_LOCAL_1@@}\n    \\UnaryInfC{\\(a\\in A\\)}\n%\n    \\exploreranchor{mi-subclass-left}\n    \\RightLabel{\\(\\subseteq\\)-E}\n    \\BinaryInfC{\\(a\\in B\\)}\n    \\RightLabel{\\(\\to\\)-I, @@PE_LOCAL_1@@}\n    \\UnaryInfC{\\(a\\in A\\to a\\in B\\)}\n%\n    @@PE_PREMISE_0@@\n\\RightLabel{\\(\\land\\)-E}\n\\UnaryInfC{\\(B\\subseteq A\\)}\n%\n    \\AxiomC{}\n    \\RightLabel{@@PE_LOCAL_2@@}\n    \\UnaryInfC{\\(a\\in B\\)}\n%\n    \\exploreranchor{mi-subclass-right}\n    \\RightLabel{\\(\\subseteq\\)-E}\n    \\BinaryInfC{\\(a\\in A\\)}\n    \\RightLabel{\\(\\to\\)-I, @@PE_LOCAL_2@@}\n    \\UnaryInfC{\\(a\\in B\\to a\\in A\\)}\n%\n    \\RightLabel{\\(\\leftrightarrow\\)-I}\n    \\BinaryInfC{\\(a\\in A\\leftrightarrow a\\in B\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall x(x\\in A\\leftrightarrow x\\in B)\\)}\n    \\exploreranchor{mi-extensionality}\n    \\RightLabel{\\(\\mathrm{Ext}\\)}\n    \\UnaryInfC{\\(A=B\\)}\n",
           "locals": [
             "1",
             "2"
@@ -744,7 +738,7 @@
             "\\(B\\subseteq A\\)"
           ],
           "conclusion": "\\(A=B\\)",
-          "template": "\n    @@PE_PREMISE_0@@\n%\n    \\AxiomC{}\n    \\RightLabel{@@PE_LOCAL_1@@}\n    \\UnaryInfC{\\(a\\in A\\)}\n%\n    \\RightLabel{\\(\\subseteq\\)-E}\n    \\BinaryInfC{\\(a\\in B\\)}\n    \\RightLabel{\\(\\to\\)-I, @@PE_LOCAL_1@@}\n    \\UnaryInfC{\\(a\\in A\\to a\\in B\\)}\n%\n    @@PE_PREMISE_1@@\n%\n    \\AxiomC{}\n    \\RightLabel{@@PE_LOCAL_2@@}\n    \\UnaryInfC{\\(a\\in B\\)}\n%\n    \\RightLabel{\\(\\subseteq\\)-E}\n    \\BinaryInfC{\\(a\\in A\\)}\n    \\RightLabel{\\(\\to\\)-I, @@PE_LOCAL_2@@}\n    \\UnaryInfC{\\(a\\in B\\to a\\in A\\)}\n%\n    \\RightLabel{\\(\\leftrightarrow\\)-I}\n    \\BinaryInfC{\\(a\\in A\\leftrightarrow a\\in B\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall x(x\\in A\\leftrightarrow x\\in B)\\)}\n    \\RightLabel{\\(\\mathrm{Ext}\\)}\n    \\UnaryInfC{\\(A=B\\)}\n",
+          "template": "\n    @@PE_PREMISE_0@@\n%\n    \\AxiomC{}\n    \\RightLabel{@@PE_LOCAL_1@@}\n    \\UnaryInfC{\\(a\\in A\\)}\n%\n    \\exploreranchor{mi-subclass-left}\n    \\RightLabel{\\(\\subseteq\\)-E}\n    \\BinaryInfC{\\(a\\in B\\)}\n    \\RightLabel{\\(\\to\\)-I, @@PE_LOCAL_1@@}\n    \\UnaryInfC{\\(a\\in A\\to a\\in B\\)}\n%\n    @@PE_PREMISE_1@@\n%\n    \\AxiomC{}\n    \\RightLabel{@@PE_LOCAL_2@@}\n    \\UnaryInfC{\\(a\\in B\\)}\n%\n    \\exploreranchor{mi-subclass-right}\n    \\RightLabel{\\(\\subseteq\\)-E}\n    \\BinaryInfC{\\(a\\in A\\)}\n    \\RightLabel{\\(\\to\\)-I, @@PE_LOCAL_2@@}\n    \\UnaryInfC{\\(a\\in B\\to a\\in A\\)}\n%\n    \\RightLabel{\\(\\leftrightarrow\\)-I}\n    \\BinaryInfC{\\(a\\in A\\leftrightarrow a\\in B\\)}\n    \\RightLabel{\\(\\forall\\)-I}\n    \\UnaryInfC{\\(\\forall x(x\\in A\\leftrightarrow x\\in B)\\)}\n    \\exploreranchor{mi-extensionality}\n    \\RightLabel{\\(\\mathrm{Ext}\\)}\n    \\UnaryInfC{\\(A=B\\)}\n",
           "locals": [
             "1",
             "2"
@@ -2070,8 +2064,7 @@
       "rule:mutual-inclusion": {
         "id": "rule:mutual-inclusion",
         "requires": [
-          "axiom:number:1",
-          "rule:subset-e"
+          "prop:subclasshood-antisymmetric"
         ],
         "issues": []
       },

@@ -5967,8 +5967,9 @@ ${equivSecond}
     const x=Math.max(L,Math.min(R-cw,button.right-cw));
     const y=Math.max(T,button.bottom+8);
     if(y+ch>B) return null;
-    // Exclude the card's rectangle, not its entire column. Keep the
-    // current zoom first, then prefer the full canvas horizontal center.
+    // Exclude the card's rectangle, not its entire column. Prefer the
+    // horizontal center of the whole canvas, with at most a modest
+    // reduction from the largest non-overlapping scale.
     const cx=(L+R)/2,cy=(T+B)/2;
     const regions=[
       {l:L,r:x-gap,t:T,b:B},
@@ -5977,20 +5978,30 @@ ${equivSecond}
       {l:x+cw+gap,r:R,t:T,b:B}
     ];
     const clamp=(n,lo,hi)=>Math.max(lo,Math.min(n,hi));
+    const candidates=regions.map(a=>({...a,ratio:Math.min(1,(a.r-a.l)/w,(a.b-a.t)/h)}))
+      .filter(a=>a.r-a.l>=240&&a.b-a.t>=120&&Number.isFinite(a.ratio)&&a.ratio>0);
+    if(!candidates.length) return null;
+    const largest=Math.max(...candidates.map(a=>a.ratio));
+    const minimum=largest*.85;
     let best=null;
-    for(const a of regions){
-      const aw=a.r-a.l,ah=a.b-a.t;
-      if(aw<240||ah<120) continue;
-      const ratio=Math.min(1,aw/w,ah/h);
-      if(!Number.isFinite(ratio)||ratio<=0) continue;
-      const pw=w*ratio,ph=h*ratio;
-      const treeX=clamp(cx-pw/2,a.l,a.r-pw);
-      const treeY=clamp(cy-ph/2,a.t,a.b-ph);
-      const dx=Math.abs(treeX+pw/2-cx),dy=Math.abs(treeY+ph/2-cy);
-      if(!best||ratio>best.ratio+1e-8||
-          (Math.abs(ratio-best.ratio)<=1e-8&&
-            (dx<best.dx-1e-8||(Math.abs(dx-best.dx)<=1e-8&&dy<best.dy-1e-8))))
-        best={x,y,ratio,treeX,treeY,dx,dy};
+    const eps=1e-8;
+    for(const a of candidates){
+      if(a.ratio<minimum-eps) continue;
+      // Try the largest fit and the largest horizontally centered fit.
+      // Also consider the minimum permitted scale: when exact centering
+      // is impossible, it may bring the tree closer to the center.
+      const centered=2*Math.min(cx-a.l,a.r-cx)/w;
+      for(const ratio of new Set([a.ratio,Math.min(a.ratio,centered),minimum])){
+        if(ratio<minimum-eps||ratio>a.ratio+eps) continue;
+        const pw=w*ratio,ph=h*ratio;
+        const treeX=clamp(cx-pw/2,a.l,a.r-pw);
+        const treeY=clamp(cy-ph/2,a.t,a.b-ph);
+        const dx=Math.abs(treeX+pw/2-cx),dy=Math.abs(treeY+ph/2-cy);
+        if(!best||dx<best.dx-eps||
+            (Math.abs(dx-best.dx)<=eps&&
+              (ratio>best.ratio+eps||(Math.abs(ratio-best.ratio)<=eps&&dy<best.dy-eps))))
+          best={x,y,ratio,treeX,treeY,dx,dy};
+      }
     }
     return best;
   }
@@ -6044,6 +6055,9 @@ ${equivSecond}
     let suppressDependencyRefresh = false;
     let openingZoomPending = guided && new URLSearchParams(location.search).get('proof-guide')==='1';
     let openingCameraSettled = false;
+    // Keep an entry-scale reference for the dependency note so repeated
+    // font/card/viewport measurements cannot progressively reduce zoom.
+    let dependencyCamera = null;
     const motion = () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches && typeof panel.animate === 'function';
 
     const meta = notes.map((note, i) => {
@@ -6137,16 +6151,27 @@ ${equivSecond}
       if (m.action==='dependencies' && deps() && !dependenciesOpen()) {
         const t=deps().getBoundingClientRect(), bar=toolbar.getBoundingClientRect();
         if(guided && p){
-          const plan=composeDependencyCommentary(v,p,b,t);
+          const saved=makeRoom ? stage.proofExplorerGetView?.() : null;
+          if(makeRoom && (!saved || !stage.proofExplorerSetView || !stage.proofExplorerPanBy)){
+            dock();return;
+          }
+          if(saved && (!dependencyCamera ||
+              Math.abs(saved.scale-dependencyCamera.applied)>1e-5)){
+            dependencyCamera={base:saved.scale,applied:saved.scale};
+          }
+          const base=saved ? dependencyCamera.base : 1;
+          const factor=saved ? base/saved.scale : 1;
+          const reference={left:p.left,top:p.top,
+            right:p.left+p.width*factor,bottom:p.top+p.height*factor};
+          const plan=composeDependencyCommentary(v,reference,b,t);
           if(!plan){dock();return;}
-          if(makeRoom){
-            const saved=stage.proofExplorerGetView?.();
-            if(!saved || !stage.proofExplorerSetView || !stage.proofExplorerPanBy ||
-                saved.scale*plan.ratio<.5){dock();return;}
-            if(plan.ratio<.99999)
-              stage.proofExplorerSetView({...saved,scale:saved.scale*plan.ratio});
+          if(saved){
+            const scale=base*plan.ratio;
+            if(scale<.5){dock();return;}
+            if(Math.abs(scale-saved.scale)>1e-5)
+              stage.proofExplorerSetView({...saved,scale});
+            dependencyCamera.applied=scale;
             p=tree.getBoundingClientRect();
-            // The camera is adjusted while the old note is fading out.
             // Re-measure after scaling; proof coordinates are in screen pixels.
             stage.proofExplorerPanBy(plan.treeX-p.left,plan.treeY-p.top);
           }
@@ -6466,6 +6491,7 @@ ${equivSecond}
         }
       }
       if (redrawn || displayedIndex !== index) {
+        if(displayedIndex!==index || redrawn) dependencyCamera=null;
         conceal();
         displayedIndex = index;
       }

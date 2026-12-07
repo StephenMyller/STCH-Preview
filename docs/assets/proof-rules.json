@@ -199,7 +199,7 @@
         "\\(B\\subseteq A\\)"
       ],
       "conclusion": "\\(A=B\\)",
-      "template": "\n    @@PE_PREMISE_0@@\n    @@PE_PREMISE_1@@\n    \\RightLabel{\\(\\land\\)-I}\n    \\BinaryInfC{\\(A\\subseteq B\\land B\\subseteq A\\)}\n    \\exploreranchor{mi-antisymmetry}\n    \\RightLabel{P\\href{Axiom-Extensionality.html#prop:subclasshood-antisymmetric}{1.4.1}}\n    \\UnaryInfC{\\(A=B\\)}\n",
+      "template": "\n    @@PE_PREMISE_0@@\n    @@PE_PREMISE_1@@\n    \\exploreranchor{mi-antisymmetry}\n    \\RightLabel{P\\href{Axiom-Extensionality.html#prop:subclasshood-antisymmetric}{1.4.1}}\n    \\BinaryInfC{\\(A=B\\)}\n",
       "kind": "ordinary",
       "locals": []
     },

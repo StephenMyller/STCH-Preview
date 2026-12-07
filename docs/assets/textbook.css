@@ -637,3 +637,15 @@ ul.enumerate li .listmarker {
 ul.enumerate li p:first-of-type {
     margin-top: 0;
 }
+
+/* A formula and its attached prose punctuation form one typographic unit.
+   Its original contents and baseline are retained; only internal line
+   breaks are prohibited. The rest of the paragraph wraps normally. */
+.book-inline-math-unit {
+  display: inline-block;
+  vertical-align: baseline;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}

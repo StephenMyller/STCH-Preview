@@ -944,9 +944,67 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
-/* Reveal the manuscript after MathJax finishes typesetting. */
+/* Inline mathematics is an atomic SVG box. Browsers may break at its
+   edges, even between a formula and immediately adjoining punctuation.
+   Group only the attached characters, not the surrounding prose. */
 (() => {
+  const selector='mjx-container:not([display="true"])';
+  const unitClass='book-inline-math-unit';
+  const prose='main.bodycontainer,#gentzen-panel,.gentzen-panel,.pe-commentary-body,.pe-dependency-panel,nav.sidetoc';
+  const excluded='.pe-tree,.proof-explorer-stage,.explorerderivation,pre,code,script,style';
+  // In addition to brackets/quotes, preserve lexical prefixes/suffixes
+  // such as CB in CB∈-I, -E, -I*, and ordinal endings. Never eat spaces.
+  const before=/(?:[\p{L}\p{N}]+[-‐‑]?)?[\p{Ps}\p{Pi}"']*$/u;
+  const after=/^(?:[\p{L}\p{N}]+|[-‐‑][\p{L}\p{N}]+(?:[-‐‑][\p{L}\p{N}]+)*\*?)?[\p{Pe}\p{Pf}.,;:!?…"'’]*/u;
+  function textSibling(node,direction){
+    let sibling=node[direction];
+    while(sibling?.nodeType===Node.TEXT_NODE&&!sibling.data.length)
+      sibling=sibling[direction];
+    return sibling?.nodeType===Node.TEXT_NODE?sibling:null;
+  }
+  function glueInlineMath(root=document){
+    const maths=[...root.querySelectorAll(selector)];
+    for(const math of maths){
+      if(!math.closest(prose)||math.closest(excluded)||math.closest('.'+unitClass)||
+         (math.closest('.formalderivation')&&!math.closest('.derivationnote')))continue;
+      let atom=math;
+      // Preserve whole inline links/emphasis spans when they contain only
+      // the formula. Do not split formatting, links or MathJax internals.
+      while(atom.parentElement?.matches('a,span,em,strong,i,b,small')&&
+        [...atom.parentElement.childNodes].every(n=>n===atom||
+          (n.nodeType===Node.TEXT_NODE&&!n.data.length))&&
+        getComputedStyle(atom.parentElement).display==='inline'){
+        atom=atom.parentElement;
+      }
+      const left=textSibling(atom,'previousSibling');
+      const right=textSibling(atom,'nextSibling');
+      const prefix=left?.data.match(before)?.[0]||'';
+      const suffix=right?.data.match(after)?.[0]||'';
+      if(!prefix&&!suffix)continue;
+      const unit=document.createElement('span');
+      unit.className=unitClass;
+      atom.before(unit);
+      if(prefix){
+        const attached=left.splitText(left.length-prefix.length);
+        unit.append(attached);
+      }
+      unit.append(atom);
+      if(suffix){
+        right.splitText(suffix.length);
+        unit.append(right);
+      }
+    }
+  }
+  // Existing manuscript and authored commentary are processed once after
+  // MathJax startup. Runtime-generated dependency prose explicitly requests
+  // the same pass when ready; no document-wide mutation observer is needed.
+  document.addEventListener('stch:inline-math-ready',event=>{
+    if(event.target instanceof Element)glueInlineMath(event.target);
+  });
+
   function reveal() {
+    try{glueInlineMath();}
+    catch(error){console.warn('Inline math typography:',error);}
     document.documentElement.classList.add('book-math-ready');
   }
 
@@ -4924,6 +4982,7 @@ ${equivSecond}
           const rendered=await proofLabel(original);
           if(node.isConnected&&node.nodeValue===original)node.replaceWith(rendered);
         }
+        element.dispatchEvent(new CustomEvent('stch:inline-math-ready',{bubbles:true}));
       }).catch(error=>console.warn('Proof Explorer label typesetting:',error));
     }
     function dependencyLink(node, text) {

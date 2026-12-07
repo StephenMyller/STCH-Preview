@@ -673,16 +673,45 @@ main.bodycontainer section.textbody p:has(> .nbg-section-start) {
     margin-top: var(--nbg-section-gap, 1.25cm);
 }
 
-/* The reading pages use the same title as Home, without the byline.
-   Preserve the familiar separation between the title and chapter. */
+/* Reading-page masthead: the current chapter/section belongs to the
+   title composition. The full-width rule separates the complete header
+   from the mathematical exposition, not the book title from its section.
+   Lwarp puts its page headings directly in section.textbody; local essay
+   and mathematical headings are nested or use h6. */
 html main.bodycontainer section.textbody > h1:first-of-type {
-    padding-bottom: 1.5rem;
-    margin-bottom: 2rem;
+    margin-bottom: 1.35rem;
+}
+main.bodycontainer section.textbody > :is(h4,h5):first-of-type {
+    font-size: 1.6rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: left;
+    margin: 0 0 1.7rem;
+    padding: 0 0 1.1rem;
     border-bottom: 1px solid var(--book-border);
+    color: inherit;
+    scroll-margin-top: 1rem;
+}
+/* On opening pages that contain both chapter and section headings,
+   keep them together as a two-level header with a single delimiter. */
+main.bodycontainer section.textbody > h4:first-of-type:has(~ h5) {
+    border-bottom: 0;
+    padding-bottom: 0;
+    margin-bottom: .45rem;
+}
+main.bodycontainer section.textbody > h4:first-of-type ~ h5:first-of-type {
+    font-size: 1.3rem;
 }
 @media (max-width: 800px) {
     html main.bodycontainer section.textbody > h1:first-of-type {
         margin-top: 1.15rem;
+        margin-bottom: 1.1rem;
+    }
+    main.bodycontainer section.textbody > :is(h4,h5):first-of-type {
+        font-size: 1.4rem;
+    }
+    main.bodycontainer section.textbody > h4:first-of-type ~ h5:first-of-type {
+        font-size: 1.2rem;
     }
 }
 
@@ -727,12 +756,13 @@ ul.enumerate li p:first-of-type {
   hyphens: none;
 }
 
-/* About is a long-form essay, with the original numbered paragraphs
-   promoted to separate headings. Keep the mathematical chapter styles
-   and global contents unchanged. */
+/* The essay uses the same full reading measure as the mathematical
+   text; its original numbered paragraphs are separate headings. */
 main.bodycontainer .book-about-essay {
-  max-width: 43rem;
-  margin-inline: auto;
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  box-sizing: border-box;
 }
 main.bodycontainer section.textbody .book-about-essay p {
   margin-block: 0 1em;
@@ -756,8 +786,12 @@ main.bodycontainer .book-about-essay :is(h4,h5,h6):has(.book-about-subnumber) {
   font-size: 1.08rem;
   margin-top: 1.55rem;
 }
-main.bodycontainer .book-about-essay :is(.book-about-number,.book-about-subnumber) {
-  color: var(--book-link);
+/* Section numbers are structural typography, not semantic color codes.
+   Share the same neutral treatment between essay headings and the
+   running numbered NBG paragraphs, without changing their numbering. */
+main.bodycontainer :is(.book-about-number,.book-about-subnumber,.nbg-section-start > b:first-child) {
+  color: inherit;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }

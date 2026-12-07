@@ -40,6 +40,43 @@ const gentzenSidebarLayout = (() => {
   return {move,insert,pack,required};
 })();
 
+/* Shared placement for contextual buttons and direct Explorer links.
+   Both use the same mathematical heading or paragraph control rail. */
+const gentzenControlPlacement=(()=>{
+  function addProseSymbol(host,button){
+    if(!host || host.closest('.formalderivation,.explorerderivation,.sideillustration,.sidecommentary')) return false;
+    let group=host.querySelector(':scope > .gentzen-derivation-prose-controls');
+    if(!group){
+      group=document.createElement('span');
+      group.className='gentzen-derivation-controls gentzen-derivation-prose-controls';
+      host.classList.add('gentzen-prose-control-host');
+      host.prepend(group);
+    }
+    group.append(button);
+    // Reserve room for multiple contextual controls on the same paragraph.
+    host.style.setProperty('--gentzen-prose-controls-width',
+      (group.children.length*1.65+Math.max(0,group.children.length-1)*.15+.45)+'rem');
+    return true;
+  }
+  function addTheoremSymbol(theorem,button){
+    const marker=theorem?.querySelector(':scope > ul.list > li > p:first-child > .listmarker');
+    if(!marker)return null;
+    let group=marker.querySelector(':scope > .gentzen-derivation-controls');
+    if(!group){
+      const text=document.createElement('span');
+      text.className='gentzen-derivation-heading-text';
+      text.append(...marker.childNodes);
+      group=document.createElement('span');
+      group.className='gentzen-derivation-controls';
+      marker.classList.add('gentzen-derivation-heading');
+      marker.append(text,group);
+    }
+    group.append(button);
+    return marker.parentElement;
+  }
+  return {addProseSymbol,addTheoremSymbol};
+})();
+
 function setupGentzenPanels() {
   const main = document.querySelector('main.bodycontainer');
   const shell = main?.parentElement;
@@ -404,22 +441,6 @@ function setupGentzenPanels() {
     if(previous?.matches('p')) proseBefore.set(item,previous);
   }
 
-  function addProseSymbol(host,button){
-    if(!host || host.closest('.formalderivation,.explorerderivation,.sideillustration,.sidecommentary')) return false;
-    let group=host.querySelector(':scope > .gentzen-derivation-prose-controls');
-    if(!group){
-      group=document.createElement('span');
-      group.className='gentzen-derivation-controls gentzen-derivation-prose-controls';
-      host.classList.add('gentzen-prose-control-host');
-      host.prepend(group);
-    }
-    group.append(button);
-    // Reserve room for multiple contextual controls on the same paragraph.
-    host.style.setProperty('--gentzen-prose-controls-width',
-      (group.children.length*1.65+Math.max(0,group.children.length-1)*.15+.45)+'rem');
-    return true;
-  }
-
   function addDerivationSymbol(item,button,proof){
     const context=placementContexts.get(item)||{};
     const theorem=context.theorem;
@@ -434,24 +455,9 @@ function setupGentzenPanels() {
         return heading;
       }
     }
-    // The title is an existing Lwarp span. Wrapping its existing nodes
-    // preserves anchors, inline MathJax and the authored heading text.
-    const marker=theorem?.querySelector(':scope > ul.list > li > p:first-child > .listmarker');
-    let host=marker?.parentElement;
-    let group=marker?.querySelector(':scope > .gentzen-derivation-controls');
-    if(marker&&!group){
-      const text=document.createElement('span');
-      text.className='gentzen-derivation-heading-text';
-      text.append(...marker.childNodes);
-      group=document.createElement('span');
-      group.className='gentzen-derivation-controls';
-      marker.classList.add('gentzen-derivation-heading');
-      marker.append(text,group);
-    }
-    if(!group){
-      host=proof?.querySelector('p') || proseBefore.get(item);
-      if(!addProseSymbol(host,button)) return null;
-    }else group.append(button);
+    const markerHost=gentzenControlPlacement.addTheoremSymbol(theorem,button);
+    const host=markerHost || proof?.querySelector('p') || proseBefore.get(item);
+    if(!markerHost&&!gentzenControlPlacement.addProseSymbol(host,button)) return null;
     controlHosts.set(item,theorem||host);
     return theorem||host;
   }
@@ -525,7 +531,7 @@ function setupGentzenPanels() {
         button.type='button';
         makeContextSymbol(button,true);
         setButtonState(button,item,false);
-        if(!addProseSymbol(host,button)) continue;
+        if(!gentzenControlPlacement.addProseSymbol(host,button)) continue;
         controls.push({button,host});
       }
       if(!controls.length){
@@ -5869,8 +5875,9 @@ ${equivSecond}
 
 /* Standalone Proof Explorer entry points.
    If a full explorerderivation has no corresponding sidebar formalderivation,
-   put a microscope link in the manuscript immediately before
-   the hidden full derivation. No new LaTeX commands or extra proof trees.
+   put a microscope link in the associated statement heading or prose rail,
+   using the same placement helpers as contextual derivation buttons.
+   No new LaTeX commands or extra proof trees.
    The link uses the same full-window viewer as sidebar-launched proofs. */
 (() => {
   'use strict';
@@ -5925,6 +5932,35 @@ ${equivSecond}
       if (id) counts.set(id, (counts.get(id) || 0) + 1);
     }
 
+    // Resolve every standalone proof's context before inserting controls.
+    // Explicit result IDs are authoritative; legacy short IDs (e.g. MI)
+    // can name a rule or proposition. Only use structural adjacency when
+    // the ID has no matching result, and never cross a section boundary.
+    const theoremSelector='[class*="amsthmbody"]';
+    const resultLabel=/^(?:prop|thm|theorem|th|lem|lemma|cor|corollary|meta|ax|axiom|rule):/;
+    const previousContent=node=>{
+      let p=node.previousElementSibling;
+      while(p&&!p.textContent.trim()&&!p.querySelector('img,svg,mjx-container,button,a[href]')&&
+        !p.matches(theoremSelector+',.amsthmproof,h1,h2,h3,h4,h5,h6,.formalderivation,.explorerderivation'))
+        p=p.previousElementSibling;
+      return p;
+    };
+    function contextFor(proof,id){
+      const exact=[id,'rule:'+id,'prop:'+id,'meta:'+id]
+        .map(key=>document.getElementById(key))
+        .find(node=>node&&main.contains(node)&&node.closest(theoremSelector)&&
+          (node.compareDocumentPosition(proof)&Node.DOCUMENT_POSITION_FOLLOWING));
+      if(exact)return {theorem:exact.closest(theoremSelector),label:exact.id};
+      const preceding=previousContent(proof);
+      const prose=preceding?.matches('.amsthmproof')?preceding:null;
+      const candidate=proof.closest(theoremSelector)||
+        (prose?previousContent(prose):preceding);
+      const theorem=candidate?.matches(theoremSelector)?candidate:null;
+      const label=theorem&&[...theorem.querySelectorAll('[id]')].find(n=>resultLabel.test(n.id))?.id;
+      return {theorem,label,host:prose?.querySelector('p')||(preceding?.matches('p')?preceding:null)};
+    }
+    const contexts=new Map(fullProofs.map(proof=>[proof,contextFor(proof,idOf(proof))]));
+
     for (const proof of fullProofs) {
       const id = idOf(proof);
       // A sidebar proof already has its own Explorer entry point.
@@ -5934,13 +5970,19 @@ ${equivSecond}
 
       const url = new URL(location.href);
       url.searchParams.set('proof-explorer', id);
-      // Return to the result, rather than the top of the chapter, if possible.
-      url.hash = document.getElementById(id) ? id : '';
-
-      const trigger = document.createElement('div');
-      trigger.className = 'derivation-trigger gentzen-symbol-fallback';
-      trigger.append(microscopeLink(url));
-      proof.before(trigger);
+      // Return to the same statement the reader launched from.
+      const context=contexts.get(proof)||{};
+      url.hash=context.label||(document.getElementById(id)?id:'');
+      if(context.label)proof.dataset.peContextId=context.label;
+      const link=microscopeLink(url);
+      if(!gentzenControlPlacement.addTheoremSymbol(context.theorem,link)&&
+         !gentzenControlPlacement.addProseSymbol(context.host,link)){
+        // Unknown/unsupported manuscript structure: retain a reachable link.
+        const trigger=document.createElement('div');
+        trigger.className='derivation-trigger gentzen-symbol-fallback';
+        trigger.append(link);
+        proof.before(trigger);
+      }
       proof.dataset.directExplorerLauncher = 'true';
     }
   }

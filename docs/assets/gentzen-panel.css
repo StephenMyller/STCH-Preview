@@ -1496,6 +1496,7 @@ html main.bodycontainer a.gentzen-microscope-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: 0 0 auto;
   box-sizing: border-box;
   width: 1.65rem;
   height: 1.4rem;
@@ -1507,7 +1508,7 @@ html main.bodycontainer a.gentzen-microscope-link {
   color: var(--book-ink, currentColor) !important;
   text-decoration: none !important;
   vertical-align: middle;
-  opacity: .7;
+  opacity: .62;
 }
 html main.bodycontainer a.gentzen-microscope-link > svg {
   display: block;

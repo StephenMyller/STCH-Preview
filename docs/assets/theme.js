@@ -17,6 +17,12 @@
   document.documentElement.dataset.bookTheme = startingTheme;
 
   document.addEventListener('DOMContentLoaded', () => {
+    // Match the About essay's major/minor heading distinction without
+    // changing authored labels, paragraph nodes, or contextual controls.
+    document.querySelectorAll('section.textbody .nbg-section-start').forEach(label => {
+      const number = label.querySelector('b:first-child')?.textContent.trim();
+      if (/^§\d+(?:\.\d+)+$/.test(number || '')) label.classList.add('nbg-subnumber');
+    });
     const toggle = document.createElement('button');
     toggle.type = 'button';
     toggle.className = 'book-theme-toggle';

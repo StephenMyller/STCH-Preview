@@ -598,18 +598,8 @@ function setupGentzenPanels() {
     }
   }
 
-  // Automatically open illustrations only where a real side column
-  // exists. On smaller screens the drawer would obscure the manuscript.
-  // Remember initial openings so resizing cannot reopen a dismissed card.
-  let figuresInitialized=false;
-  function openDefaultFigures(){
-    if(!wide.matches||figuresInitialized||
-      new URLSearchParams(location.search).has('proof-explorer')) return;
-    figuresInitialized=true;
-    for(const item of items){
-      if(isFigure(item)&&!records.get(item).open) openRecord(records.get(item),anchors.get(item));
-    }
-  }
+  // Illustrations start closed at every viewport. Opening and closing
+  // remain explicit reader actions, and resizing only repositions open cards.
   function placePanel(){
     if(drag) finishDrag();
     if(landingDemo){
@@ -622,7 +612,6 @@ function setupGentzenPanels() {
       }
       order.sort((a,b)=>a.y-b.y||a.id-b.id);
     }
-    openDefaultFigures();
     scheduleLayout();
   }
   wide.addEventListener('change',placePanel);

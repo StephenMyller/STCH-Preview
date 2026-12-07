@@ -679,35 +679,28 @@ main.bodycontainer section.textbody > p:first-of-type:has(> .nbg-section-start) 
     margin-top: 1.1rem;
 }
 
-/* Reading-page masthead: the current chapter/section belongs to the
-   title composition. The full-width rule separates the complete header
-   from the mathematical exposition, not the book title from its section.
-   Lwarp puts its page headings directly in section.textbody; local essay
-   and mathematical headings are nested or use h6. */
+/* Reading-page masthead: show one local heading below the book title.
+   On chapter-opening pages the first section is the local heading;
+   retain the chapter's authored anchor and table-of-contents entry. */
 html main.bodycontainer section.textbody > h1:first-of-type {
-    margin-bottom: 1.6rem;
+    margin-bottom: 2rem;
 }
 main.bodycontainer section.textbody > :is(h4,h5):first-of-type {
     font-size: 1.6rem;
     font-weight: 600;
     line-height: 1.3;
     text-align: left;
-    margin: 0 0 1.7rem;
-    padding: 0 0 .85rem;
+    margin: 0 0 2rem;
+    padding: 0 0 1.2rem;
     border-bottom: 1px solid var(--book-border);
     color: inherit;
     scroll-margin-top: 1rem;
 }
-/* On opening pages that contain both chapter and section headings,
-   keep them together as a two-level header with a single delimiter. */
+/* Suppress only the redundant chapter heading on a section's opening
+   page. Its source, id and navigation links are not removed. A standalone
+   chapter heading (e.g. About or an opening page without a section) stays. */
 main.bodycontainer section.textbody > h4:first-of-type:has(~ h5) {
-    border-bottom: 0;
-    padding-bottom: 0;
-    margin-bottom: .5rem;
-}
-main.bodycontainer section.textbody > h4:first-of-type ~ h5:first-of-type {
-    font-size: 1.3rem;
-    font-weight: 500;
+    display: none;
 }
 main.bodycontainer section.textbody > :is(h4,h5):first-of-type > .sectionnumber {
     display: inline-block;
@@ -720,13 +713,10 @@ main.bodycontainer section.textbody > :is(h4,h5):first-of-type > .sectionnumber 
 @media (max-width: 800px) {
     html main.bodycontainer section.textbody > h1:first-of-type {
         margin-top: 1.15rem;
-        margin-bottom: 1.1rem;
+        margin-bottom: 1.4rem;
     }
     main.bodycontainer section.textbody > :is(h4,h5):first-of-type {
         font-size: 1.4rem;
-    }
-    main.bodycontainer section.textbody > h4:first-of-type ~ h5:first-of-type {
-        font-size: 1.2rem;
     }
 }
 

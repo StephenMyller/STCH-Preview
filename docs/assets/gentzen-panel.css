@@ -1152,7 +1152,7 @@ main.bodycontainer a.side-panel-link-active {
 }
 
 .gentzen-panel .sidecommentary p {
-  line-height: 1.6;
+  line-height: var(--book-note-leading);
   margin: 0 0 1em;
   text-align: left;
 }
@@ -1200,7 +1200,7 @@ main.bodycontainer .derivation-trigger:has(+ p) {
 .gentzen-panel .formalderivation .derivationnote p {
     display: block;
     text-align: left !important;
-    line-height: 1.55;
+    line-height: var(--book-note-leading);
     hyphens: auto;
     margin: 0 0 0.65rem;
 }

@@ -11,8 +11,28 @@ main.bodycontainer {
     box-sizing: border-box;
 }
 
-/* Text spacing */
-body {
+/* Shared reading rhythm. Scope this to the manuscript and prose
+   annotations rather than changing the compact application chrome. */
+:root {
+    --book-prose-leading: 1.8;
+    --book-note-leading: 1.75;
+}
+html body {
+    line-height: 1.5;
+}
+main.bodycontainer section.textbody {
+    line-height: var(--book-prose-leading);
+}
+/* Lwarp gives lists their own compact line-height, bypassing inheritance. */
+main.bodycontainer section.textbody :is(ul,ol,dl),
+main.bodycontainer section.textbody p {
+    line-height: var(--book-prose-leading);
+}
+/* Keep proof displays and interface-only rows at their existing density. */
+main.bodycontainer section.textbody :is(.formalderivation,.explorerderivation):not(.derivationnote *) p {
+    line-height: 1.5;
+}
+main.bodycontainer section.textbody .book-pagination > p {
     line-height: 1.5;
 }
 
@@ -257,7 +277,7 @@ div.amsthmbodyzerodefstyle span.listmarker {
    ================================================================ */
 
 main.bodycontainer section.textbody > p {
-  line-height: 1.6;
+  line-height: var(--book-prose-leading);
   margin-top: 0;
   margin-bottom: 1.2em;
 }
@@ -337,7 +357,7 @@ html.book-math-ready main.bodycontainer {
 }
 
 main.bodycontainer .prose-spacing > p {
-  line-height: var(--prose-leading, 1.6);
+  line-height: var(--prose-leading, var(--book-prose-leading));
   margin-top: 0;
   margin-bottom: var(--prose-gap, 1.2em);
 }
@@ -589,7 +609,7 @@ main.bodycontainer section.textbody .amsthmproof,
 main.bodycontainer section.textbody .amsthmproof p,
 main.bodycontainer section.textbody [class*="amsthmbody"],
 main.bodycontainer section.textbody [class*="amsthmbody"] p {
-  line-height: 1.6;
+  line-height: var(--book-prose-leading);
 }
 
 

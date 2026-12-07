@@ -164,7 +164,7 @@ html.book-landing main.bodycontainer .book-landing-intro {
   max-width: var(--landing-measure);
   margin: 0 auto;
   font-size: 1.08rem;
-  line-height: 1.7;
+  line-height: var(--book-prose-leading);
 }
 html.book-landing main.bodycontainer section.textbody .book-landing-intro p {
   text-align: justify !important;
@@ -238,7 +238,7 @@ html.book-landing .book-landing-principles ul.itemize > li {
   display: list-item;
   margin: 0 0 1.15rem;
   padding-inline-start: .25em;
-  line-height: 1.7;
+  line-height: var(--book-prose-leading);
 }
 html.book-landing .book-landing-principles ul.itemize > li:last-child {
   margin-bottom: 0;
@@ -251,7 +251,7 @@ html.book-landing .book-landing-principles .listmarker {
 }
 html.book-landing main.bodycontainer section.textbody .book-landing-principles li p {
   margin: 0;
-  line-height: 1.7;
+  line-height: var(--book-prose-leading);
 }
 html.book-landing .book-landing-principles li p > b:first-of-type {
   display: block;

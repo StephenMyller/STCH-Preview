@@ -1390,6 +1390,52 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       paint();
     };
+    // Center the completed guide on the full canvas. Keep the current
+    // magnification when it fits; reduce it only as much as necessary.
+    // All ordinary reader input cancels this optional camera motion.
+    let guideCameraFrame=0;
+    const cancelGuideCamera=()=>{
+      if(guideCameraFrame)cancelAnimationFrame(guideCameraFrame);
+      guideCameraFrame=0;
+      delete stage.dataset.peGuideCamera;
+    };
+    stage.proofExplorerCancelGuideCamera=cancelGuideCamera;
+    stage.proofExplorerCenterComplete=()=>{
+      cancelGuideCamera();
+      const proof=stage.querySelector('.pe-tree');
+      if(!proof)return;
+      const v=viewport.getBoundingClientRect(),b=proof.getBoundingClientRect();
+      if(b.width<=0||b.height<=0||v.width<=48||v.height<=48)return;
+      const ratio=Math.min(1,(v.width-48)/b.width,(v.height-48)/b.height);
+      const target={
+        x:(v.width-b.width*ratio)/2-(b.left-v.left-x)*ratio,
+        y:(v.height-b.height*ratio)/2-(b.top-v.top-y)*ratio,
+        scale:scale*ratio
+      };
+      if(![target.x,target.y,target.scale].every(Number.isFinite)||target.scale<=0)return;
+      if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+        stage.proofExplorerSetView(target);return;
+      }
+      const from={x,y,scale},start=performance.now();
+      stage.dataset.peGuideCamera='moving';
+      const frame=now=>{
+        const t=Math.min(1,Math.max(0,(now-start)/420));
+        const eased=1-Math.pow(1-t,3);
+        stage.proofExplorerSetView({
+          x:from.x+(target.x-from.x)*eased,
+          y:from.y+(target.y-from.y)*eased,
+          scale:from.scale+(target.scale-from.scale)*eased
+        });
+        if(t<1)guideCameraFrame=requestAnimationFrame(frame);
+        else cancelGuideCamera();
+      };
+      guideCameraFrame=requestAnimationFrame(frame);
+    };
+    viewport.addEventListener('pointerdown',cancelGuideCamera,{capture:true});
+    viewport.addEventListener('wheel',cancelGuideCamera,{capture:true,passive:true});
+    window.addEventListener('resize',cancelGuideCamera);
+    toolbar.addEventListener('click',cancelGuideCamera,{capture:true});
+    stage.addEventListener('stch:proof-will-render',cancelGuideCamera);
     const fit = () => {
       const w = Math.max(stage.offsetWidth, 1);
       const h = Math.max(stage.offsetHeight, 1);
@@ -5086,16 +5132,74 @@ ${equivSecond}
         if (name==='RightLabel'||name==='RL') {label=arg.content;continue;}
         if (name==='LeftLabel'||name==='LL') {leftLabel=arg.content;continue;}
         if (name==='AxiomC') {
-          nodes.push({formula:arg.content,children:[],leaf:true,anchor});label=leftLabel=anchor='';continue;
+          nodes.push({formula:arg.content,children:[],leaf:true,anchor,start:m.index,end:arg.end});label=leftLabel=anchor='';continue;
         }
         const n=arity[name];
         if (!n||nodes.length<n) throw new Error('Disconnected or malformed proof tree');
-        nodes.push({formula:arg.content,children:nodes.splice(-n,n),leaf:false,
-                    label,leftLabel,line,anchor});label=leftLabel=anchor='';line='solid';
+        const children=nodes.splice(-n,n);
+        nodes.push({formula:arg.content,children,leaf:false,
+                    label,leftLabel,line,anchor,start:children[0].start,end:arg.end});
+        label=leftLabel=anchor='';line='solid';
       }
       if (nodes.length!==1) throw new Error('Malformed proof tree: '+nodes.length+' roots');
       return nodes[0];
     }
+    // Match the exact selected source span, not merely equal formulas.
+    // Preserve the selected conclusion, surrounding branches, and only
+    // unambiguously retained premise subtrees. Others enter as new material.
+    function planProofReveal(before, after, selection) {
+      const oldRoot=parseLayoutTree(before), newRoot=parseLayoutTree(after);
+      const flatten=root=>{
+        const nodes=[];
+        const walk=n=>{nodes.push(n);n.children.forEach(walk);};
+        walk(root);return nodes;
+      };
+      const oldNodes=flatten(oldRoot),newNodes=flatten(newRoot);
+      if(oldNodes.length>120||newNodes.length>120)return null;
+      // Serialize nested arrays once per subtree rather than repeatedly
+      // escaping nested JSON strings (which grows exponentially with depth).
+      const shape=n=>[formulaKey(n.formula),n.label||'',n.leftLabel||'',
+        n.line||'',n.children.map(shape)];
+      const fingerprints=new WeakMap();
+      const signature=n=>{
+        if(!fingerprints.has(n))fingerprints.set(n,JSON.stringify(shape(n)));
+        return fingerprints.get(n);
+      };
+      const oldIndex=new Map(oldNodes.map((n,i)=>[n,i]));
+      const newIndex=new Map(newNodes.map((n,i)=>[n,i]));
+      const matches=[], used=new Set();
+      let selected=null;
+      function pair(a,b){
+        if(formulaKey(a.formula)!==formulaKey(b.formula)||used.has(b))return false;
+        matches.push([oldIndex.get(a),newIndex.get(b)]);
+        used.add(b);return true;
+      }
+      function sameSubtree(a,b){
+        if(signature(a)!==signature(b)||!pair(a,b))return;
+        a.children.forEach((c,i)=>sameSubtree(c,b.children[i]));
+      }
+      function walk(a,b){
+        if(a.start===selection.start&&a.end===selection.end){
+          if(!pair(a,b))return;
+          selected=b;
+          const descendants=flatten(b).slice(1);
+          for(const premise of a.children){
+            const key=signature(premise);
+            if(a.children.filter(c=>signature(c)===key).length!==1)continue;
+            const candidates=descendants.filter(c=>signature(c)===key&&!used.has(c));
+            if(candidates.length===1)sameSubtree(premise,candidates[0]);
+          }
+          return;
+        }
+        if(a.children.length!==b.children.length||!pair(a,b))return;
+        a.children.forEach((c,i)=>walk(c,b.children[i]));
+      }
+      walk(oldRoot,newRoot);
+      if(!selected)return null;
+      const introduced=flatten(selected).filter(n=>!used.has(n)).map(n=>newIndex.get(n));
+      return {matches,introduced,root:newIndex.get(selected),oldCount:oldNodes.length,newCount:newNodes.length};
+    }
+
     function fragmentTex(raw) {
       return raw.trim().replace(/\\\(|\\\)|\\\[|\\\]/g,'').replace(/\$/g,'');
     }
@@ -5310,7 +5414,72 @@ ${equivSecond}
       }
     }
 
-    async function render(savedView = null) {
+    // Effects apply only to glyphs and outlines, never to proof layout.
+    let revealAnimations=[],revealView=null;
+    const cancelReveal=()=>{
+      revealAnimations.forEach(a=>a.cancel());revealAnimations=[];revealView=null;
+    };
+    stage.addEventListener('stch:proof-view-changed',()=>{
+      const v=stage.proofExplorerGetView?.();
+      if(revealView&&v&&['x','y','scale'].some(k=>Math.abs(v[k]-revealView[k])>.01))cancelReveal();
+    });
+    viewport?.addEventListener('pointerdown',cancelReveal,{capture:true});
+    const revealNodes=tree=>[...tree.querySelectorAll('.pe-node')];
+    const glyph=node=>node?.querySelector(':scope > .pe-conclusion > mjx-container, :scope > .pe-step > .pe-conclusion > mjx-container');
+    function captureReveal(plan,tree){
+      const nodes=revealNodes(tree);
+      if(nodes.length!==plan.oldCount)return null;
+      return plan.matches.map(([oldIndex,newIndex])=>({
+        newIndex,box:glyph(nodes[oldIndex])?.getBoundingClientRect()
+      }));
+    }
+    function playReveal(plan,positions,tree,lineLayer){
+      const nodes=revealNodes(tree);
+      if(nodes.length!==plan.newCount)return [];
+      revealView=stage.proofExplorerGetView?.();
+      const scale=revealView?.scale;
+      if(!Number.isFinite(scale)||scale<=0)return [];
+      const dark=document.documentElement.dataset.bookTheme==='dark';
+      const glow=dark?'rgba(152,192,233,.55)':'rgba(72,113,161,.28)';
+      const accent=dark?'rgba(166,198,229,.32)':'rgba(86,125,170,.23)';
+      const play=(el,frames,options)=>{
+        if(el?.animate)revealAnimations.push(el.animate(frames,options));
+      };
+      for(const {newIndex,box} of positions){
+        const el=glyph(nodes[newIndex]),to=el?.getBoundingClientRect();
+        if(!box||!to||!box.width||!to.width||!box.height||!to.height)continue;
+        const dx=(box.left+box.width/2-to.left-to.width/2)/scale;
+        const dy=(box.top+box.height/2-to.top-to.height/2)/scale;
+        const ratio=box.width/to.width;
+        if(![dx,dy,ratio].every(Number.isFinite)||ratio<=0)continue;
+        if(Math.abs(dx)+Math.abs(dy)<.75&&Math.abs(ratio-1)<.01)continue;
+        play(el,[{transformOrigin:'center',transform:`translate(${dx}px,${dy}px) scale(${ratio})`},
+                 {transformOrigin:'center',transform:'none'}],
+          {duration:420,easing:'cubic-bezier(.2,.7,.25,1)'});
+      }
+      for(const i of plan.introduced){
+        const el=glyph(nodes[i]);
+        play(el,[{opacity:0,filter:'none',offset:0},
+                 {opacity:.9,filter:`drop-shadow(0 0 2.5px ${glow})`,offset:.5},
+                 {opacity:1,filter:'none',offset:1}],
+          {duration:620,easing:'ease-out'});
+      }
+      for(const i of [...plan.introduced,plan.root]){
+        const row=nodes[i]?.querySelector(':scope > .pe-step > .pe-rule-row');
+        for(const label of row?.querySelectorAll(':scope > .pe-label')||[])
+          play(label,[{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'});
+      }
+      // A temporary module boundary disappears into normal typography.
+      if(plan.introduced.length>1){
+        play(nodes[plan.root],[{outline:`1px solid ${accent}`,outlineOffset:'8px'},
+                              {outline:'1px solid transparent',outlineOffset:'8px'}],
+          {duration:620,easing:'ease-out'});
+      }
+      play(lineLayer,[{opacity:.15},{opacity:1}],{duration:420,easing:'ease-out'});
+      return revealAnimations.slice();
+    }
+
+    async function render(savedView = null, transition = null) {
       const firstRender=!hasRendered;
       const renderStart=performance.now();
       const prepared = markExpandableRules(source, rules, propositions);
@@ -5329,12 +5498,23 @@ ${equivSecond}
       // Show its first interactive tree immediately; retain fades on expansion.
       const animate = !firstRender && !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
         typeof output.animate === 'function' && typeof replacement.animate === 'function';
+      let revealPlan=null, revealPositions=null;
+      if(animate&&transition&&output.classList.contains('pe-tree')&&
+          replacement.classList.contains('pe-tree')&&
+          stage.closest('.proof-explorer-overlay')?.querySelector('.pe-commentary-guide:not([hidden])')){
+        try{
+          revealPlan=planProofReveal(transition.before,source,transition.selection);
+          if(revealPlan)revealPositions=captureReveal(revealPlan,output);
+        }catch(error){console.warn('Proof reveal unavailable; using ordinary transition',error);}
+      }
+      const continuous=!!(revealPlan&&revealPositions);
+      cancelReveal();
       let outgoing = [];
       if (animate) {
         stage.dispatchEvent(new CustomEvent('stch:proof-will-render', {bubbles:true}));
-        outgoing = [output, lineLayer].filter(el=>typeof el?.animate === 'function')
-          .map(el=>el.animate([{opacity:1},{opacity:.45}], {
-            duration:150,easing:'ease-in-out',fill:'forwards'}));
+        outgoing = (continuous?[lineLayer]:[output,lineLayer]).filter(el=>typeof el?.animate === 'function')
+          .map(el=>el.animate([{opacity:1},{opacity:continuous ? .18 : .45}], {
+            duration:continuous ? 100 : 150,easing:'ease-in-out',fill:'forwards'}));
         await Promise.allSettled(outgoing.map(animation=>animation.finished));
       }
       const oldBox = output.getBoundingClientRect();
@@ -5359,7 +5539,7 @@ ${equivSecond}
       hasRendered=true;
       // The screen-space inference strokes and formulas fade together.
       // Pan and zoom remain immediate; only actual proof redraws blend.
-      const incoming = animate
+      let incoming = animate && !continuous
         ? [replacement, lineLayer].filter(el=>typeof el?.animate === 'function')
             .map(el=>el.animate([{opacity:.45},{opacity:1}], {
               duration:250,easing:'ease-in-out'}))
@@ -5384,7 +5564,13 @@ ${equivSecond}
       // Optional presentation modules may observe a successful redraw.
       // No commentary metadata participates in the mathematical expansion.
       stage.dispatchEvent(new CustomEvent('stch:proof-rendered', {bubbles:true}));
+      // Measure after the synchronous guided composition.
+      if(continuous){
+        try{incoming=playReveal(revealPlan,revealPositions,replacement,lineLayer);}
+        catch(error){cancelReveal();console.warn('Proof reveal animation unavailable',error);}
+      }
       await Promise.allSettled(incoming.map(animation=>animation.finished));
+      if(continuous){revealAnimations=[];revealView=null;}
     }
 
     function snapshotHistory(){
@@ -5398,7 +5584,7 @@ ${equivSecond}
       originSnapshots.splice(0,originSnapshots.length,...state.originSnapshots);
     }
 
-    async function change(next, revert = false, origin = null, resetOrigins = false, saved = null) {
+    async function change(next, revert = false, origin = null, resetOrigins = false, saved = null, selection = null) {
       if (busy) return;
       busy = true;
       const previous=snapshotHistory();
@@ -5408,7 +5594,7 @@ ${equivSecond}
       try {
         const proposed=proofHistoryTransition(previous,next,{revert,origin,resetOrigins,saved});
         installHistory(proposed);
-        await render(saved?.view);
+        await render(saved?.view,selection?{before:previous.source,selection}:null);
       } catch (error) {
         installHistory(previous);
         hasRendered=previousRendered;
@@ -5421,6 +5607,7 @@ ${equivSecond}
             output.replaceWith(previousOutput);
             output=previousOutput;
           }
+          cancelReveal();
           for(const el of [output,viewport?.querySelector('.pe-inference-lines')]){
             el?.getAnimations?.().forEach(animation=>animation.cancel());
           }
@@ -5525,9 +5712,10 @@ ${equivSecond}
       const id = Number(href.slice(prefix.length));
       if (!Number.isSafeInteger(id)) return;
       try {
-        const expansion = expandWithForwarding(source, id, rules, propositions);
+        const selected=allApplications(source,rules,propositions).find(hit=>hit.id===id);
+        const expansion=expandMatchedWithForwarding(source,selected,rules,propositions);
         if (expansion) change(expansion.source, false,
-          expansion.origins.length ? expansion.origins : null);
+          expansion.origins.length ? expansion.origins : null,false,null,selected);
       } catch (error) {
         hint.textContent = 'Could not expand this rule; proof unchanged.';
         console.error('Proof Explorer expansion:', error);
@@ -5778,6 +5966,19 @@ ${equivSecond}
       margin: 0 0 .7em;
     }
     .pe-commentary-guide .pe-commentary-body p:last-child { margin-bottom: .15rem; }
+    /* The reader's one next action is distinguished typographically,
+       not by adding a second competing button. */
+    .pe-commentary-guide .pe-commentary-instruction {
+      border-top: 1px solid var(--pe-note-border);
+      margin-top: .75rem; padding-top: .65rem;
+      font-size: .89rem; line-height: 1.5;
+      color: var(--pe-note-accent);
+    }
+    .pe-commentary-guide .pe-commentary-body .pe-commentary-instruction p {
+      text-align: left !important;
+      font-size: inherit; line-height: inherit;
+      margin: 0;
+    }
     .proof-explorer-toolbar button.pe-commentary-deps {
       color: #825709 !important; border-color: #ad873f;
       text-shadow: 0 0 6px #b58b2830;
@@ -6428,8 +6629,15 @@ ${equivSecond}
     progress.className = 'pe-commentary-progress';
     progress.setAttribute('aria-live','polite');
     const next = button('Next →', () => {
-      if (index === notes.length-1) setOpen(false);
-      else if(!guided) choose(index+1);
+      if (index === notes.length-1) {
+        setOpen(false);
+        if(guided){
+          // Completing the guide reveals the mathematical object itself,
+          // without a separate congratulatory screen or another action.
+          if(dependenciesOpen()) deps()?.click();
+          stage.proofExplorerCenterComplete?.();
+        }
+      } else if(!guided) choose(index+1);
     });
     if(guided) next.classList.add('pe-commentary-finish');
     const locate = button('Locate', () => {

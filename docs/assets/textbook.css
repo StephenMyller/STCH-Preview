@@ -36,10 +36,62 @@ main.bodycontainer section.textbody .book-pagination > p {
     line-height: 1.5;
 }
 
-/* Title */
-div.titlepage h1 {
-    font-size: 2rem;
-    line-height: 1.3;
+/* A quiet title ornament: an open arc around the upper-left corner
+   and a fine rule in the available space after the title. No image,
+   extra markup, or change to the actual heading's accessible name. */
+html main.bodycontainer :is(.titlepage, section.textbody > h1:first-of-type)::before {
+  content: "";
+  position: absolute;
+  inset-block-start: -1.15rem;
+  inset-inline-start: -1.15rem;
+  width: 5.7rem;
+  height: 5.7rem;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-top-color: var(--book-link);
+  border-left-color: var(--book-link);
+  border-radius: 50%;
+  transform: rotate(12deg);
+  opacity: .48;
+  pointer-events: none;
+}
+html main.bodycontainer :is(.titlepage h1, section.textbody > h1:first-of-type) {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: .75rem;
+  font-size: clamp(1.95rem, 2.5vw, 2.85rem);
+  line-height: 1.22;
+  font-weight: 500;
+  text-align: left;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  hyphens: none;
+  text-wrap: balance;
+}
+html main.bodycontainer :is(.titlepage h1, section.textbody > h1:first-of-type)::after {
+  content: "";
+  flex: 1 1 0;
+  min-width: 0;
+  height: 0;
+  border-top: 1px solid var(--book-border);
+  align-self: baseline;
+  transform: translateY(-.22em);
+  pointer-events: none;
+}
+/* Retain a readable title and a smaller arc on compact displays. */
+@media (max-width: 800px) {
+  html main.bodycontainer :is(.titlepage, section.textbody > h1:first-of-type)::before {
+    inset-inline-start: -.75rem;
+    inset-block-start: -.8rem;
+    width: 4.2rem;
+    height: 4.2rem;
+  }
+  html main.bodycontainer :is(.titlepage h1, section.textbody > h1:first-of-type) {
+    gap: .4rem;
+    font-size: clamp(1.75rem, 6vw, 2.5rem);
+  }
 }
 
 
@@ -618,15 +670,20 @@ main.bodycontainer section.textbody [class*="amsthmbody"] p {
    Does not affect ordinary paragraphs within them. */
 
 main.bodycontainer section.textbody p:has(> .nbg-section-start) {
-    margin-top: var(--nbg-section-gap, 1cm);
+    margin-top: var(--nbg-section-gap, 1.25cm);
 }
 
-/* Separate the repeated book title from chapter content,
-   without affecting the Home page. */
-main.bodycontainer h1:not(.titlepage h1) {
+/* The reading pages use the same title as Home, without the byline.
+   Preserve the familiar separation between the title and chapter. */
+html main.bodycontainer section.textbody > h1:first-of-type {
     padding-bottom: 1.5rem;
     margin-bottom: 2rem;
     border-bottom: 1px solid var(--book-border);
+}
+@media (max-width: 800px) {
+    html main.bodycontainer section.textbody > h1:first-of-type {
+        margin-top: 1.15rem;
+    }
 }
 
 /* Mathematical notation inherits theorem-heading color. */

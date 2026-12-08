@@ -217,6 +217,7 @@ span.theoremendmark::after {
   --book-border: #c5beb4;
   --book-hover: #d8d3cb;
   --book-link: #284c75;
+  --book-prose-link: #395a77;
   color-scheme: light;
 }
 
@@ -228,6 +229,7 @@ span.theoremendmark::after {
   --book-border: #414854;
   --book-hover: #343c48;
   --book-link: #a9caff;
+  --book-prose-link: #acc3dc;
   color-scheme: dark;
 }
 
@@ -647,12 +649,40 @@ mjx-container[jax="SVG"] svg a:visited {
   fill: currentColor !important;
   stroke: none !important;
 }
-/* Main text hyperlinks: match surrounding text in both themes. */
+/* Ordinary prose references share one quiet, theme-aware link style.
+   Lwarp sometimes emits an explicit underline wrapper around a reference;
+   suppress it only on link wrappers, not on independent authored emphasis.
+   Keep theorem labels, math SVG hyperlinks, navigation and controls intact. */
 main.bodycontainer section.textbody a:link,
 main.bodycontainer section.textbody a:visited,
 main.bodycontainer section.textbody a:hover,
 main.bodycontainer section.textbody a:active {
   color: inherit !important;
+}
+html main.bodycontainer section.textbody :is(p,li) a[href]:not(:is(
+  .gentzen-microscope-link, .side-panel-link, .book-pagination *,
+  .formalderivation *, .explorerderivation *, .gentzen-panel *, svg *, mjx-container *
+)) {
+  color: var(--book-prose-link) !important;
+  text-decoration: none !important;
+  border-radius: .12em;
+}
+html main.bodycontainer section.textbody :is(p,li) a[href]:not(:is(
+  .gentzen-microscope-link, .side-panel-link, .book-pagination *,
+  .formalderivation *, .explorerderivation *, .gentzen-panel *, svg *, mjx-container *
+)):hover {
+  background: color-mix(in srgb, var(--book-prose-link) 10%, transparent);
+}
+html main.bodycontainer section.textbody :is(p,li) a[href]:not(:is(
+  .gentzen-microscope-link, .side-panel-link, .book-pagination *,
+  .formalderivation *, .explorerderivation *, .gentzen-panel *, svg *, mjx-container *
+)):focus-visible {
+  outline: 1px solid var(--book-prose-link);
+  outline-offset: 2px;
+}
+main.bodycontainer section.textbody :is(p,li) .underline:has(> a[href]:only-child),
+main.bodycontainer section.textbody :is(p,li) a[href] > .underline {
+  text-decoration: none;
 }
 
 

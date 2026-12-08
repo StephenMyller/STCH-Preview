@@ -295,11 +295,6 @@ html.book-landing .gentzen-panel .formalderivation > p > mjx-container > svg {
   margin: 0 !important;
   transform: translateX(var(--landing-proof-ink-offset, 0px));
 }
-html.book-landing main.bodycontainer .book-landing-intro a {
-  text-decoration: underline;
-  text-underline-offset: .18em;
-  text-decoration-thickness: .055em;
-}
 html.book-landing main.bodycontainer .book-landing-intro a:focus-visible {
   outline: 2px solid var(--book-link);
   outline-offset: 3px;

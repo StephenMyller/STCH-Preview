@@ -862,8 +862,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // On Home, expand the mathematical outline, but keep the Technical
     // Appendix and its descendants collapsed. Reading pages retain their
     // current-branch behaviour.
-    const isAppendix = item => /\/Technical-Appendix\.html$/i.test(
-      new URL(item.link.href).pathname);
+    const isAppendix = item => item.link.dataset.bookAppendixRoot === 'true';
     const onHome = document.documentElement.classList.contains('book-landing');
     entry.expanded = onHome
       ? ![...entry.parents, entry].some(isAppendix)

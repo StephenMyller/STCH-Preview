@@ -5087,15 +5087,9 @@ ${equivSecond}
       helpToggle.textContent = '?'; helpToggle.title = 'About dependency tracking';
       helpToggle.setAttribute('aria-label', 'About dependency tracking');
       const explanation = document.createElement('p');
-      explanation.textContent = 'Foundations actually used by this authored proof, ' +
-        'including through earlier results: NBG axioms and admitted defining principles. ' +
-        'Ordinary definitions and logical rules are omitted. A Class-Builder Extension ' +
-        'dependency means that the proof uses its defining principle, not merely ' +
-        'that a class term occurs in the formula. Its admissibility and conservativity ' +
-        'are justified separately in the technical appendix. These are dependencies ' +
-        'of the chosen proof, not necessarily the fewest assumptions sufficient ' +
-        'for the theorem. Explicitly marked metatheoretical proofs are linked ' +
-        'to their prose justifications; particular instances may need separate indexing.';
+      explanation.textContent = 'This hierarchy traces the dependencies of the authored proof, ' +
+        'including those inherited from earlier results. ' +
+        'Ordinary definitions and logical rules are omitted.';
       help.append(helpToggle, explanation);
       header.append(title, help); sidebar.append(header);
       if (dependencyTrace.problems.length) {
@@ -5111,7 +5105,7 @@ ${equivSecond}
       else {
         const empty = document.createElement('p');
         empty.className = 'pe-dependency-empty';
-        empty.textContent = 'No cited axioms, defining principles or prior results found in this proof.';
+        empty.textContent = 'No dependencies identified in this proof.';
         sidebar.append(empty);
       }
       if (dependencyTrace.problems.length) {
